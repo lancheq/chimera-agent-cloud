@@ -1,0 +1,15 @@
+# Path-only example. Replace assets with your licensed or invented source bundle.
+sources: demo-work/sources.json
+catalog: demo-work/catalog.json
+dataset: demo-work/dataset
+run_root: demo-work/runs
+lock: demo-work/model.lock
+arms: [react, reread, verify, directed, oracle_a, oracle_b]
+model:
+  id: your-local-served-model-alias
+  endpoint: http://127.0.0.1:8765
+  timeout_seconds: 120
+  seed: 319
+  max_tokens: 384
+  retry_max_tokens: 768
+budget: {source: 1, fact: 1}
