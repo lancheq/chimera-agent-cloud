@@ -2,7 +2,7 @@
 
 2026-11-18，北京时间。**前置检查已交付。Adaptive 宿主 G2 当前阻断。** 三个正式任务仍经 `run_agent → create_graph` 使用 `planned_react`。本机两个登记的 35B 端口均未监听。完成了三个任务的实际配置加载探针、历史证据和资源核查。真实生成、合成模型调用、新 MCP 调用、非生成 HTTP 探针、GPU 作业、镜像和平台账号操作均为 0。
 
-基线 HEAD `7301642d0eedda2f143ba44b93d42f948249d813`，使用含未提交修改的本地工作树。HEAD、暂存区和本次索引的源码、配置、回执校验一致。A-SMOKE 任务卡、本次配置探针、源码实际指纹、历史合成回执及案头检查时间见交接和待审 profile 与证据矩阵。
+基线 HEAD `7301642d0eedda2f143ba44b93d42f948249d813`，使用含未提交修改的本地工作树。HEAD、暂存区和本次索引的源码、配置、回执校验一致。A-SMOKE 任务卡、本次配置探针、源码实际指纹、历史合成回执及案头检查时间见[交接](../output/a_smoke_readiness_20261118/handoff.json)和[待审 profile 与证据矩阵](../output/a_smoke_readiness_20261118/readiness_matrix.json)。
 
 ## 正式入口和冻结控制器
 
@@ -39,8 +39,8 @@
 
 ## 35B、离线镜像与最低资源动作
 
-- **35B 服务阻断**。北京时间 22:02:32，8765/8766 无监听，`llama-server` 无进程。宿主候选 `llama-build/bin/llama-server` 重新哈希并匹配 G1T 原记录，短标识 `5e8d6905…`。本地 GGUF 文件为 22,134,528,992 字节，模型历史完整 SHA 及模板摘要见矩阵，当前只读 stat 及回查历史身份。历史服务 `b0-unknown`、每 slot 16384、模板 `55d49314…` 保留为已测基准，当前进程、有效模板和实际版本均未识别。
-- **计数未运行**。本机源码已有 `/v1/chat/completions/input_tokens` 与 chat 共用的解析证据，文本走 `add_special=true, parse_special=true`；旧 `/tokenize` 两步计数使用 false/true。模板字节、实际 slot、工具格式、表单 assistant JSON 前缀、原生 schema/grammar 暂无 live 回执。表单当前还存在普通 JSON 提示和解析补救；控制器强制 JSON schema 属另一请求形状。服务恢复后用最终 SDK JSON 做最多 8 次单并发非生成对照。恢复动作须另经批准，优先复用已能认证的现有实例。 [G1T 模板报告](ROUND2_P01_G1T_EXACT_TOOL_CONTEXT_20261118.md) · 宿主资源快照
+- **35B 服务阻断**。北京时间 22:02:32，8765/8766 无监听，`llama-server` 无进程。宿主候选 `/home/hedongze/llama-build/bin/llama-server` 重新哈希并匹配 G1T 原记录，短标识 `5e8d6905…`。本地 GGUF 文件为 22,134,528,992 字节，模型历史完整 SHA 及模板摘要见矩阵，当前只读 stat 及回查历史身份。历史服务 `b0-unknown`、每 slot 16384、模板 `55d49314…` 保留为已测基准，当前进程、有效模板和实际版本均未识别。
+- **计数未运行**。本机源码已有 `/v1/chat/completions/input_tokens` 与 chat 共用的解析证据，文本走 `add_special=true, parse_special=true`；旧 `/tokenize` 两步计数使用 false/true。模板字节、实际 slot、工具格式、表单 assistant JSON 前缀、原生 schema/grammar 暂无 live 回执。表单当前还存在普通 JSON 提示和解析补救；控制器强制 JSON schema 属另一请求形状。服务恢复后用最终 SDK JSON 做最多 8 次单并发非生成对照。恢复动作须另经批准，优先复用已能认证的现有实例。 [G1T 模板报告](ROUND2_P01_G1T_EXACT_TOOL_CONTEXT_20261118.md) · [宿主资源快照](../output/a_smoke_readiness_20261118/host_preflight.txt)
 - **资源和模型启动**。2×RTX 3090，各 24 GiB；采样可用 24,246/1,891 MiB；驱动 535.309.01。40 逻辑 CPU，62 GiB 主机内存约 47 GiB 可用，磁盘 133 GiB 可用。候选 GGUF 约 20.62 GiB，另留 KV/compute，需用一个空闲设备实测，另一块 GPU 仍有占用。恢复动作拟为已知二进制+模型指纹、单 GPU、固定 slot、限制 CPU/并发，记录启动／稳态显存和主机内存峰值。既有磁盘空间也须按实际镜像层与模型归档测算。没有冷启动、实际计算价格或设备配额实测。
 - **镜像未构建**。旧报告指出的 `reasoning_align.py` COPY 现在已有，当前 `ENTRYPOINT ["python3","inference.py"]` 仍未建立启动 35B 的合同；legacy embedding 服务单独负责向量化。宿主当前 PATH 无 Docker/Podman/Apptainer/Singularity，平台挂载路径在宿主也不存在。只在获批 profile、启动与资源合同齐备后做一次经固定依赖的离线构建。先核实独立模型挂载与镜像资产不会互相覆盖，C02 绝对引用/向量、MCP、模板、embedding/reranker 实际可读。当前宿主 GGUF 0600，容器是 `USER user`，须用实际身份检查模型可读和 `/output`、`/tmp`、审计目录可写，输入只读。固定并复测依赖：当前 SDK 合成环境的 `langchain-openai=1.4.1`、`langchain-core=1.5.1` 与 requirements 的 1.3.3/1.4.8 不同；知识包 embedding 栈也需对齐。授权后一次离线、无外网、平台规格的单例入口检查，证明本地后端加载、预算和双输出。 [P01-PACK](ROUND2_P01_PACKAGING_AUDIT_20261117.md) · [P01-GIT](ROUND2_P01_PUBLIC_RELEASE_AUDIT_20261117.md) · [Grand Challenge 运行环境](https://grand-challenge.org/documentation/runtime-environment/)
 - **官网容器启动协议待确认**。当前 Dockerfile 为进程式入口，现场未找到 invoke 标签及平台健康／调用包装。Grand Challenge 当前通用教程使用 `GET /health`、`POST /invoke` 和 `org.grand-challenge.api-method=invoke`。11 月官方更新说明批处理需由 phase 启用，使用 invoke 可让模型在 batch 内复用。Round 2 是否接受现有进程式入口或使用该接口、以及具体 T4/A10G 配额均为 UNKNOWN。20.62 GiB GGUF 的全显存部署超过 T4 16 GB 容量，A10G 24 GB 仍须按实际 KV/工作区测试。离线检查前先核实获批 phase 的容器合同、模型传递方式、设备和共享进程状态隔离。如需 invoke，只在获批接点复用同一 Socket 推理入口并验证启动和退出。 [容器构建教程](https://grand-challenge.org/documentation/building-and-testing-the-container/) · [Grand Challenge 11 月更新](https://grand-challenge.org/blogs/november-2026-cycle-report/) · [CHIMERA 计算资源](https://chimera-agent.grand-challenge.org/submission/)
@@ -58,4 +58,4 @@
 
 ## 提交规划审查
 
-最低成本的下一步是冻结 D01–D07 对各任务的明确授权，先做正式入口的无患者、零生成 Adaptive 接线验收。另行批准且完成 35B 恢复与精确计数后，G2 待审协议建议 F01/T1 一例，最多 12 次生成发送尝试及 195,072 输入加最大输出保留 token；T1 审查通过后才各添一例 T2/T3。三例合计上限 36 次、585,216 token，基于 16,384 slot 草案。本轮无后台任务。
+最低成本的下一步是冻结 D01–D07 对各任务的明确授权，先做正式入口的无患者、零生成 Adaptive 接线验收。另行批准且完成 35B 恢复与精确计数后，[G2 待审协议](../output/a_smoke_readiness_20261118/g2_proposal.md)建议 F01/T1 一例，最多 12 次生成发送尝试及 195,072 输入加最大输出保留 token；T1 审查通过后才各添一例 T2/T3。三例合计上限 36 次、585,216 token，基于 16,384 slot 草案。本轮无后台任务。

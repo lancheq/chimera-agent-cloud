@@ -1,13 +1,7 @@
-# 最新公开更新
+# 最新存档
 
-2026-11-23。A、C 里程碑均为 PARTIAL。A 的合成投影和适用性协议核心通过，真实槽位待保管方凭证。C 有限合成预检通过；字段级授权范围与先行配对偏差已登记，正式投影消费未运行。[验收摘要](LINE_STATUS_20261122.md) · [里程碑规则](LINE_TASK_RULES.md)
+20261207-001910-round2-catchup-20261206
 
-## 上一公开存档
+补发 12-06 研究进展（11-21 后公开发布中断）。索引更新至 12-06 21:52：FULL-INTEGRATE 68 例患者级自然初判四臂配对，普通 Baseline／拦截／反馈／恢复的工程参考一致数为 34/42/47/49，恢复新增 92 次请求并出现 11 个正确转错误弃答；合成工程 Predictor 五臂折外完成，状态感知准确率 0.500／0.368，无稳定增益；开发 68 例七项单开 476 槽；A／B 层六臂对照与 GUIDE-KB 32 条。正式独立患者评价与真实 Predictor 仍为资格阻断。原始证据、模型与逐例记录不公开。
 
-20261122-160557-b12-r11-t1-isolated-review
-
-R11 在 T1 Direct ReAct 隔离副本中通过独立合成验收，27/27。截止后的工具正文保持私有，已获准的正文、原结算及双 Socket 保留。正式接线及实机仍待验收。
-
-[存档摘要](checkpoints/20261122-160557-b12-r11-t1-isolated-review/SUMMARY.md) · [规划验收](../round2/reports/B12_R11_VIEW_FIX_PLANNING_REVIEW_20261122.md)
-
-[上一存档](checkpoints/20261122-154252-b12-zero-generation-review/SUMMARY.md)
+[存档摘要](checkpoints/20261207-001910-round2-catchup-20261206/SUMMARY.md) · [指纹清单](checkpoints/20261207-001910-round2-catchup-20261206/manifest.json)

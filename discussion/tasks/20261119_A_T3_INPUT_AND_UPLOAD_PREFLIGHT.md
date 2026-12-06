@@ -4,7 +4,7 @@
 
 ## 目标与依赖
 
-真实 35B A-G2 的 T1/T2/T3 已各跑一例，旧工件冻结。用 [A-G2 规划验收](../../round2/reports/ROUND2_A_G2_ADAPTIVE_HOST_SMOKE_PLANNING_REVIEW_20261119.md)、[执行报告](../../round2/reports/ROUND2_A_G2_ADAPTIVE_HOST_SMOKE_20261118.md)、[官方输入与目标](https://chimera-agent.grand-challenge.org/data-sources-and-imaging/) 和 [B-TIME 验收](../../round2/reports/ROUND2_B_TIME_PLANNING_REVIEW_20261118.md) 查阅依据。F06 的通用 `months` 被共用原始 JSON 后缀送入真实规划、观察后决策、诊断及下游填表。工具实际返回没有记录相应随访，模型将其误表达为观察结果。保留既有运行，修正候选输入边界。
+真实 35B A-G2 的 T1/T2/T3 已各跑一例，旧工件冻结。用 [A-G2 规划验收](../../reports/ROUND2_A_G2_ADAPTIVE_HOST_SMOKE_PLANNING_REVIEW_20261119.md)、[执行报告](../../reports/ROUND2_A_G2_ADAPTIVE_HOST_SMOKE_20261118.md)、[官方输入与目标](https://chimera-agent.grand-challenge.org/data-sources-and-imaging/) 和 [B-TIME 验收](../../reports/ROUND2_B_TIME_PLANNING_REVIEW_20261118.md) 查阅依据。F06 的通用 `months` 被共用原始 JSON 后缀送入真实规划、观察后决策、诊断及下游填表。工具实际返回没有记录相应随访，模型将其误表达为观察结果。保留既有运行，修正候选输入边界。
 
 ## 执行和验收
 

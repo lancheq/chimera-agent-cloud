@@ -45,3 +45,4 @@
 
 真实生成、临床工具调用、GPU、权重加载、18 条资格审查、发布和平台操作均为 0。正式工具路径仍需独立验收单文本块的 SDK 表示及真实模板计数，真实资料另需明确、可绑定的历史截止与逐字段元数据。已停止于当前卡，等待规划审查。
 
+[交接和任务卡指纹](../output/b_evidence_reconciliation_build_20261118/handoff.json) · [入口到输出证据](../output/b_evidence_reconciliation_build_20261118/entry_evidence.json) · [源码差异](../output/b_evidence_reconciliation_build_20261118/source_diff.patch) · [最终回归](../output/b_evidence_reconciliation_build_20261118/final.log)

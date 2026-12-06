@@ -86,4 +86,4 @@ M1 的标签与已证关系继续留作候选；工具权限及来源认证属�
 
 **Adaptive 与 Docker 可以各自按既有授权继续准备。** 继续以受保护 M0 的冻结源码、模型、工具、预算及 T3 字段权威做 baseline 兼容检查。镜像候选保留架构与资源、无外网、真实 MCP 及两路输出验收，B 的隔离补丁和未审 schema 不进入正式产物。B 复杂纵向研究不构成 A 线或基础容器准备的前置；已证权限旁路、Phase 2 合同、T3 数值和同配对离线等各自验收门继续管理。当前裁定不批准修改生产 profile、上传或提交。 [既有镜像验收](ROUND2_P01_PACKAGE_PLANNING_REVIEW_20261120.md) · [官方提交说明](https://chimera-agent.grand-challenge.org/submission/)
 
-**唯一下一任务为 P0 B-DATA-APPLICABILITY，由用户手动转交原《主会话》** `01a1c5dc-e5e9-7730-8606-7bd7a57a98e2`，GPT-6.2 Sol High。以[人工接续卡](../discussion/tasks/20261122_B_DATA_APPLICABILITY.md)作为唯一执行入口，本节冻结任务范围。先输出版本、T1/T2/T3 index 事件、允许证据路径及来源凭证矩阵，复用 P3/B01/B12，不重扫全库。具备新增病例准入、GT 盲样本冻结和已批准路径三项条件后，才按本报告上限开展抽查。完成标准是六类分子、三态和覆盖限制可复核，证据不足给出明确 UNKNOWN 与下一闭口；不得直接实施 R12。交付拟为 `/home/hedongze/CHIMERA-agent/reports/ROUND2_B_DATA_APPLICABILITY_EXECUTION.md` 和 `/home/hedongze/CHIMERA-agent/output/b_data_applicability_20261122/` 下的 `official_contract.md`、`sampling_receipt.json`、`aggregate_counts.json`、`handoff.json`。本轮只完成规划证据核查，未派发或执行抽样，无后台任务。
+[公开版省略逐例记录；汇总与机制结论保留。]

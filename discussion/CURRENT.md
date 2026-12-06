@@ -1,268 +1,168 @@
-# 当前状态（2026-11-23）
-
-## 分线任务与验收
-
-A、C 里程碑均为 PARTIAL。A 的合成投影和适用性协议核心通过，真实槽位待保管方凭证。C 有限合成预检通过；字段级授权范围与先行配对偏差已登记，正式投影消费未运行。[验收摘要](LINE_STATUS_20261122.md) · [里程碑规则](LINE_TASK_RULES.md)
-
-以下为历史阶段记录。
-
-## 2026-11-22 R11 T1 隔离验收
-
-R11 在 T1 Direct ReAct 隔离副本中通过独立合成验收，27/27。截止后的工具正文保持私有，已获准的正文、原结算及双 Socket 保留。正式接线及实机仍待验收。 [规划验收](../round2/reports/B12_R11_VIEW_FIX_PLANNING_REVIEW_20261122.md)
-
-## 2026-11-22 B12 隔离候选与回归
-
-B12 隔离候选通过最小验收。两套既有正式入口回归各通过 163 项，独立矩阵 83/84。合成反例复现既有模型视图中的时间截止缺口，真实模型与正式接线仍待验收。 [规划验收](../round2/reports/B12_ZERO_GENERATION_PLANNING_REVIEW_20261122.md)
-
-## 2026-11-22 B12 根因定位验收
-
-B12-RCA 独立验收通过。冻结双臂的首次语义失配可复现，结构臂的已确认冲突在模型原答中变为 UNKNOWN，解析保留原值。方案 A 获准进入隔离候选实现。 [规划验收](../round2/reports/B12_RCA_PLANNING_REVIEW_20261122.md)
-
-## 2026-11-22 B12 短格式实机验收
-
-B12 短格式以一个无患者合成案例进行两次真实 35B 诊断回放。格式 2/2 通过，完整语义 0/2 通过。结构臂保留趋势未知，仍遗漏已确认的同次观察冲突。 本轮收口，生产晋级和实际病例验证继续等待。 [B12 规划验收](../round2/reports/ROUND2_B12_SHORT_OUTPUT_PLANNING_REVIEW_20261122.md)
-
-## 2026-11-21 Phase 2 训练数据接收
-
-423 个病例目录、1,666 个文件逐项通过 SHA-256 复核。新版独立保留，schema 适配与运行验收待另行安排。[接收与 schema 记录](../round2/reports/ROUND2_PHASE2_SCHEMA_INTAKE_20261121.md)
-
-## 2026-11-20 派发工程
-
-| 任务 | 执行端 | 唯一入口 | 交付与派发状态 |
-|---|---|---|---|
-| **WB-DESKTOP-SMOKE · 个人桌面版** | 用户的 WorkBuddy 5.11.3，界面确认提供 DeepSeek-V4.1-Flash（1017） | **真实冒烟卡** [20261120_WORKBUDDY_DISPATCH_SMOKE.md](tasks/20261120_WORKBUDDY_DISPATCH_SMOKE.md) | 交接卡 `d20261120150433-a0b807` 已生成，等待桌面端回传。模型选择可用性已目视核对。[交接与回收](WORKBUDDY_DISPATCH_20261120.md) |
-| **WB-SMOKE · Codex 规划 → WorkBuddy 执行** | 新建拟用标题 `WB-SMOKE`，WorkBuddy 托管智能体 | **真实冒烟卡** [20261120_WORKBUDDY_DISPATCH_SMOKE.md](tasks/20261120_WORKBUDDY_DISPATCH_SMOKE.md) | [配置与验收](WORKBUDDY_DISPATCH_20261120.md)。本地合成验收通过，待 WMA 授权运行真实合成卡。未向 WorkBuddy 创建真实会话。 |
-
-## 当前派发清单（2026-11-19）
-
-本轮公开更新记录许可、病例隔离与工具回执核对的通用工程合同。生产配置、B 正式范围和离线验证仍按路线门槛处理。[试跑运行与回执合同](../round2/docs/ROUND2_PILOT_RUNTIME_CONTRACT_20261119.md)
-
-| 任务 | 执行会话 | 本次唯一入口文件 | 预计交付 | 派发状态 |
-|---|---|---|---|---|
-| **P0 A-F06-RECHECK · 预算停止接线后单例** | **原《主会话》** `01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **已执行宿主接续卡** [20261119_A_F06_BUDGET_RECHECK.md](tasks/20261119_A_F06_BUDGET_RECHECK.md) | [真实执行](../round2/reports/ROUND2_A_F06_BUDGET_RECHECK_LIVE_20261119.md) · [规划验收](../round2/reports/ROUND2_A_F06_BUDGET_RECHECK_LIVE_PLANNING_REVIEW_20261119.md)。 | 原会话在桌面端 SSH 完成一次。工程链路通过，T3 时域依据与措辞在 pilot 分层复盘。 |
-| **P0 A-BUDGET-CLOSE · 取证耗尽后的停止与共同诊断** | **原《主会话》** `01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **已执行任务卡，含停止合同** [20261119_A_BUDGET_CLOSE.md](tasks/20261119_A_BUDGET_CLOSE.md) | [执行报告](../round2/reports/ROUND2_A_BUDGET_CLOSE_20261119.md) · [规划验收](../round2/reports/ROUND2_A_BUDGET_CLOSE_PLANNING_REVIEW_20261119.md)，私有证据由报告索引 | 原请求 `d20261119112053-7a1c3d` 失败；接续轮 `01a1f26b-42af-78a1-875a-7f243da5bf25` 回读完成。201 项零生成回归通过，规划接受。 |
-| **P0-1 A-F06 · T3 修复后真实单例复验** | **原《主会话》** `01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **已执行接续卡** [20261119_A_T3_F06_REAL_RECHECK.md](tasks/20261119_A_T3_F06_REAL_RECHECK.md) | [执行报告](../round2/reports/ROUND2_A_F06_REAL_RECHECK_20261119.md) · [规划验收](../round2/reports/ROUND2_A_F06_PLANNING_REVIEW_20261119.md) | `d20261119105600-c9f073` 已完成。单例预算拒绝，诊断与双 Socket 未到达。 |
-| **G2-CASE-PILOT · 受控试跑工程合同** | 原《主会话》 | [试跑运行与回执合同](../round2/docs/ROUND2_PILOT_RUNTIME_CONTRACT_20261119.md) | 许可绑定、输入隔离和回执核对 | 训练集结果和个案证据保留于本地。 |
-| **并行 P01-PROFILE · 生产机制组合审查** | **本《研究规划》** `01a1e862-66be-7991-b3bf-cc6fcb387119` | **本地新任务卡** [20261119_P01_PROFILE_FREEZE.md](tasks/20261119_P01_PROFILE_FREEZE.md) | [D01–D07 待审稿](../round2/reports/ROUND2_P01_PROFILE_DECISION_20261119.md) | 第一版完成，正式裁定等待 F06、首批三例和前置证据。 |
-| **并行 B-DATA · 真实时间资料资格** | **既有独立只读会话**《B-TIME 时间资格与迟到证据隔离》 `01a1eecb-397a-7921-a09b-c3eac54aa5a6` | **已执行新任务卡** [20261119_B_REAL_DATA_ELIGIBILITY.md](tasks/20261119_B_REAL_DATA_ELIGIBILITY.md) | [资格报告](../round2/reports/ROUND2_B_REAL_DATA_ELIGIBILITY_20261119.md)、来源资格与交接 | `d20261119105609-a554a1` 已完成，规划复核3项文件与25项来源。三任务时间资格仍未知。 |
-| **并行 P01-UPLOAD-PREP · 构建与平台前置** | **独立只读会话**《P01-UPLOAD-PREP 构建与平台前置》 `01a1f1bb-a7d8-7c01-bc52-842bccba570c` | **已执行新任务卡** [20261119_P01_UPLOAD_PREPARATION.md](tasks/20261119_P01_UPLOAD_PREPARATION.md) | [前置调查](../round2/reports/ROUND2_P01_UPLOAD_PREPARATION_20261119.md)、builder／phase 矩阵、离线准备方案与交接 | `d20261119105609-688e9d` 已完成。规划接受只读调查，实际 builder、包配对和二轮 phase 条件待证。 |
-| **A-T3-INPUT · T3 输入准入修复与上传前置复核** | **已有《主会话》**，`01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **已执行接续卡** [20261119_A_T3_INPUT_AND_UPLOAD_PREFLIGHT.md](tasks/20261119_A_T3_INPUT_AND_UPLOAD_PREFLIGHT.md) | [执行报告](../round2/reports/ROUND2_A_T3_INPUT_UPLOAD_PREFLIGHT_20261119.md) · [规划验收](../round2/reports/ROUND2_A_T3_INPUT_UPLOAD_PLANNING_REVIEW_20261119.md)。原始请求与上传矩阵由执行报告索引。 | 09:28 交付，`d20261119091158-edfeb2` 有 `turn.completed`、退出 0。合成验收通过，真实复验及上传待门槛。 |
-| **A-G2 · Adaptive 正式入口、三任务宿主冒烟与上传准备** | **已有《主会话》**，`01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **已执行接续卡，供查阅** [20261118_A_ADAPTIVE_HOST_SMOKE_AND_UPLOAD_READINESS.md](tasks/20261118_A_ADAPTIVE_HOST_SMOKE_AND_UPLOAD_READINESS.md) | [执行报告](../round2/reports/ROUND2_A_G2_ADAPTIVE_HOST_SMOKE_20261118.md)、[规划验收](../round2/reports/ROUND2_A_G2_ADAPTIVE_HOST_SMOKE_PLANNING_REVIEW_20261119.md)，私有试跑和上传准备由报告索引。 | 原请求 `d20261118222340-e561d4` 在交接前失败，接续轮 `01a1f158-17ae-71c0-9e86-3e652f0b5ac8` 回读完成。接受三例入口工程结果，T3 输入准入阻断晋级。35B 已退出。 |
-| **A-SMOKE · Adaptive 官网冒烟前置检查** | **已有《主会话》**，`01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **已执行任务卡，供查阅** [20261118_P01_ADAPTIVE_SMOKE_READINESS.md](tasks/20261118_P01_ADAPTIVE_SMOKE_READINESS.md) | [前置调查报告](../round2/reports/ROUND2_A_SMOKE_READINESS_20261118.md)，本地 profile 矩阵和 G2 草案由报告索引。 | 22:09 交付，回读接续轮 `01a1eef1-5b56-7ae1-b21a-fbdd2f5c23ec` 已完成。规划核对 15 项文件、53 项实际源码及 4 个冻结夹具指纹，接受调查交付。适配、真实计数和宿主验证仍未执行。 |
-| **B-TIME · 时间来源资格与迟到证据隔离** | **独立只读会话**《B-TIME 时间资格与迟到证据隔离》，`01a1eecb-397a-7921-a09b-c3eac54aa5a6` | **已执行任务卡** [20261118_B_TIME_ELIGIBILITY_AND_LATE_EVIDENCE.md](tasks/20261118_B_TIME_ELIGIBILITY_AND_LATE_EVIDENCE.md) | [调查报告](../round2/reports/ROUND2_B_TIME_ELIGIBILITY_20261118.md)和[规划验收](../round2/reports/ROUND2_B_TIME_PLANNING_REVIEW_20261118.md)，字段表、隔离方案、最小协议和交接由调查报告索引。 | 21:31 交付，`d20261118211418-b99853` 有 `turn.completed`、退出 0。规划接受只读研究设计。无后台任务。 |
-| **B-MCP-SDK · MCP 工具文本与 SDK 请求兼容** | **已有《主会话》**，`01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **已执行接续卡** [20261118_B_MCP_SDK_COMPATIBILITY.md](tasks/20261118_B_MCP_SDK_COMPATIBILITY.md) | [执行报告](../round2/reports/ROUND2_B_MCP_SDK_COMPATIBILITY_20261118.md)、[规划验收](../round2/reports/ROUND2_B_MCP_SDK_PLANNING_REVIEW_20261118.md)，本地入口证据由执行报告索引。 | 20:39 登记 `d20261118203925-ff11b6`，20:52 交付，`turn.completed`、退出 0。规划接受真实 stdio 合成工程，无后台任务。 |
-| **B-EVIDENCE-RECONCILIATION-BUILD · 证据冲突与时间边界最小机制** | **已有《主会话》**，`01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **历史任务卡，供查阅** [20261118_B_EVIDENCE_RECONCILIATION_BUILD.md](tasks/20261118_B_EVIDENCE_RECONCILIATION_BUILD.md) | 查阅材料为[执行报告](../round2/reports/ROUND2_B_EVIDENCE_RECONCILIATION_BUILD_20261118.md)和[规划验收](../round2/reports/ROUND2_B_EVIDENCE_RECONCILIATION_PLANNING_REVIEW_20261118.md)。 | 合成工程验收。原请求失败，接续轮 `01a1ee9e-2fd4-70d2-93d6-3f0034c91203` 回读已完成。 |
-
-2026-11-18 用户恢复阶段验收后的公开 Git 同步。最新公开检查点覆盖 B 线任务、执行汇总和规划验收，见 [最新存档](LATEST.md)。
+# 当前任务与验收状态（2026-12-07）
 
 [公开版省略逐例记录；汇总与机制结论保留。]
 
-## 已交付任务
+## 2026-12-07 T1 开发性研究结项
 
-| 任务 | 执行会话 | 本次入口文件 | 状态与交付 |
-|---|---|---|---|
-| **C01 · 召回深度对照（20 对 40）** | **已有独立会话**《定位 C01 检索损失》，`01a1edb8-cde8-70f0-9696-0111d85a1cc6` | **已执行接续卡** [20261118_C01_RECALL_DEPTH_COMPARISON.md](tasks/20261118_C01_RECALL_DEPTH_COMPARISON.md) | **规划验收通过，前 40 不晋级**。[汇总报告](../round2/reports/ROUND2_C01_RECALL_DEPTH_COMPARISON_20261118.md) 和 `output/planning_C01_recall_depth_comparison_20261118/handoff.json` 可查。 |
-| **C01 · 冻结检索回放接续** | **独立会话**《定位 C01 检索损失》 | **已执行接续卡** [20261118_C01_FROZEN_RETRIEVAL_REPLAY.md](tasks/20261118_C01_FROZEN_RETRIEVAL_REPLAY.md) | **规划验收通过**。17 项产物指纹一致，6 条原查询的 48 个最终返回匹配，8 个机会分别在双路召回 5、RRF 截断 2 和重排结果窗 1 处丢失。阶段位置来自回放。见 [回放报告](../round2/reports/ROUND2_C01_FROZEN_RETRIEVAL_REPLAY_20261118.md) 和 `output/planning_c01_replay_review_20261118/verification.json`。 |
-| **C01 · 指南正文定位** | **独立只读会话**《定位 C01 检索损失》，`01a1edb8-cde8-70f0-9696-0111d85a1cc6` | **已执行任务卡** [20261118_C01_RETRIEVAL_LOSS_LOCALIZATION.md](tasks/20261118_C01_RETRIEVAL_LOSS_LOCALIZATION.md) | **16:35 已交付，规划接受限定范围的只读归因**。[汇总报告](../round2/reports/ROUND2_C01_RETRIEVAL_LOSS_LOCALIZATION_20261118.md) 和 `output/planning_C01_retrieval_20261118/handoff.json` 可查。 |
-| **P01-G1T · SDK 请求计量接续** | **已有《主会话》**，`01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | **已执行接续卡** [20261118_P01_G1T_SDK_REQUEST_BOUNDARY.md](tasks/20261118_P01_G1T_SDK_REQUEST_BOUNDARY.md) | **16:26 已交付，规划接受固定 SDK 的合成工程验收**。 [执行报告](../round2/reports/ROUND2_P01_G1T_SDK_REQUEST_BOUNDARY_20261118.md) 和 `output/p01_g1t_sdk_request_boundary_20261118/handoff.json` 可查。 |
+已完成最后一批独立封存复验。新规则题普通 ReAct 6/9、旧核验 3/9、作用域修复 9/9。患者级边界的两种核验均为 3/3。旧 A/B 封存未改。12 个推理错误弃答完成归因、路由修复和离线回读，旧负结果保留。32 条指南完成任务覆盖和 PDF 流程归档。[结项报告](../output/thesis_dev_close_20261207/report.md) · [机器回执](../output/thesis_dev_close_20261207/handoff.json)
 
-G1T 独立验收核对 53 项产物、5 项改后文件、6 项 SDK 源文件和 101 项既有保全材料，均与清单一致。核对了 198 项通过的测试记录及 7 种形状的计数输入、最终 HTTP JSON 和账本绑定，12→17 碰撞在发送前拒绝。计划会话未重跑测试。两份 SDK 源文件受 `models/` 忽略规则影响，后续组装源码须从交付清单核对收入。
+正式评价沿已登记分组与适配合同接续。历史发布队列 91 例对账保留，时点凭证不可由现有合法材料恢复，临床 Predictor 训练及 C 层合资格评价分母为 0。只在数据方提供绑定证据、临床数据许可和所需独立参考后接续对应路径。无后台批次。[正式接口和分组](../output/thesis_dev_close_20261207/formal_evaluation.md) · [最终资格裁定](../output/thesis_dev_close_20261207/historical_final.json)
 
-C01 深度对照的 16 项交付和 6 个配对经独立核对。完整同场景支持的查询覆盖在候选并集为 5/6→6/6，在 RRF 前 30 为 4/6→5/6，在最终正文前五仍为 3/6。前 40 补上 1 条旧漏命中，同时失去 1 条旧命中。目录占位为 5/30→7/30，QA 保持一致。验收记录为 `output/planning_c01_recall_depth_review_20261118/verification.json`。结果仅适用于这 6 条既有查询。
+## 2026-12-06 连续执行纠正与接续
 
-C01 首轮独立核对了 11 项交付、6 份历史 journal、13 条目标索引正文和 48 个送达位置。6 次中 3 次命中完整目标正文，首次在第 2、4、5 位，3 条均有病例适用条件待核。其余 3 次的目标正文已在冻结索引中定位，但未进入历史返回窗，其中 2 次没有目录占位。验收记录为 `output/planning_c01_review_20261118/verification.json`。冻结回放另行验收，未留存的历史中间秩保留未知。
+用户明确继续合成独立评估、自然错误分析、组件消融和指南覆盖。临床数据资格只阻断 C 层临床评价及临床 Predictor。主会话 `d20261206193531-add0df` 和 C1 `d20261206193532-d5683c` 均为 `turn.failed`，记录为额度拒绝。当前会话接管，新增运行留在 [接续目录](../output/research_continuation_20261206/)。
 
-《主会话》空闲。实际精确计数与服务端 schema 核验等待可复用服务和身份核验。G2 仍待机制组合、真实 profile 和预算冻结。当前两张已执行入口卡只供查阅。
+| 现有任务 | 当前状态与执行入口 |
+| --- | --- |
+| VERIFY-LOOP／FULL-INTEGRATE | 已回读 11 个错误弃答。按冻结 J0 完成 476 个七项单开槽、43 个同案恢复槽。定向补源完成 24 槽，正确由 8 到 20，恢复 10/11 旧错误弃答。事实／冲突交互完成 24 槽，组合 13/24 并引入 1 个错误确定判断。复查规则作用域 4 槽开发复验完成。[归因](../output/research_continuation_20261206/attribution.json) · [实际批次](../output/research_continuation_20261206/components/evaluation.json) · [定向补源](../output/research_continuation_20261206/source_repair/evaluation.json) |
+| GUIDE-KB | 已绑定 8 个复查与取样单元及 2 个筛查分流单元，现行增量总数 32。第 44 页图示及脚注另存程序准备见证。[目录](../output/research_continuation_20261206/catalog_v5/) · [取证回执](../output/research_continuation_20261206/guide_v5_coverage.json) |
+| CASE-BUILD／THESIS-BASELINE | A 层 16 个已知规则的新情境六臂完成 96 槽，普通／固定重读／结构化／拦截／反馈／恢复正确数为 8／8／12／11／11／13。B 层 12 个新情境六臂完成 72 槽，单规则普通 ReAct 8/8、恢复 1/8；患者边界普通 0/4、恢复 4/4。[A 层封存](../output/research_continuation_20261206/a_data/freeze.json) · [B 层封存](../output/research_continuation_20261206/b_data/freeze.json) · [独立对照](../output/research_continuation_20261206/report.md#两层独立合成评价) |
+| PREDICTOR-MISSING | 91 个发布槽、标签、独立患者分组与实际工具账本已绑定。合格临床训练仍缺历史预测时点和证据可得性见证。沿用合成折外负结果和临床融合关闭状态。[历史准入](../output/research_continuation_20261206/historical_qualification.json) |
 
-[11 月 17 日 C01 评价设计卡](tasks/20261117_C01_RETRIEVAL_CONTRACT.md) 是研究设计背景。[G1T 原调查卡](tasks/20261118_P01_G1T_EXACT_TOOL_CONTEXT.md) 和 [G1T 调查报告](../round2/reports/ROUND2_P01_G1T_EXACT_TOOL_CONTEXT_20261118.md) 是参考文件。
+阶段回执已核对，739 运行槽合计 670 次新请求。A/B 是独立合成评价，复查修订以另建开发样本验证。临床 C 及 Predictor 的可恢复条件是历史决策时点、证据当时可得性，C 另需独立参考及相应授权。当前没有后台批次。[报告](../output/research_continuation_20261206/report.md) · [机器回执](../output/research_continuation_20261206/handoff.json) · [接续](../output/research_continuation_20261206/resume.md)
 
-## 历史记录（2026-11-18 13:34）G1T 调查交付与检索排期
+## 2026-12-06 自主连续执行历史交付
 
-《主会话》于北京时间 13:34 交付 G1T 调查。规划只读核对 33 项交付指纹、8 种请求形状、11 种拒绝记录、13 项无失败的 JUnit 记录和空生产差异。19 个登记输入中 18 项一致，`AGENTS.md` 已随派发规则更新。8765 和 8766 交付时均拒绝连接，规划复核时两个端口也没有监听。接受调查交付，实际精确计数接线仍 `BLOCKED`。模拟请求复现 `extra_body` 合并使上限从 12 变成 17，结构化 `root parse` 也仍在严格入口被拒绝。[G1T 报告](../round2/reports/ROUND2_P01_G1T_EXACT_TOOL_CONTEXT_20261118.md)
+用户已授权在现有规划内自主派发、真实运行、验收、修复和续派。P0 已验结果沿用，旧任务的病例、冻结、信息权限和生产边界继续适用。
 
-《讨论》指出导航片段占据检索结果位。已核 A01 的 6 次查询、48 个返回位置中，5 个位置来自 2 个 EAU 2026 目录片段，另 5 个位置是任务摘要，其他返回的适用性未全面认证。C02 保持合成验收中的原始命中及顺序，只验证了部分命中包装。明确从原文与冻结索引、候选召回与排序、包装与消费三个环节定位正文损失，先推进 [C01 只读定位](tasks/20261118_C01_RETRIEVAL_LOSS_LOCALIZATION.md)。
+| 现有任务入口 | 接收与唯一写入范围 | 当前状态 |
+| --- | --- | --- |
+| [VERIFY-LOOP／FULL-INTEGRATE](../docs/SYSTEM_AND_THESIS_PLAN_20261206.md#p1--guide-kb-与-full-integrate) | 当前会话接管，统一写入集成模块及 `output/full_integrate_20261206/`。[执行入口](../output/continuous_research_20261206/full_integrate.md) | 工程配对完成 68×4；恢复 49/68，11 个错误弃答。22 条目录实跑 6/6，候选已冻结。[回执](../output/full_integrate_20261206/report.md) |
+| [CASE-BUILD](../docs/SYSTEM_AND_THESIS_PLAN_20261206.md#p0--case-build) | 当前协调会话。[病例扩展入口](../experiments/case_build/expand.py) · [运行目录](../output/continuous_research_20261206/case_build/) | 32 个新病例与 32 个普通 ReAct 终态完成。两批基线累计 1,288 条真实缺失记录。[报告](../output/continuous_research_20261206/case_build/report.md) |
+| [GUIDE-KB](../docs/SYSTEM_AND_THESIS_PLAN_20261206.md#p1--guide-kb-与-full-integrate) | 当前会话接管，沿原私有目录增量续接。[执行入口](../output/continuous_research_20261206/guide_kb.md) | 原派发额度拒绝。当前会话完成 22 条合并目录及 7/7 新增查询验收。[交付](../output/p0_guide_kb_20261206/continuation/report.md) |
+| [PREDICTOR-MISSING](../docs/SYSTEM_AND_THESIS_PLAN_20261206.md#p2--predictor-missing-与后置-case-rag) | 当前会话，真实轨迹驱动的合成工程折外接口 | 68 个情境五臂工程折外完成。临床训练和融合待合资格患者。[报告](../output/continuous_research_20261206/predictor_missing/report.md) |
+| [THESIS-BASELINE](../docs/SYSTEM_AND_THESIS_PLAN_20261206.md#正式毕设--从基线和错误分析开始) | 当前会话，冻结候选的强基线工程对照及正式独立准入 | 工程强基线和组件对照已完成 36 槽。拟用 6 家族已接触，正式独立样本未准入。[对照](../output/continuous_research_20261206/thesis_baseline/report.md)[资格回执](../output/continuous_research_20261206/formal_admission.json) |
 
-当时给《主会话》准备了 [G1T 的 SDK 请求计量接续卡](tasks/20261118_P01_G1T_SDK_REQUEST_BOUNDARY.md)。实际非生成计数另依服务可用与身份对照。D01–D05 及真实 profile 和预算仍为 G2 前置。
 
-## 历史记录（2026-11-18 12:29）G1R 验收与首次 G1T 接续
+上一轮的产物、外部缺件及原始交接见 [历史接续点](../output/continuous_research_20261206/resume.md) 与 [历史机器回执](../output/continuous_research_20261206/handoff.json)。停止判断已由本页顶部接续替代。
 
-G1R 的授权结构候选合成消费工程已通过规划验收。独立核对 66 项产物、151 项测试记录、18 条入口事件链及 30 个输出文件。4 个夹具触发现有后处理或对齐覆写并正确标记合同失败。外层结构提议与绑定审核、D05 终端字段权威等待决策，Reflection 整体仍 `NOT_READY`。见[规划验收](../round2/reports/ROUND2_P01_G1R_PLANNING_REVIEW_20261118.md)。
+## 2026-12-06 当前规划
 
-北京时间 12:29:57 用 `codex-dispatch` 向原《主会话》发起 [G1T](tasks/20261118_P01_G1T_EXACT_TOOL_CONTEXT.md) 接续，回执 `d20261118122957-4c8b6c` 为 failed。主会话的 G1R 轮已完成，但 CLI 被持有会话的 writer 拒绝，退出 1，无 `thread.started` 或 `turn.completed`。这一次续写未启动任务。主会话后续交付以顶部最新记录为准。
+先完善可独立启停组件的完整系统，再从简单 ReAct＋RAG＋合法患者工具开始正式毕设，通过错误分析与消融确定核心机制。近期规划为 `VERIFY-LOOP`、`CASE-BUILD`，以及可并行的 `GUIDE-KB`。本页登记任务和续派回执。[系统完善与毕设研究规划](../docs/SYSTEM_AND_THESIS_PLAN_20261206.md)
 
-[公开版省略逐例记录；汇总与机制结论保留。]
+下方 12 月 5 日条目是既有受控实验的冻结与任务状态记录。
 
-## 最新规划验收（2026-11-18）：G1A/A02有限接受，下一任务由用户转交
+## 2026-12-06 当前队列
 
-用户提供G1A、A02报告并要求手动派发；本轮没有调用任何new/send/旧MCP派发工具，也未修派发通道或运行工程/模型。G1A接受为计量/可信身份/私有消费证据的有限工程基础，A02接受为历史审计与最小契约交付，机制整体仍NOT_READY。
+| 唯一入口 | 状态与范围 | 接收方与交付 |
+| --- | --- | --- |
+| [P0 基础机制与病例构建](../experiments/p0/) | **工程交付与复验完成**。四臂实跑 64 槽，恢复臂 15/16、取得 5 份新增报告。60 个新情境普通 ReAct 完成，患者级 24/42，导出 840 条实际可见性记录。冻结 152 槽单列。 | 本轮主会话统一写入。工程缺失数据可用，正式患者训练资格待独立数据。[执行报告](../output/p0_development_20261206/report.md) · [机器回执](../output/p0_development_20261206/handoff.json) |
+| [GUIDE-KB 原 C 线接续](../output/p0_development_20261206/guide_kb_handoff.md) | **执行交付已回读**。首版 3 条，增量 5 条，4 条含跨页见证，另外 3 条只保留审校记录。增量目录已从 P0 检索入口读回。 | 原 C 线 `01a1edb8-cde8-70f0-9696-0111d85a1cc6`，私有目录 `output/p0_guide_kb_20261206/`。[共享接口](../experiments/p0/GUIDE_KB.md) · [执行报告](../output/p0_guide_kb_20261206/report.md) · [机器回执](../output/p0_guide_kb_20261206/handoff.json) |
 
-规划独立核G1A330产物与69当前源码身份一致，JUnit81项无失败（只读记录，未复跑）；合成示例42事件链及两个socket SHA闭合。A02的11交付物一致、59输入中58当前一致，AGENTS.md已不同；25历史注册身份无失配，4链12版本的审核/选择输出闭合。没有由此证明医学正确反思被吞，也不改变30例原证据组无标签改判结论。完整边界见[验收报告](../round2/reports/ROUND2_G1A_A02_PLANNING_REVIEW_20261118.md)。
+## 2026-12-05 当前队列
 
-下一优先任务为[P01-G1R](tasks/20261118_P01_G1R_REFLECTION_CONSUMPTION.md)：合法完整候选/绑定审核/唯一选择/实际填表赋值/最终字段及审计的合成工程闭环，用户手动交当前唯一代码执行会话；状态MANUAL_HANDOFF_READY，未派发。外部仅自由文本且无结构提议/审核时仍明确blocked，不能把该任务通过当Reflection整体完成。
+| 唯一入口 | 状态与范围 | 接收方与交付 |
+| --- | --- | --- |
+| [THESIS-EVIDENCE-RECOVERY](tasks/20261204_THESIS_EVIDENCE_RECOVERY.md) | **受控实验已复核，毕设基线已冻结。** 唯一研究主线为指南关键条件遗漏检测与定向恢复，首期限定前列腺癌活检决策。四臂与正式五臂沿原批保留。L1/L2 负结果纳入论文，后续问题集中在完整推荐单元的版面绑定和条件核验。 | 原 C 线执行和《研究规划》统括。已有可运行入口、前期归档、方法冻结、四臂、目录依赖、留出与局限。下一交付为毕设论文材料。[毕设路线](ROADMAP.md#2026-12-05-毕设主线--指南关键条件遗漏检测与定向恢复) · [复核回执](../output/thesis_focus_20261205/verified/handoff.json) |
+| [CHALLENGE-FINAL-PROFILE · Phase 1](tasks/20261204_CHALLENGE_FINAL_PROFILE.md#先核-phase-1-历史提交材料) | 历史仓库交付单独保留。原 Test 的实际镜像、构建与源码绑定及专项通知缺原始凭证。既有 Phase 2 本地成果归档，挑战赛性能优化及新增跑批暂停。 | 原《主会话》。保留已核 v13 复现材料和候选身份线索。[复现准备](../output/challenge_final_profile_20261204/phase1_reproduction.md) |
 
-[P01-G1T](tasks/20261118_P01_G1T_EXACT_TOOL_CONTEXT.md)仅为后继卡，待G1R审查后另行转交同一写入者；修工具/schema真实模板精确计数（仅非生成探针），不与G1R并发改runtime。当前工具/结构请求仍会被精确计数器拒绝，真实profile及D01–D05未冻，G2未批准。所有真实生成/临床批次/构建/上传/平台继续冻结；本地未公开同步，本轮无新后台任务需要等待。
+本轮实际回读 43 件冻结交付、216／576／720 槽模型回执，复跑 54 组合成 ReAct 功能检查和 L1/L2 共 448 个 CPU 槽，非计时字段与原结果一致。L0 保留条件表臂，程序补证退出基线。导师数据等待资格核对，A/B/C/D 的前期取舍见毕设路线。
 
-## 2026-11-18 10:31最新：独立G1A请求在途，A02已返回
+## 2026-12-04 独立里程碑（历史）
 
-按用户授权改用独立G1A专用执行会话，原主会话已核最新turn completed/idle且等待指令，不再并行写生产。唯一生产写入者为本次G1A专用会话，A02只读。CLI请求d20261118103121-783ba8、thread 01a1ec7e-9956-7331-967f-bcd94eb29d3c，目前running但无turn.completed；按规范仍待完成回执，不称派发成功/工程验收。范围仍公共配置/计量/审计和无患者fake验证，0真实生成，不推进G1R/G2/构建。
+独立任务由用户手动启动。每项启动后沿本卡连续完成各阶段。原《主会话》统一正式代码集成。两项共用现有单卡 35B，GPU 批次串行，CPU 工作可并行，临近截止的正式提交事项优先。
 
-A02请求d20261118101743-bf8432已取得turn.completed，10:25:47交付；11份声明产物SHA无失配，状态待规划验收。4历史链/12版本，修复契约及18行合成设计已交，未实施生产修复；医学正确纠正未消费仍未知。无需等待旧A02估时。
+| 任务与唯一入口 | 接收会话 | 工作范围 | 交付物 |
+| --- | --- | --- | --- |
+| [CHALLENGE-FINAL-PROFILE](tasks/20261204_CHALLENGE_FINAL_PROFILE.md) · 本地全量已验收 | 原《主会话》 `01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` | 历史 C 的 T1/T3 与最新 T2 Direct ReAct 交接修复。Phase 2 合法输入、MCP 与预算已冻结，三任务真实冒烟和 236 例本地评价已完成。Phase 1 实际提交身份待证，新候选原生容器未运行。 | 分任务配置及权限依据、冒烟及全量评分、Phase 1 历史复现材料、基底元数据和容器准备说明。[执行报告](../output/challenge_final_profile_20261204/report.md) · [独立验收回执](../output/challenge_final_profile_20261204/planning_acceptance_d20261204184853-6946d8.json) |
+| [THESIS-EVIDENCE-RECOVERY](tasks/20261204_THESIS_EVIDENCE_RECOVERY.md) · 已验收结项 | 原 C 线《定位 C01 检索损失》 `01a1edb8-cde8-70f0-9696-0111d85a1cc6` | 复用 A 线 ReAct、B 线证据状态及 FactCheck。完成 18 例四臂补证对照与反例，扩至 144 个变体，完成 L1/L2 开发与规则族留出、L0 正式五臂评价。L3 按预设门槛未启动。 | 可运行研究实现、配对与正式评价、目录依赖和留出结果、失败案例、可靠性与成本比较。[执行报告](../output/thesis_evidence_recovery_20261204/report.md) · [验收回执](../output/thesis_evidence_recovery_20261204/planning_acceptance_d20261204184858-3f09da.json) |
 
-G1A请求时间10:31:21，按2–4小时工作量估计12:31–14:31，建议12:30检查，非硬截止，不自动通知。锁/索引实测约定已写AGENTS；不抢锁、不手写索引、不用旧MCP派发。[回执](CLI_DISPATCH_RECEIPTS_20261118.md)。本地未公开同步，平台/打包/上传继续冻结。
+**CHALLENGE-FINAL-PROFILE · 本地全量验收（2026-12-05）** 236/236 例、472/472 个 Socket 与评分副本哈希一致。已接触的 Phase 2 训练发布队列用固定官方评估器实测 **0.551337**，理由 Judge 关闭。12 月 4 日中断的五份已完成回执经核对照用，12 月 5 日用原冻结配置接续未完成槽。Phase 1 的 v13 复现候选已核，实际 Test 提交与镜像、源码和模型的绑定仍待证。12 月 10 日沿用用户待办，专项通知待证。基底 registry 元数据已核验，现场无原生 OCI 构建器，未构建或运行新镜像。[本地评分](../output/challenge_final_profile_20261204/official/aggregate.json) · [恢复见证](../output/milestone_execution_20261204/challenge_20261205_recovery.json)
 
-## 2026-11-18最新CLI回执（取代旧MCP派发口径）
+**THESIS-EVIDENCE-RECOVERY · 受控范围验收（2026-12-05）** 43 项登记产物哈希全匹配。在合成病例的 35B 实跑中，L0 条件表使 18 个可补证例的事实获取与有支撑正确终态均从 10/18 升至 18/18。四臂扩展的条件表为 144/144 个协议正确终态，含 72 个正确保留的 UNKNOWN。程序补证实际触发 0 次。L1/L2 无目录接入的精确恢复各为开发 0/72、留出 0/27，记负结果。保留 L0 条件表作受控候选，生产集成未评估。[实验索引](EXPERIMENT_INDEX.md)
 
-跨会话仅codex-dispatch，脚本SHA与源码一致。G1A请求d20261118101711-effbc6于10:17:11被原主会话active writer互斥拒绝，无送达回执，未重复发送。A02请求d20261118101743-bf8432于10:17:43建立thread 01a1ec72-1c7a-7672-aac0-59034528b948，当前CLI running但尚无turn.completed，按新规则仍待完成回执、不称派发成功；只读专项不改生产。主会话保持唯一生产代码写入者，需现有持有者接续或释放占用后再send。
+**SYSTEM-INTEGRATION · COMPLETED / NOT_PROMOTED（2026-12-04）** 236/236 真实病例完成冻结官方评估，472 份输出已回读验证。总体投影 0.539，历史同队列 A 0.545、C 0.587。T3 C-index 0.692，T2 决策匹配 34/72。11 例同初判补证对照纠错 0、误改 0。B 完成 8 例真实来源注记对照，进一步时间冲突认证缺发布侧来源见证。毕设 144 变体已真实执行。 [最终报告](../output/system_integration_20261203/live/final_report.md) · [机器回执](../output/system_integration_20261203/live/terminal_handoff.json)
 
-[回执/下一步](CLI_DISPATCH_RECEIPTS_20261118.md)。A02估计10:48–11:18，建议11:00检查，非硬截止，不自动通知；G1A请求失败无运行估时。未认证侧边栏索引注册成功。无临床生成/模型部署/打包/上传/平台操作；B01/B02仍为既有已返回交付，不重跑。
+同任务归因与复验已完成。冻结 T2 中 29 例取证轮数耗尽后丢失病例评估。用原证据补做诊断交接，匹配 9/29→15/29，纠错 12、误改 6，新增取证 0。换入 29 例输出后 T2 排行分 0.355→0.427，历史 C 为 0.465。真实入口已验证触发与填表，修复保留为默认关闭的研究候选。T3 的排序增量主要来自早发事件与较晚删失配对。[归因与复验](../output/system_integration_20261203/attribution_20261204/report.md) · [机器回执](../output/system_integration_20261203/attribution_20261204/handoff.json)
 
-## 最新调度：B线已返回，G1A与A02获准接续
+**分 Task 配置与毕设消融 · COMPLETED / NOT_PROMOTED（2026-12-04）** 锁定候选完成唯一一次 236 例全量，472 份输出核验通过，官方排行分 0.569，前一集成 0.539，历史 C 0.587。T1/T2 保留 Direct ReAct，预算耗尽分别使用额外病例评估和直接证据交接。T2 43/72、排行分 0.481。T3 C-index 0.609，首轮 0.692 未复现，保留独立预后接口与预算终止，Adaptive v2 留作研究对照。Predictor 和固定证据 Reflection 关闭。毕设 144 例普通基线、程序 FactCheck、同初判再判断与指南条件缺口对照完成。[全量结果](../output/task_configuration_20261204/final_report.md) · [配置](../output/task_configuration_20261204/task_settings.json) · [毕设对照](../output/task_configuration_20261204/thesis_report.md) · [机器回执](../output/task_configuration_20261204/handoff.json)
 
-B01于22:34:02、B02-LIT于22:34:22完成，本轮已核对handoff及会话结束消息，均idle/completed、无后台任务，不再等待原23:20–次日00:20估计。B01交付66标记/59版本记录/29风险组，认证争议消解0；B02交付5篇/3仓库，建议HOLD实现、三任务实际纵向资格UNKNOWN。二者是待独立规划验收的交付，后续补证/数据读取/模型比较不自动授权。
+**挑战赛收口与毕设单条件遗漏 · 已完成（2026-12-04）** 挑战赛冻结 T1 历史 C、T2 最新交接修复、T3 历史 C 的 0.593590 纸面投影，组合的统一输入、原生容器和提交仍待独立验证。毕设运行 144 个病例的五臂对照，720 份结果和 998 个实际模型请求核验通过。定向核验精确恢复 72/72 个遗漏，完整组误报 0/72。统一终止与证据核验后，遗漏组有支撑正确终态定向 62/72、重读 66/72，定向少 67.0% 输入 token。定向臂 18 个可补证例中有 8 个恢复了指南条件却跳过患者事实申请。保留重读作可靠性参照，定向恢复作低成本结构化候选。[挑战赛收口](../output/guideline_omission_20261204/challenge.md) · [毕设报告](../output/guideline_omission_20261204/thesis.md) · [机器回执](../output/guideline_omission_20261204/handoff.json)
 
-用户已批准原《主会话》优先P01-G1A公共配置/计量/消费与最终输出审计基础，独立只读A02同步补历史未闭合证据并交修复契约。外部Reflection未被填表消费是已知未修缺口，不重做发现；反思本身未提出有效纠正与下游消费失败分列。G1A+A02规划审查后由原主会话统一G1R代码修复，先合成验收，仍不启用生产Reflection、不增加临床生成。
+**当前实验 P0 · COMPLETED / PASS** C-RECOVERY-POLICY-HELDOUT 已验收，派发 `d20261201224629-75b3dd` 自动回传，原生 Goal 已完成。同预算下，12 个新规则组的有支持确定终态由 24/48 增至 36/48，两臂的无支持确定终态均为 0/48。分流保留为结构化证据恢复的程序候选。[留出对照验收](tasks/20261201_C_RECOVERY_POLICY_HELDOUT.md#独立验收2026-12-01)
 
-本会话send_message/create_thread仍指旧55924端点，两次各一调用失败；当前G1A未获送达回执，A02未获成功threadId。完整任务卡与转交文本见[最新调度](REFLECTION_DISPATCH_20261117.md)，不称已启动。此前其他可用规划分叉的通道恢复/B01-B02成功派发记录保留，不因本会话旧连接错误而否认。规划不代做工程；打包/上传/平台继续冻结，本地未公开同步。
+**最新实验 P0 · COMPLETED / PASS（负结果）** C-RAW-GUIDELINE-INTAKE 已完成，派发 `d20261201230125-a74187` 自动回传，原生 Goal 已结束。11 个新规则组测试中，自动提取的条件完整匹配 0/11。两种自动臂均为 0/44 有支持、4/44 无支持确定终态。同预算的人工结构分流为 33/44 有支持。冻结的原文接入候选停止。[独立验收](tasks/20261201_C_RAW_GUIDELINE_INTAKE.md#独立验收2026-12-01)
 
-## 当前正式调度：B01/B02并发，主G0验收完成
+**当前实验 P0 · COMPLETED / PASS** C-TABLE-SCOPE-BINDING 已验收，派发 `d20261201234005-a21614`。11 个新规则组中，版面绑定使来源错接准入由 4/11 降至 0/11，正确绑定 6/11→7/11。有支持确定终态仍为 3/33，且新版产生 3 个新无支持判断。保留版面来源见证和准入保护，自动提取链不晋级。[独立验收](tasks/20261201_C_TABLE_SCOPE_BINDING.md#独立验收2026-12-01)
 
-2026-11-17 22:19北京时间，B01正式复用01a1e9da-451c-7113-8b39-1fbf5c93b801启动；B02-LIT正式创建01a1e9e0-c5da-7570-9291-b97e8f08670e启动。两项工具回执成功、wait_threads回读active与实际执行标记，状态RUNNING，均gpt-6.1-sol/high。范围只读来源/成本和文献/可行性，0临床生成/GPU/训练/生产修改，独立目录，不等P01验收。旧未启动状态为历史。
+**最新实验 P0 · COMPLETED / PASS** C-COMPOUND-SCOPE 接续 `d20261202194045-5fa26e` 已验收，原生 Goal 完成。11 个新规则组的主对照有支持确定终态 3/33→9/33，无支持确定终态 6/33→3/33，无新增无支持判断。保留多层语义候选；复杂行条件仍有遗漏，自动链不晋级。[独立验收](tasks/20261202_C_COMPOUND_SCOPE.md#独立验收2026-12-02)
 
-主《主会话》正常完成G0，规划已核47交付物/报告SHA、89相关生产/配置/测试文件及关键源码消费链，接受有限交付；机制整体NOT_READY，接线/真实触发/消费/端到端未完成，G1/G2未开始。已提出复用原主会话的P01-G1A共用基础最小Goal，尚未派发，不冒称恢复运行。详见[本轮验收/调度](../round2/reports/ROUND2_P01_G0_PLANNING_REVIEW_20261117.md)及[接续Goal](tasks/20261117_P01_G1A_COMMON_RUNTIME.md)。
+**最新实验 P0 · COMPLETED / PASS** C-INLINE-GUARD-COMPLETENESS 已验收，派发 `d20261202200414-0ae384` 自动回传，原生 Goal 已完成。12 个新规则组、91 个场景中，行内核查使无支持确定判断 24/91→7/91，普通条款有支持覆盖保持 16/26，复杂条款两臂均为 0/65。仅保留语义准入保护。[独立验收](tasks/20261202_C_INLINE_GUARD_COMPLETENESS.md#独立验收2026-12-02)
 
-B01/B02预计23:20–次日00:20完成（有界任务工作量估算，非实测吞吐或硬截止），建议23:20检查；不自动通知。打包/上传/平台操作仍冻结，本地未公开同步。规划不承担工程执行。
+**A · 服务器入口核验 PASS。** 隔离接续入口已匹配服务器现有 35B，4 份合成请求的服务端计量与原生分词一致。此入口已用于下述探索性对照。[准备回执](tasks/20261202_A_T1_REFLECTION_FIXED_EVIDENCE.md#服务器接续核验2026-12-02)
 
-## 会话通道恢复与G0交付更新（22:12北京时间）
+**A · T1 Reflection 探索性对照已完成。** 服务器现有 35B 完成 3 例历史错例的同证据 OFF/ON，决策纠错 0/3，1 例只改理由与权重。唯一改判提议未写回，且忽略指南所需的未知条件。发布标签在两臂输出锁定后评分。本轮为历史错例上的功能验证。[私有报告](../output/a_t1_reflection_exploratory_20261202/report.md)
 
-用户要求诊断修复自行创建会话问题。本轮确认原生读取正常、历史MCP端点55924已拒绝连接，并完成官方MCP配置刷新。当前新端点60680可达；实际create_thread和send_message均成功，B01目标回读B01_READY及唯一nonce。模型gpt-6.1-sol/high；没有重启daemon或模型、没有改生产代码/安全认证。
+**A · T1 补丁提示真实复验已完成。** 同 3 例、同 J0、同证据及固定原 Critique，实际 Refine 请求仅提示追加段不同。发布标签匹配由 0/3 变为 1/3，唯一改判漏掉指南必要条件，并通过同模型审核。证据支持的决策纠错仍为 0/3，候选不晋级。[私有复验报告](../output/a_t1_reflection_exploratory_20261202/refine_conditions/report.md)
 
-B01会话01a1e9da-451c-7113-8b39-1fbf5c93b801已创建、idle，仅完成接收和通信验收；66条分析和自动Goal尚未启动。B02尚未创建。原《主会话》P01-MECH-G0已完成并交付30项机制/4项后置清单及方案/协议，等待规划独立审查；G1/G2未启动。本轮不审完即自动推进，不打包/上传/提交。旧“通信失败/主会话运行中”描述为历史。
+**A · T1 条件核验与扩样已完成。** 同案 6 例中，原 Reflection 将 1 个原本正确的决策改错，程序核验版拦下该改判，两版均纠错 0/3。真实定向复验验证了引用格式修复和独立理由写回。历史小样本只支持该机制观察。[私有复验报告](../output/a_t1_reflection_grounding_20261203/report.md)
 
-[通道诊断与恢复证据](../round2/reports/ROUND2_CODEX_SESSION_CHANNEL_REPAIR_20261117.md) · [A/B调度](AB_DISPATCH_20261117.md)。0临床生成、0训练、0GPU任务；本地未公开同步，无后台诊断任务需要等待。
+**A · T1 独立复判三臂对照完成（负结果）。** 新增 10 例中，OFF、原 Reflection 和证据先行复判均为 5/10，纠错 0/5，误改 0/5。改进版报告更多方向疑点，3 个改判提议均未写回。扩样由 18 增至 21 次模型请求，token 约 1.95 倍。固定证据下继续增加同模型反思不再作为提分主线。[私有报告](../output/a_t1_reflection_redecision_20261203/report.md)
 
-## 最新有效调度：恢复规划/执行分工，先机制验收
+**公开主线止损 · COMPLETED / PASS** 206 项已从当前公开 `main` 移除。独立回读目标路径及 blob 均为 0，1,511 个非目标 blob 的路径、模式和指纹一致。脱敏汇总 `NOT_RUN`，历史处置 `HISTORY_OPEN`。A/B/C/D 与 P01 独立推进。[结项验收](tasks/20261130_PUBLIC_SCOPE_RECOVERY.md#独立验收2026-12-01)
 
-《研究规划》只负责科研决策、协议/预算、派发、独立审查与状态；已有《主会话》负责代码、修复、测试与工程执行。旧“本对话直接完成P01提交工程”Goal已停止接续，用户随后清除了Goal；本会话不建立新的工程自动目标。本轮仅重新分配任务和衔接，不实施接线、模型推理或构建。
+## 前期分线结项与转入
 
-**正式打包、上传和平台提交准备冻结。** A01/C02/P01-PACK/GIT成果保留，不重复。C02有限工程候选通过，真实MCP/CPU检索到stub消费有证据；默认实际inference入口未启用，真实诊断模型及最终结果消费未验收。S4真实控制证据来自研究runner，不能替代提交入口接入证明；完整最终提交profile未冻结，不静默禁用/替换机制。
-
-已编制[P01-MECH完整Goal](tasks/20261117_P01_MECHANISM_WIRING_AND_E2E.md)供原有《主会话》执行。仅G0机制完成度/真实链缺口/最小方案与有限协议具备启动条件；规划审查后才允许G1接线和G2真实模型验收，之后再决策容器阶段。用户已明确授权派发；一次发送因HTTP 127.0.0.1:55924/mcp传输失败，未取得送达回执，状态HANDOFF_READY_DISPATCH_FAILED。提供完整卡供用户转交，不由规划接手工程，不称执行已启动。
-
-本轮只有规划材料/状态更新，无生产代码改动、模型调用、后台实验、构建或上传。下文旧“提交构建优先”“本对话执行”“开启前待确认”等调度以本条和最新用户授权为准。本地规划尚未公开同步。
-
-## 最新接续：P01审查保留，B02仅登记（2026-11-17）
-
-P01-PACK／P01-GIT两份只读报告已落盘并由规划阅读，PACK会话曾因额度结束但报告和元信息仍在；41份控制／代码SHA复核一致，不重复执行。提交仍NOT_READY：C02实际入口／资源路径、依赖精确绑定、模型服务和实际容器均有缺口。仓库已public，无需重复开放。
-
-Mac踩坑总账已定位但未传入服务器；4文件SSH补传被自动审批拒绝，跨会话工具当前连接失败，可信授权核验／缩小载荷的指令未送达。原件正文尚未由规划读到，不假装已吸收。没有镜像构建、临床生成或平台提交。
-
-已读《详解与讨论》近期内容，将纵向证据理解登记为B02（INVESTIGATE／NOT_DISPATCHED），与B01来源恢复分开，先查原始文献和作者实现，不直接开发Timeline Agent或运行三组。P01仍优先；时间整理不得免费使用隐藏、未来或GT信息，衍生信号须保留来源与不确定性。
-
-[整合报告](../round2/reports/ROUND2_P01_REVIEW_AND_B02_INTAKE_20261117.md) · [B02候选](../round2/docs/ROUND2_LONGITUDINAL_EVIDENCE_CANDIDATE_20261117.md)。当前无后台实验，补传处于明确的审批／连接阻断状态，不是在后台运行。
-
-
-## 最新顺序：机制触发与提交构建优先（2026-11-17用户调整）
-
-用户要求具体调优后移，先确认新增机制可触发、运行且被消费；构建完成后计划使用一次第二轮validation机会做平台冒烟，不提交test。下一项改为P01机制表／提交profile／离线容器构建准备，后续覆盖与提分研究保留。C02工程通过、医学效果未验证的边界不变；一次平台冒烟不作医学优越性证明。
-
-当前默认提交配置未启用C02、候选资源仍指向宿主output、当前Dockerfile未证明会启动所需本地模型服务，本服务器也没有docker。须先把新机制接到真实提交入口、明确T1/T2/T3配置并取得实际离线镜像证据，再交具体产物和一次验证清单。当前账号／阶段剩余机会尚未核实，不沿用旧次数。
-
-[新顺序与门槛](../round2/docs/ROUND2_SUBMISSION_SMOKE_FIRST_PLAN_20261117.md) · [P01执行卡](tasks/20261117_P01_TRIGGER_AND_SUBMISSION_READINESS.md)。本次只更新规划，没有开启／派发会话、构建、模型调用或平台提交；开启／派发仍先请用户确认，原C02 Goal不重开。无后台任务，无需等待。
-
-
-## 最新规划终验：C02工程通过，医学NO_GO（2026-11-17）
-
-规划已独立验收C02：核对271冻结文件、3321受保护文件、278旧v2源码；从冻结目录独立复跑111项专项测试全部通过（与执行端204项总回归重叠，不相加）。5个历史／未确认／多时点反例均保持unknown，正向规范样例仍可用。已核对真实MCP／CPU检索／stub消费与缓存证据，并独立回读执行检查点的全部184文件。
-
-接受的是默认关闭的有限工程候选；只覆盖两个已核验原文载体及限定格式，真实合法格式／条件／来源覆盖尚未确认，医学NO_GO。下一正式医学验证先完成GT盲覆盖和失配口径，再冻结协议及申请新调用预算；12组／48至120调用仅草案，未执行。本次C02有限自动目标结题，不自动启动A02/B01/C01/D01、临床生成或新会话。当前没有后台实验或工程任务需要等待。
-
-[规划终验](../round2/reports/ROUND2_C02_PLANNING_ACCEPTANCE_20261117.md) · [工程验收](../round2/reports/ROUND2_EVIDENCE_PACKAGE_ACCEPTANCE_20261117.md) · [未执行协议](../round2/docs/ROUND2_EVIDENCE_PACKAGE_VALIDATION_DRAFT_20261117.md)。下文在途／待规划复核状态为历史记录，以本条为当前结论。
-
-
-## C02最新交付（2026-11-17）
-
-**工程PASS，医学NO_GO。** 已实现默认关闭的来源／适用条件证据包，最后修正版独立冻结并通过204项测试、真实stdio MCP＋CPU检索＋stub消费者验证。同query的8条原hit及顺序一致，C02保留2条可核验完整条件参考；原始命中与去向可审计。临床生成0、GPU模型计算0、训练0；只使用CPU tokenizer计数，不调用生成接口。
-
-69条摘要均有来源行/SHA/审计映射，但运行时只核验两个原文载体；仅支持明确定义结构值或完整规范三行MRI，其余自由文本/历史/否定/冲突unknown。真实91例条件/格式覆盖与全库来源未认证，不能直接启动医学跑量。A01的P60更正：lenticular词汇表包含crescentic，撤回“半月形本身错误”理由，保留non-circumscribed与non-encapsulated区别；旧台账保留。
-
-[候选验收](../round2/reports/ROUND2_EVIDENCE_PACKAGE_ACCEPTANCE_20261117.md) · [设计](../round2/docs/ROUND2_EVIDENCE_PACKAGE_CANDIDATE_20261117.md) · [未执行的有限验证草案](../round2/docs/ROUND2_EVIDENCE_PACKAGE_VALIDATION_DRAFT_20261117.md)。C02已交付待规划验收；下一门槛为GT盲、合法已见资料的真实格式/条件/来源覆盖与失配预注册。3321既有文件及278旧源码未变，新271冻结文件复核通过。当前无后台实验，无需等待；未派发其他任务或发送跨会话消息。
-
-## 研究定位与最新只读审查
-
-原始文献比较已补齐：序贯取证、观察后改计划和停止已有直接研究；S4保留为工程基线及成本权衡观察，不能把允许改计划本身当作新策略贡献。[文献定位](../round2/reports/ROUND2_LITERATURE_POSITIONING_20261115.md)。
-
-6例分歧和47次早停已复盘：3例临床内容相同但请求不同；23次早停少取25信息单位，另24次没有患者信息节省。未作受控干预，不能确定遗漏因果或纯生成波动。[机制复盘](../round2/reports/ROUND2_MECHANISM_REVIEW_20261115.md)。
-
-11月17日完成两份任务规则摘要的全部69条来源／适用性审查：36窄义相符、17条件不全、13内容或归属偏差、3未定位／项目说明；重复表述分别计行，非独立错误数。既有6次指南搜索中1条query与已取得影像分级不符；48条返回含5次任务关联摘要及5次EAU2026目录片段。来源组织标签与向量对齐不足以保证内容可用。[完整台账及候选边界](../round2/reports/ROUND2_EVIDENCE_APPLICABILITY_AUDIT_20261117.md)。
-
-新增模型调用0、未训练任何组件，3299文件指纹未变。下一项仅准备来源／适用条件约束的证据包新版本和合成验收，暂不同时改query、诊断上下文或规划，不启动三组／RL。该修复尚未实现部署；没有新的医学提分或数据清理结论。患者映射、GT与逐例差分均不公开。当前没有后台任务，无需等待。
-
-## 可以如何理解项目
-
-比较两种诊断流程：两组都先制定同一计划；固定组继续执行，自主组在看到新资料后可以修改取证或提前停止。目标是在合法信息与相同预算下比较诊断准确率和信息获取代价。
-
-## 已完成
-
-- 已接收数据并登记版本／风险组，仍没有新增独立患者验证的证明。
-- 成本和信息权限进入实际程序：逐病例账本、执行前预算、缓存、错误与恢复、真实指南检索已验收。predictor／影像／病例few-shot在本轮共同排除。
-- 固定／自主候选和第一轮真实35B对照完成。同91例，两组均60/91正确；固定87例完成，自主81例完成。
-- 共同完成79例中自主59例正确、固定56例；患者信息代理单位235→203，但自主计算开销增加。成功子集不能替代全91例结论。
-- 自主额外失败集中在控制输出接口，例如要求执行却给出空计划。控制接口v2修复已通过97项回归、14次真实端点合成检查及MCP集成。工程通过不是准确率改善。
-
-## 最新有效结果（2026-11-15）
-
-恢复批次v2-r1已于15:07完成复核与统计，实际v2模块、Schema与产物来源均核对通过，科学审查完成。182组别全部成功、控制格式错误0。
-
-| 全91例结果 | 固定 | 自主 |
-|---|---:|---:|
-| 成功完成 | 91/91 | 91/91 |
-| 判断正确 | 64/91（70.33%） | 64/91（70.33%） |
-| 新增信息单位 | 271 | 243 |
-| 组内模型调用，不含共享规划 | 182 | 470 |
-
-较有效v1两组各60/91，多正确4例；完成数由87／81升为91／91。两组历史准确率改善的区间仍含0，属于同一已暴露91例的正向内部观察，不是独立患者提分证据。自主−固定准确率差0，区间−5.49至+5.49个百分点；自主节省10.33%信息，组内token约2.22倍，不能由相同点估计宣称非劣或总体成本更低。
-
-本轮有效调用743次，未训练模型。原失效尝试因实际导入v1而被拒绝，其760次调用和全部产物保留，不计作v2医学结果。有效／失效来源和证据分开。[有效结果与机制报告](../round2/reports/ROUND2_S4_V2_RESULTS_20261115.md)。
-
-## 数据矛盾状态
-
-原T1旧筛查171条标记中105条已解释，66条仍未裁定，涉及29保守风险组；标记不是错误患者数量。未生成清洗版原始输入，未按GT选值，审计注释不给agent免费使用。
-
-按源版本／任务／输入SHA匹配本91例：12例旧标记已解释，79例未被旧筛查标记，旧未裁定标记0例。这不证明91例无矛盾，也不是T2/T3全面审查。[失效与数据范围报告](../round2/reports/ROUND2_S4_V2_PROVENANCE_FAILURE_20261115.md)和[恢复协议](../round2/docs/ROUND2_S4_V2_RECOVERY_20261115.md)。
-
-## 当前能下的结论
-
-输出可靠性修复在本批验证有效；本91例LLM解析准确率有正向改善。自主取证实现了计划修改与早停，并少取信息，但未证明准确率优势，增加计算开销。该有限候选已经完成，当前没有后台实验等待。数据矛盾审查不因本轮结果自动完成。
-
-当前按上述证据审查结论先准备唯一证据包候选；原生Direct ReAct保留为后续必要基本参照，须同权限／预算／输出契约，不立即部署三组。不得对同91例反复试prompt找赢家。
-
-## 暂不开展
-
-节点策略学习、指南细标／原子化专项、predictor扩维和模型替换。先完成当前机制的一次完整研究。
-
-完整状态：[执行交接](../round2/docs/ROUND2_CURRENT_STATE_20261113.md)；历史标题中的20261113不代表只记录11月13日。
-
-## 外部执行工具试验
-
-Codex → DSH headless 已在无敏感数据的独立目录通过真实模型应答和文件写入冒烟；仅证明基础连通与工具调用。模型配置、数据边界及局限见 [DSH 试验](DSH_DELEGATION_20261114.md)。这不是研究实验，也未授权读取临床材料。
-
-
-## 2026-11-17 规划会话初始化补记（最新调度状态）
-
-已读取《分配Codex任务》并恢复本地晚于公开快照的6例分歧／47次早停审查。复盘已经完成，不重复派发；本轮重新核对278份冻结源码、182份成功回执、91对共同首次观察，以及两批旧产物各3182文件指纹，v2-r1仍为两组64/91、自主信息单位少10.33%、组内token约2.22倍。本轮新临床调用0、训练0。机器证据：服务器output/planning_initialization_20261117/recovery_verification.json。
-
-[公开版省略逐例记录；汇总与机制结论保留。]
-
-首轮队列：A01在途；A02 Reflection消费链、B01证据恢复可行性、D01外部数据资格具备只读启动条件但待用户确认；C01静态准备可做，评价规范冻结等A01。最多建议先并行已有A01和获确认后的A02，其他按价值／额度调度。GPU端点健康空闲但显存被常驻35B占用，不代表获准新跑量。
-
-[规划与恢复详情](../round2/docs/ROUND2_PLANNING_INITIALIZATION_20261117.md)；[五份任务卡](tasks/20261117_A01_SOURCE_APPLICABILITY.md)。公开路径round2/在服务器对应项目根目录；本地详见docs/ROUND2_PLANNING_INITIALIZATION_20261117.md。规划本身没有新后台实验需要等待；用户恢复的来源审查仍在进行。
-
-
-### A01交付更新（2026-11-17）
-
-来源／适用性审查已交付，状态DELIVERED_AWAIT_PLANNING_REVIEW。上面的“在途”是15:25规划初始化时的历史状态；本轮没有给其他会话发送消息或自行派发下一任务。报告、全部69条台账、6次查询可见性与3组请求差分已就绪，规划会话可从文件验收。候选是来源／适用条件证据包的建议，待规划复核；尚未实施或部署。无后台实验需要等待。
-
-
-### C02目标启动（2026-11-17）
-
-[公开版省略逐例记录；汇总与机制结论保留。]
+| 研究线 | 本轮收件与验收 | 唯一下一项与状态 | 接收角色与入口 |
+| --- | --- | --- | --- |
+| **A · 结项** | T1 三臂真实对照新增 10 例，三臂 5/10，两种反思均纠错 0/5、误改 0/5。 | Plan / Adaptive 和固定证据 Reflection 归档。复用 Direct ReAct。T3 暂停。 | [私有结果](../output/a_t1_reflection_redecision_20261203/report.md) |
+| **B · 等待合格数据** | B-DATA-SEMANTIC-FIX 通过，18/18 槽和 54 对访问回执闭合。T1 78/85、T2 74/87 为比较对。 | 保留来源、时间与可见状态。纵向冲突等待真实观察资格见证。 | [复跑报告](../output/b_data_semantic_fix_replay_20261122/report.md) · [回执](../output/b_data_semantic_fix_replay_20261122/handoff.json) |
+| **C · RAG 重构结项** | 行内核查拦下 17 个无支持判断。复杂条款有支持覆盖为 0/65。 | 父子分块、原文定位和行内保护并入毕设。自动提取和核验只在毕设主线继续。旧正式投影保持 `NOT_RUN`。 | [行内检查验收](tasks/20261202_C_INLINE_GUARD_COMPLETENESS.md#独立验收2026-12-02) · [多层限定验收](tasks/20261202_C_COMPOUND_SCOPE.md#独立验收2026-12-02) |
+| **D · 等待导师数据** | D01 三个来源完成资格核对，0 ADMIT。 | 收到数据按决策任务、时点、指南、变量与标签审查。现有预后候选归档。 | [D01 报告](../reports/ROUND2_EXTERNAL_DATA_FEASIBILITY_20261117.md) · [回执](../output/planning_D01_external_20261117/handoff.json) |
+
+## Reflection · 单例回执与证据隔离
+
+- 11-28 真实单例端到端执行，7 次，累计 21/26。J0 首次通过，Critique / Refine 实际触发。保留初始判断。最终时间 10→1 的执行审计归于 `predictor_override`，与报告的校准归因及运行摘要标注的 Predictor 关闭冲突。独立审核和真实接受后写回仍未覆盖。单例原推理目录含目标文件，已限权封存。确认入目录，是否进模型未证。仅作开发排错，不进效果分母。
+- **A-REFLECTION-EVIDENCE-VIEW0 已验收 PASS（合成范围）**。派发 `d20261128104142-65f4d0` 有完成回执，41 项交付及 69 项候选文件摘要一致，30/30 定向检查通过，共用 J0 和理由写回差分闭合。实际 Graph/MCP 宿主接线尚未验收，真病例/35B 为 0。[已验回执](../output/reflection_evidence_view0_20261128/handoff.json)
+- **A-REFLECTION-HOST-ADAPTER 已验收 PASS（合成病例、真实宿主 stdio）**。`d20261128110501-bbaa49` 有完成回执，47 项交付摘要一致。同一 Guard 结算能绑定原 MCP 返回、Graph 和 Agent 的实际 SDK/HTTP 请求，合成两臂共享一份 J0。有效 Predictor 开关均关，三次探针无注入，执行及覆写均为零，六条反例无发送。MockTransport 8 次，真实病例、35B 与 GPU 均为零。[交付回执](../output/reflection_host_adapter_20261128/handoff.json)
+- **A-REFLECTION-REAL-PAIR · 真实机制回读完成。** 最新配对 8 次，A/B 批判 3/1 条且均未改判；同例早一轮 2/3 条，同样未改判。恢复了实际工具正文、Critique 和补丁拒绝码。15 轮当前开发序列共 38 次真实生成，旧 21 次另列。临床正确性 UNKNOWN，下一项小批量 OFF/ON。[独立回读](../output/reflection_real_pair_20261128/planning_real_pair_live_review.json) · [接续](tasks/20261128_REFLECTION_REAL_PAIR.md#小批量真实-offon-接续)
+
+## Predictor · 已结项
+
+| 项 | 状态 |
+| --- | --- |
+| 研究线状态 | **CLOSED_NEGATIVE**（2026-11-26 验收通过，结项核查 PRED-CLOSE-01） |
+| 折外验证 | PRED-EVAL-02 完成，负面结果：T1 0.5275（多数类 0.6154）/ T2 0.3889（多数类 0.4306）/ T3 C-index 0.5199 |
+| 失败归因与消融 | PRED-EVAL-03 G0–G3 完成，七臂逐项修正后未恢复预测优势 |
+| 结项审计 | 历史指标 22 项追溯、21 项可重算、1 项撤销（in-sample 0.9538 不可溯源） |
+| 决策覆盖 | 冻结 |
+| LLM–Predictor 融合 | 冻结 |
+| 伪标签增强训练 | 冻结 |
+| 后续模型优化 | 停止 |
+
+- **T2 配对通过，输入信息等价性未通过，两者分开登记。** 72 例同病例配对：LLM 42/72=58.33%，Predictor 28/72=38.89%，理想择优上限 48/72=66.67%，McNemar 6 比 20、p=0.0094。四个准入前提（病例集合、标签一致、决策时间点、账本匹配）全部 PASS，但 E 臂七个核心特征全部来自首屏，信息集是 LLM 信息集的真子集，19.44 个百分点的差距不能全部归因于模型能力。不追加信息匹配实验。
+- **T3 患者级隔离 BLOCKED。** `structured-prompt.json` 只有六个字段、无 pid，73 例"73 个患者"是 case 名兜底；病例级隔离 PASS（73 个 case_id 唯一）。
+- **状态登记与产物**：`output/predictor_close_01/`（12 文件）。研究过程 `predictor_research_summary.md`；已撤销与降级指标 `REVISION_LOG.md`；可迁移经验 `reusable_findings.md`；重启条件 `resume_conditions.md`。
+- **重启条件**五条（队列规模、患者标识、时间权限、独立评估队列、新假设）均未满足或未完全满足，未实质变化前不重启。
+
+## P01 · 服务器原生容器验收
+
+- `P01-SERVER-OFFLINE-IMAGE` 已验收 **OFFLINE_INPUTS / HOST_STDIO PASS**。独立重算 151 个 wheel 和 49 份源码摘要，回读空 venv 离线安装、候选 venv 入口 2/2、G1T 47/47、两个清单负例及干净对照。宿主入口日志保留一条 Pydantic 序列化警告。先前知识向量与召回证据沿用。[已验交付](../output/p01_server_offline_image_20261127/handoff.json)
+- **TARGET_IMAGE_NATIVE NOT_RUN**。两项并列前置为项目账号可用的原生 amd64 CPU 构建与运行通道，以及可验的基底供给（优先站点内网镜像，或单独授权的非 Mac 离线归档）。执行端 Docker Hub 直连超时；规划侧经代理回读的 manifest `28fb5491…`、config `14379722…` 在执行侧标 `REPORTED_BY_PLANNING`，基底尚未导入。两门齐后由用户向现有《P01-UPLOAD-PREP 构建与平台前置》 `01a1f1bb-a7d8-7c01-bc52-842bccba570c` 手动续接原卡第 3 步，承接既有实耗。[唯一接续入口](tasks/20261127_P01_SERVER_OFFLINE_IMAGE.md#2026-11-27-手动接续入口)
+- 继续仅服务器。CPU 容器不需 NVIDIA Toolkit/CDI。正式 phase、GPU 与平台按各自门槛。
+
+## 本轮验收裁定
+
+- **11-26 Predictor 结项** PRED-CLOSE-01 验收通过，Predictor 正式标记 `CLOSED_NEGATIVE`，决策覆盖、LLM–Predictor 融合、伪标签增强训练三项冻结，后续模型优化停止。历史指标 22 项追溯完成：`np.ones` 事件指示缺陷仅存在于 `pred_eval_02.py:237` 一处，四个 T3 C-index 重算为 0.5199/0.5580/0.5236/0.5679；in-sample 0.9538 无可承载产物，撤销；平台评价器 `evaluate.py:575` 经 lifelines 交叉验证一致（0.6476 vs 0.6476）。跨折风险可比性：直接汇总折外风险与折内加权平均的差异最大 0.0449，超过七臂间差异跨度 0.0244，臂间比较不作优劣判断。T2 同病例配对四前提全部通过，LLM 42/72、Predictor 28/72、上限 48/72，但输入信息不等价，差异不归因于模型能力。T3 患者级隔离 BLOCKED。原始报告未覆盖，撤销项登记于 `output/predictor_close_01/REVISION_LOG.md`。
+
+- **11-26 只读回读** A 合成审计链和 C 合成探针回执闭合，限于文件准入模拟及隔离软件路径。C 新开发对照结果独立列账，未提升原 C04 工作级别。Reflection 已有历史纯度审计与冻结材料，生产候选仍缺独立绑定审核、闭环与仲裁验收。Predictor 折外回报保留为研究结果，决策覆盖不晋级。
+- **公开同步历史处置** 当前主线止损已验收，既有历史仍记 `HISTORY_OPEN`。本轮脱敏汇总未发布。历史操作继续按所有者权限处理。[止损验收](tasks/20261130_PUBLIC_SCOPE_RECOVERY.md#独立验收2026-12-01)
+- **11-30 发布范围勘误** 本地提交 `556e862` 曾在审计及任务卡写入单例发布标签，已将当前版本改为汇总口径。历史提交保留在本地。恢复公开同步时，按审查后的公开文本快照生成发布件，排除含该单例标签的提交历史。
+- **真值目录拦截验收 PASS** `ad77306` 的 24 项回归通过。独立合成打包确认 `configs/`、`discussion/` 经父目录软链指向真值或仓外时，受限正文读取为 0，未生成 bundle、待发布指针或归档提交；正常文件打包通过。上传入口继承 `35ff76b` 的仅 `python3` 模拟全流程验收。历史索引软链扫描后置。公开同步仍因既有发布范围问题暂停。[发布工作流](SYNC_WORKFLOW.md#真值目录拦截2026-11-30)
+- **续执行检查** 两次交付都把阶段回报当成终点，遗漏了与真实材料无依赖的合成余项。A 的输出断言未覆盖实际读、摘要、枚举及全程审计。C 需隔离旧静态入口，补独立摘要拒绝与真正根外探针，同时把三次启动的实耗按原合同计入。各自只补缺项。权限违规影响的 C 真实路径保持隔离，不能使用其产物作准入证据。验收结论保持 PARTIAL，卡内继续条件见[A 原卡](tasks/20261123_A_T1_REVIEW_EVIDENCE_MILESTONE.md#手动接续入口)、[C 原卡](tasks/20261123_C04_1_P2_OFFLINE_MILESTONE.md#手动接续入口)。
+- **A/C 独立验收** 两项均 PARTIAL。A 接受协议核心及合成投影，旧采集规格的访问原对账键、调用代替送达和以禁读正文作探针不获准。C 接受有限合成结果，实证缺独立哈希拒绝与真实根外探针。P0 读整行事件而后筛字段，先行 12 次环回未见 G3 明确授权。实际配对保持 HOLD。规划未开病例、标签或封存投影正文。[私有独立验收](../output/planning_ac_milestone_review_20261123/review.md)
+- **验收前队列记录** 截至本轮收件，A 协议与 C P0 已有执行回执，移出未派发入口，原卡及既有验收证据保留。实际收件状态与独立验收分开。A 的 C1/C2 采集须走获准保管方，旧对账键保持隔离；C 复验先核 P0 的授权依据、封存和查询可见性，再按 G3 授权。B 局部修复已结项、M1 待验，D02 继续等待来源与输入空间资格。两条后续卡完整定义、当前均为 HOLD。
+- **A** 核对报告与 11 个工件指纹，重算两臂各 64/91、24 组共同错误和 6 处分歧。按本轮谓词可证明无合法动作的病例 0/91，预算满后仍有 32 例共 44 次实际派发。停止理由记录存在，理由质量待审。24 组共同错误均为基准标签 `no` 与两臂 `yes`；目标混淆及标签口径仍为待审假设。仅按原 91 风险组排除后剩 101 个纯 T1 保守组，独立患者与实际可用留出分母未认证。[归因回执](../output/a_attribution_20261122/handoff.json)
+- **A 制包** 核到表单询问是否建议本次活检，`no` 为推迟本次。决策截止、随访窗与独立平台措辞仍 UNKNOWN。6 份交付和 30 份盲包摘要一致；当前未收到盲审或锁后对账。放行前需验证角色访问隔离、把说明书示例替换为合成值，并对字段剔除逐项补证。字段方向相关性本身不足以认定泄漏。原盲包、标签和基准得分封存。[私有制包报告](../output/a_t1_intent_adjudication_20261122/report.md)
+- **A 放行前核查** 3 份交付摘要一致，`proofs/` 为空。中立说明和角色方案可用；原 12 已证／2 部分／23 UNKNOWN 基于局部清单。`buildSummary()` 决策页明确渲染 `enc_type`，并在有内容时展示 `pmhx`；部分病史和检查需要点击展开。`getClinical()` 用 `L.psap` 映射表单 `prior_psa`，仍须按版本核 agent 侧语义。这些证明模板可见性，不证明历史每次裁定看到同样内容。先定视图：原标签一致性以证实的标签侧视图为主；agent 合法视图另立适用性判断。身份、未暴露、实际访问及历史视图凭证仍缺。[决策页源码](../CHIMERA-agent/evaluation/pathologist_forms/task1_pathologist_form.html#L9736) · [字段清单](../output/a_t1_blind_release_preflight_20261122/field_evidence_gaps.json)
+- **A 静态合同** 3 份交付、4 个来源指纹与 50 个唯一字段状态核对。视图关系为一致 17、掩码/工具层一致 12、agent 更宽 12、较窄 3、不可比 1、不适用 5。模板中内联所有 `note_sections` 与表单主动过滤结论/评估确有静态差异；历史病例含此段及实际临床影响未证。正式裁定优先独立适用性，合格审阅与实际合法视图仍需凭证；首屏与掩码等价改造另作为干预，不据此解释原 24 例方向偏差或改历史标签。执行回报披露 5 行内嵌材料检索命中且未使用，保留在源回执。[视图决策书](../output/a_t1_visibility_contract_20261123/view_decision.md)
+- **B** 新复跑日志 108 行，54 个尝试和 54 个结果都与原白名单、槽位和摘要匹配。36 次内容读、18 次存在性检查，未见重试，15 项合成回执一致；旧失败轮缺档依然保留在历史中。独立聚合为 T1 78/85、T2 74/87，T3 无合格比较对。四项资格继续 UNKNOWN，限值规则仅有合成覆盖。旧方向性差异率不恢复为可比指标。
+- **C** `C04-1` 旧臂六条请求摘要与 S1 一致，六查询的 48 位置及冻结正文身份未变。Q02 参考 0→1、可见条件仍 UNKNOWN，Q06 作用域排除，Q03/Q04 缺分级原文。其它五条参考数与字节长度相同；候选 overlay 身份随载荷变化，不能称请求字节完全相同。新增映射外还更新了 `scope` 说明文字。合成共命中返回 2 条参考但只有 1 条不同正文，生产 HOLD。
+- **C 输入偏差** [执行源码](../output/c04_1_isolated_mapping_20261122/isolated_mapping.py#L341)打开 T1 决策目标文件求摘要并用于快照绑定，超出原任务白名单。12 个账本里的绑定可与 S1 已记录的目标摘要对上；历史 S1 同类路径也保留为复核项。“零病例读取”不能接受。未重新打开任何目标文件，未证实原始标签进入序列化请求，无真实模型调用。原回执及技术结果留私有，下一步仅修复输入边界和合成验收。
+- **C 输入修复回报** 最终存档 10 个合成文件摘要一致，738 行含 716 个分类块记录、2 个收尾写入、19 条 Guard 记录和 1 次环回连接；最终记录无受禁止的病例、目标、轨迹或真实配置访问。合成参考确实进入 3,259 字节请求。五个负例均走 `read_text`，N2/N4 回执不能验收实际 `digest`/`listdir`。白名单只判批准目录，未按文件清单拒绝目录内未列文件。三次执行中首轮白名单外读取后应停，后两轮续跑和总实耗不由最终审计覆盖。保留合成送达证据，输入边界判 PARTIAL；原六查询投影无独立证明，C04-2／3及生产继续 HOLD。[复核线索](../output/c04_1_input_scope_repair_20261122/replay_scope.py#L308) · [原报告](../output/c04_1_input_scope_repair_20261122/report.md)
+- **C 合成复核回报** 已核最终 11 项清单、11 项负例和 4 项正例。实际 `digest`／`listdir` 拒绝，含未列文件和清单内越界符号链接负例。负例期间只有审计文件追加。一条引用经 3,257 字节环回请求送达，零外连。第一轮计账错误，第二轮路径错误；两轮均保留且无消费者回执，第三轮技术通过。原卡要求失败后再启动单独授权，未见对应凭证，保留执行偏差，整体 PARTIAL。复核无需重复派发或再跑；下一项仅作输入投影设计。[复核报告](../output/c04_1_scope_verify_20261122/report.md)
+- **C 投影设计** 8 个冻结源码/配置摘要相符，5 个工件齐。T1 评测标签与授权临床取数分属不同文件。冻结账本 `response_digest` 覆盖完整工具响应，`require_visible()` 返回字段字典，未提供报告所称逐字段 `payload_digest`。M4 的 E1 只能作目标，M1 查询顺序需有请求/事件关联，M3 只认按合同重建的 E1c。正式 P0 制包前先核见证口径和最小白名单；没有独立合法见证保持 HOLD。原六查询未复跑。[冻结事件写入](../output/evidence_package_candidate_20261117/frozen/src/chimera_agent_baseline/information_access.py#L217) · [投影门槛](../output/c04_1_projection_design_20261122/replay_gate.md)
+- **C 静态见证** 5 个工件、10 个源指纹核对。`fields` 是新增缓存字段，`cache_returned` 无整包摘要；条件来源记录可产生单字段 `payload_digest`，与整包账本摘要分开。临床缓存可能由首屏初始化或首次工具写入，按写入时点核对，不能用最后一次 `returned` 代替。完整响应允许 `note`，只有其经过授权且有独立证据才能纳入对账。只批 H7 时改记 E1c／UNRECONCILED。H6 与 H7 可同批申请，H6 先行并排除整表、目标派生身份。若 H7 授权只含字段片段，使用保管方投影；现有存储接口实际会读完整临床 JSON。正式封存后也不等于 P2 或生产准入。[静态报告](../output/c04_1_projection_witness_preflight_20261123/witness_contract.md) · [输入读取代码](../src/chimera_agent_baseline/information_access.py#L28)
+- **D** PI-CAI 缺对应 T1 决策端点，患者重叠仍未证；SEER 现行候选的已实施治疗与 T2 推荐目标有别。该 T2 负结果仅覆盖所核来源。TCGA-PRAD 缺可绑定的单套时间原点、复发/末次随访/删失合同及输入空间凭证。接受其作为受限对照的研究定位，当前只保留可行性，未启动 D02。`INPUT_SPACE_UNALIGNED` 作为 `D-VISIBILITY` 子原因获准登记。
+
+P01 受保护 M0 与已停机保留的 Colima 资产继续独立。平台通用 exec 兼容与 batch 需 invoke 已收件，目标 phase 与 Algorithm 实际形态待证。计划按 exec 准备本地零生成方案。正式入口和 GPU 容器冒烟分别待目标合同及获准宿主凭证。A10G 32 GiB 首测，10 GB 仅经验参考。A 现阶段是零生成，后续 GPU 预算另列。[P01 阶段补充回执](../reports/ROUND2_P01_OFFICIAL_PHASE_SUPPLEMENT_20261126.md)[路线和依赖](ROADMAP.md) · [实验索引](EXPERIMENT_INDEX.md)

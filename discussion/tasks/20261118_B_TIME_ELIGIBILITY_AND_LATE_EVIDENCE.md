@@ -4,7 +4,7 @@
 
 ## 依赖与执行
 
-1. 复用 [B02 文献与可行性](../../round2/reports/ROUND2_B02_LITERATURE_FEASIBILITY_20261117.md)、已有 B02 资格表和文献附录、[B01 汇总](../../round2/reports/ROUND2_EVIDENCE_RECOVERY_FEASIBILITY_20261117.md)、[B 工程验收](../../round2/reports/ROUND2_B_MCP_SDK_PLANNING_REVIEW_20261118.md)、[CHIMERA 官方输入](https://chimera-agent.grand-challenge.org/data-sources-and-imaging/) 与锁定代码 schema。只补查有判定作用的原始证据和作者文档，不重复文献调查、逐例审计或 MCP 兼容测试。
+1. 复用 [B02 文献与可行性](../../reports/ROUND2_B02_LITERATURE_FEASIBILITY_20261117.md)、已有 B02 资格表和文献附录、[B01 汇总](../../reports/ROUND2_EVIDENCE_RECOVERY_FEASIBILITY_20261117.md)、[B 工程验收](../../reports/ROUND2_B_MCP_SDK_PLANNING_REVIEW_20261118.md)、[CHIMERA 官方输入](https://chimera-agent.grand-challenge.org/data-sources-and-imaging/) 与锁定代码 schema。只补查有判定作用的原始证据和作者文档，不重复文献调查、逐例审计或 MCP 兼容测试。
 2. 按任务和资料来源形成可复核资格表。逐项列明字段路径和合法取得条件、观察/采样时间、报告/可得时间、运行中取得时间、可信决策截止和精度、同实体/病灶及单位与方法、明确可用/不支持/未知的依据。区分 schema 与真实覆盖，能证实的分母按版本/风险组标明。已有合法汇总不足则保留 UNKNOWN。T3 无合法来源时写明缺口和显式跳过方案，禁止借用其他任务工具、未来随访或结局。禁止从月份补日、从相邻字段猜时点或以工具获取时间代替历史可得时间。
 3. 顺着工具权限出账、MCP 原始返回、SDK 视图、候选注记、缓存和最终审计，找出晚到原始文本进入决策请求的最早可控位置，同时审查初始 socket 等非工具入口。只读比较在来源端选择允许字段、进入模型上下文前隔离及整段不可安全分割时的拒绝路径，确定一个最低成本方案。说明如何守住原始审计副本与模型视图边界、权限账本、计费、tool_call_id、一致性、失败状态、未知截止、历史消息重放、G1T 真实字节计量，兼容直接与后续消费路径。明确模型请求、日志公开和原始保全分别能看到什么。不得只关闭 B 注记而让已知晚到原文进入模型。
 4. 给出可供规划冻结的实现面、最小验收和 GT 盲资格抽样提案。沿用 B02 的最多 18 个候选范围及组间隔离设计，按现有信息权限提出来源、停点和负例；本轮只提案。只用曾批准的可公开 schema、已有合规聚合证据或明确引用的既有合成资料，不新增读取病例级原文、打开隐藏字段或按 GT 选样。日期没有来源时，清楚写出需要的最小正式证明和由谁提供。未知不补造。无需开发 Timeline Agent、运行模型、增加合成回归数量或测试临床性能。

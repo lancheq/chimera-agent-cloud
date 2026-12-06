@@ -1,6 +1,6 @@
 # B-DATA-APPLICABILITY 执行报告
 
-2026-11-22，北京时间｜执行会话 `01a1c5dc-e5e9-7730-8606-7bd7a57a98e2`（GPT-6.2 Sol High）｜工作目录 `/home/hedongze/CHIMERA-agent`｜入口 `discussion/tasks/20261122_B_DATA_APPLICABILITY.md`
+[公开版省略逐例记录；汇总与机制结论保留。]
 
 **结论：三道门未齐，抽样 `NOT_RUN`，六类发生率全部 `UNKNOWN`。** 本地批次身份可冻结并通过独立复算，上游 v5 绑定与逐任务决策时点仍 `BLOCKED`。本轮打开病例文件 0 个、GT 读取 0、工具调用 0、模型请求 0、GPU 0。六类中的每一项都记为未估计（`null`），不是零。
 

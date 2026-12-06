@@ -15,14 +15,18 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from tools.public_scope_guard import PublicScopeError,assert_readable_source,check_paths  # noqa: E402
 PATTERNS=('src/**/*.py','tests/test_*.py','configs/round2*.yaml','configs/round2*.json',
           'configs/tool_access_cost_v1.json','configs/config.yaml','templates/**/*.j2',
           'docs/ROUND2*.md','docs/EXECUTION_CHAIN.md','reports/ROUND2*.md','reports/T1*.md',
           'tools/*shared_plan*.py','tools/*guarded*.py','tools/*knowledge*.py',
           'tools/*round2*.py','tools/*control*.py','tools/*information_access*.py',
-          'tools/public_checkpoint.py','tools/public_checkpoint_publish.js','scripts/train_predictor.py')
+          'tools/public_checkpoint.py','tools/public_checkpoint_publish.js','tools/public_scope_guard.py',
+          'scripts/train_predictor.py')
 EXACT=('AGENTS.md','pyproject.toml','requirements.txt','Dockerfile_Baseline','inference.py','reasoning_align.py')
 SENSITIVE_ID=re.compile(r'PT-(?:pseudo_)?[A-Za-z0-9_-]+|study-case-\d+|BX_\d+|T[123]-\d+|`[a-f0-9]{12}`')
 SECRET=re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9_-]{20,}')
@@ -43,8 +47,10 @@ def collect(root=ROOT):
     result={}; manifest={}
     for p in sorted(paths):
         rel=p.relative_to(root).as_posix()
-        if not p.resolve().is_relative_to(root.resolve()):raise ValueError('Export escapes source root')
+        try:check_paths([rel],'collect')
+        except PublicScopeError:continue
         if p.is_symlink() or any(x.startswith('._') or '.bak' in x or x in ('__pycache__','src_afix') for x in p.parts):continue
+        assert_readable_source(p,'collect',root)
         raw=p.read_bytes()
         if len(raw)>400_000 or b'\0' in raw:raise ValueError('Not permitted text: '+rel)
         text=raw.decode('utf-8')
@@ -72,6 +78,7 @@ def prepare(step,summary,root=ROOT):
         files,manifest=collect(root)
         for p in sorted((root/'discussion').rglob('*.md')):
             if p.is_symlink():raise ValueError('Discussion symlink forbidden')
+            assert_readable_source(p,'discussion',root)
             text=p.read_text()
             if SECRET.search(text):raise ValueError('Credential in discussion')
             files[p.relative_to(root).as_posix()]=scrub_report(text)
@@ -86,6 +93,8 @@ def prepare(step,summary,root=ROOT):
         files[checkpoint+'/SUMMARY.md']='# '+step+'\n\n'+summary+'\n\n代码和公开报告与本提交对应；逐文件指纹见 manifest.json。服务器原始证据不在公开仓库。\n'
         files[checkpoint+'/manifest.json']=json.dumps(record,ensure_ascii=False,indent=2)+'\n'
         files['discussion/LATEST.md']='# 最新存档\n\n'+key+'\n\n'+summary+'\n\n[存档摘要](checkpoints/'+key+'/SUMMARY.md) · [指纹清单](checkpoints/'+key+'/manifest.json)\n'
+        # 真值目录拦截：命中即整包失败，不留半包
+        check_paths(list(files),'package')
         # Separate bare repository/index; preserve staging and all local edits.
         bare=state/'archive.git'
         if not bare.exists():subprocess.run(['git','init','--bare',str(bare)],check=True,capture_output=True)

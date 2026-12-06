@@ -6,7 +6,7 @@
 
 打通已经在 B 线验收中复现的真实 stdio 工具返回分支。合成输入经过正式 `inference.py`、真实 MCP 子进程和原权限账本后，合法的单文本内容应进入既有 SDK 请求和预算校验，随后由合成消费者读到 B 未裁冲突状态，正式入口写出两个结果文件。
 
-以下都是查阅材料。[B 线规划验收](../../round2/reports/ROUND2_B_EVIDENCE_RECONCILIATION_PLANNING_REVIEW_20261118.md)、[B 线执行报告](../../round2/reports/ROUND2_B_EVIDENCE_RECONCILIATION_BUILD_20261118.md)、[G1T SDK 请求边界](../../round2/reports/ROUND2_P01_G1T_SDK_REQUEST_BOUNDARY_20261118.md)。复用上轮入口、合成输入、MCP 子进程和 SDK MockTransport、已验收预算守卫和审计。已知基线是工具成功返回并绑定账本，B 注记已生成，但后续请求因 `Unsupported OpenAI message content` 被拒绝。使用本地当前工作树，先登记 HEAD、任务卡及相关文件指纹，保全未提交修改与冻结基线。
+以下都是查阅材料。[B 线规划验收](../../reports/ROUND2_B_EVIDENCE_RECONCILIATION_PLANNING_REVIEW_20261118.md)、[B 线执行报告](../../reports/ROUND2_B_EVIDENCE_RECONCILIATION_BUILD_20261118.md)、[G1T SDK 请求边界](../../reports/ROUND2_P01_G1T_SDK_REQUEST_BOUNDARY_20261118.md)。复用上轮入口、合成输入、MCP 子进程和 SDK MockTransport、已验收预算守卫和审计。已知基线是工具成功返回并绑定账本，B 注记已生成，但后续请求因 `Unsupported OpenAI message content` 被拒绝。使用本地当前工作树，先登记 HEAD、任务卡及相关文件指纹，保全未提交修改与冻结基线。
 
 ## 执行步骤
 

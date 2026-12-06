@@ -4,7 +4,7 @@
 
 ## 依据与冻结范围
 
-以本地含未提交修改的工作树为实际基线。复用 [A-SMOKE 执行报告](../../round2/reports/ROUND2_A_SMOKE_READINESS_20261118.md)、`output/a_smoke_readiness_20261118/{readiness_matrix.json,g2_proposal.md}`、G1A/G1R/G1T 和 B 工程验收，均为查阅材料。保全旧实验、现有暂存区和无关工作。使用矩阵里的冻结无患者 F01/T1、F05/T2、F06/T3，验收期望文件只给审查，不进入模型、工具或样例目录。调用根 `inference.py`，保留当前平台输入及双输出形状。失败时不生成占位诊断。
+以本地含未提交修改的工作树为实际基线。复用 [A-SMOKE 执行报告](../../reports/ROUND2_A_SMOKE_READINESS_20261118.md)、`output/a_smoke_readiness_20261118/{readiness_matrix.json,g2_proposal.md}`、G1A/G1R/G1T 和 B 工程验收，均为查阅材料。保全旧实验、现有暂存区和无关工作。使用矩阵里的冻结无患者 F01/T1、F05/T2、F06/T3，验收期望文件只给审查，不进入模型、工具或样例目录。调用根 `inference.py`，保留当前平台输入及双输出形状。失败时不生成占位诊断。
 
 宿主专用工程 profile 只验证冻结 S4 v2-r1 的 Adaptive 单例语义：同一初始计划、首次观察后允许替换剩余清单、空计划停止、后续诊断/填表走既有受审入口。T2/T3 是按本任务合同的工程适配，使用本任务工具白名单，不从 T1 研究结果推定临床适用性。使用逐任务可信 profile、Guard、G1T SDK 最终 JSON 的硬预算、已批准工具与来源、持久审计、既有输出契约。每个 profile 逐项登记 D01–D07。有成品发布待裁事项则列为上传阻断。
 

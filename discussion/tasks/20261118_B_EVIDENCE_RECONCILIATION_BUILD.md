@@ -4,7 +4,7 @@
 
 ## 目标与依赖
 
-在当前工作树里构建一个确定性候选：对运行中已获授权的证据标明来源、日期含义、可比性及未裁冲突，将可用状态送进既有推理消费点，并追踪到正式入口的输出边界。以本地现状而非仓库远端为基线，保留进入时的脏修改。先读 [B01](../../round2/reports/ROUND2_EVIDENCE_RECOVERY_FEASIBILITY_20261117.md)、[B02](../../round2/reports/ROUND2_B02_LITERATURE_FEASIBILITY_20261117.md) 和 [P01-G1T](../../round2/reports/ROUND2_P01_G1T_SDK_REQUEST_BOUNDARY_20261118.md)。采用 B02 已审查的事件与时间关系表示思路；用一段话记录复用点和未引入作者实现的适配原因。B01 的 66 条为恢复映射且认证消解为 0；B02 的 T1/T2/T3 真实覆盖目前为 UNKNOWN。本轮以这些边界作为输入约束。
+在当前工作树里构建一个确定性候选：对运行中已获授权的证据标明来源、日期含义、可比性及未裁冲突，将可用状态送进既有推理消费点，并追踪到正式入口的输出边界。以本地现状而非仓库远端为基线，保留进入时的脏修改。先读 [B01](../../reports/ROUND2_EVIDENCE_RECOVERY_FEASIBILITY_20261117.md)、[B02](../../reports/ROUND2_B02_LITERATURE_FEASIBILITY_20261117.md) 和 [P01-G1T](../../reports/ROUND2_P01_G1T_SDK_REQUEST_BOUNDARY_20261118.md)。采用 B02 已审查的事件与时间关系表示思路；用一段话记录复用点和未引入作者实现的适配原因。B01 的 66 条为恢复映射且认证消解为 0；B02 的 T1/T2/T3 真实覆盖目前为 UNKNOWN。本轮以这些边界作为输入约束。
 
 ## 执行步骤
 

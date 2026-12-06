@@ -4,7 +4,7 @@
 
 ## 缺口与修复
 
-冻结 F06 的四个真实请求（planner、两次 policy、diagnosis）原样带入通用 months=12。旧真实诊断草稿将其描述为已完成随访，填表请求随后承接这句话。工具回执未提供该随访。既有结果只用于回查这一传播链，不作为隔离后模型表现。 [旧执行报告](ROUND2_A_G2_ADAPTIVE_HOST_SMOKE_20261118.md) · 请求索引
+冻结 F06 的四个真实请求（planner、两次 policy、diagnosis）原样带入通用 months=12。旧真实诊断草稿将其描述为已完成随访，填表请求随后承接这句话。工具回执未提供该随访。既有结果只用于回查这一传播链，不作为隔离后模型表现。 [旧执行报告](ROUND2_A_G2_ADAPTIVE_HOST_SMOKE_20261118.md) · [请求索引](../output/a_t3_input_upload_preflight_20261119/request_view_evidence.json)
 
 受信 T3 Adaptive 路径在入口物化时从 structured-prompt Socket 建立独立视图。只准入 age 整数、psa 有限 JSON 数值、dre 文本和 active_treatment_prior_to_surgery 文本或 null。case_id 与 task 由入口适配器绑定。通用 months 记为时间语义不清，event、已知复发／末次随访字段标为非 upfront，未知扩展和错形状字段按原因剔除。原有 GT、参考理由及质量审计字段仍硬拒绝。数值和文本原样保留，字段准入只依据已认证的来源、字段和类型。
 
@@ -23,7 +23,7 @@
 | T1/T2 合成副本 | 距上次 PSA 的合法 months 保留在各自渲染与决策视图。各 5 次模拟发送，工具与 Socket 合同通过 |
 | 拒绝路径 | 非法 T3 工具、投影篡改、预算耗尽、非对象输入、审计字段混入、错误 profile 和缺有效表单均有回归。拒绝时没有占位结果或双 Socket 成功回执 |
 
-每个正例 5 次 SDK MockTransport 发送、2 次合成病例工具、2 个信息单位。诊断桩回送实际收到的准入记录，用于检测填表传播。模拟计数器与序列化 HTTP 摘要逐一匹配，真实模板计数和真实模型判断留待一例复验。首轮回归发现旧分支的故障测试替身无法接受多余关键字参数，已把新参数的调用限定在 T3 Adaptive 分支并重跑原测试。 回归索引
+每个正例 5 次 SDK MockTransport 发送、2 次合成病例工具、2 个信息单位。诊断桩回送实际收到的准入记录，用于检测填表传播。模拟计数器与序列化 HTTP 摘要逐一匹配，真实模板计数和真实模型判断留待一例复验。首轮回归发现旧分支的故障测试替身无法接受多余关键字参数，已把新参数的调用限定在 T3 Adaptive 分支并重跑原测试。 [回归索引](../output/a_t3_input_upload_preflight_20261119/request_view_evidence.json)
 
 ## 一例真实模型复验提案
 
@@ -31,5 +31,5 @@
 
 ## 上传状态
 
-本地未找到可核对的容器 builder。二轮目标 phase 的进程式／invoke、设备、限时和账号实际额度保持 UNKNOWN。当前镜像仍须解决 35B 启动、非 root 模型和审计挂载、SDK 与知识栈依赖、生产 D01–D07 及 C02/B 范围。若平台操作占用首次正式 validation，须先完成 B 正式验收。 上传门槛矩阵
+本地未找到可核对的容器 builder。二轮目标 phase 的进程式／invoke、设备、限时和账号实际额度保持 UNKNOWN。当前镜像仍须解决 35B 启动、非 root 模型和审计挂载、SDK 与知识栈依赖、生产 D01–D07 及 C02/B 范围。若平台操作占用首次正式 validation，须先完成 B 正式验收。 [上传门槛矩阵](../output/a_t3_input_upload_preflight_20261119/upload_gate_matrix.md)
 

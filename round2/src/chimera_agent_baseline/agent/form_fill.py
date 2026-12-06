@@ -51,8 +51,6 @@ from chimera_agent_baseline.agent.reflection_contract import (
     Context, DraftArtifact, ReflectionArtifact, ReviewBatch, Subject, draft_artifact,
     judgment_label, resolve, upfront_digest, upfront_record, validate_judgment,
 )
-from chimera_agent_baseline.agent.reflection_authority import resolve_authority as _resolve_authority
-from chimera_agent_baseline.judgment_norm import normalize_numeric_fields
 from chimera_agent_baseline.runtime_audit import (
     ProcessingAudit, RuntimeFatal, audit_stage, canonical, consumption_event,
     content_digest, current_runtime, stage_scope,
@@ -212,8 +210,7 @@ def make_form_fill_node(
         audit = ProcessingAudit(task, case_id)
         guarded = state.get("information_access") is not None
         runtime = current_runtime()
-        # 合成注入优先；生产路径走 runtime.reflection_authority，两者互斥
-        authority = _resolve_authority(runtime)
+        authority = runtime.reflection_test if runtime is not None else None
         for message in messages:
             if isinstance(message, ToolMessage) and (
                 getattr(message, "status", "success") == "error"
@@ -283,10 +280,7 @@ def make_form_fill_node(
                         ]
                     )
                     resp_text = response.content if isinstance(response.content, str) else json.dumps(response.content)
-                    # 真模型不总遵守 prefill：可能把 "{" 又输出一遍。两种形态都合法，
-                    # 其余情况原样交给解析层失败，不做通用 JSON 修复。
-                    _body = resp_text.lstrip()
-                    raw = _body if _body.startswith("{") else "{" + resp_text
+                    raw = "{" + resp_text
                 except Exception as invoke_exc:
                     log.warning("form_fill: assistant prefill failed (%s), falling back to no-prefill", invoke_exc)
                     response = model.invoke(
@@ -322,16 +316,8 @@ def make_form_fill_node(
                 # --- 检测扁平输出：变量键直接在顶层而非 variable_weights 内 ---
                 raw_json = _extract_json_object(raw)
                 if authority is not None:
-                    # 不做结构修复，但允许「字段级无损数值归一化」：把声明为 float 的
-                    # 字段上的 int 字面量改成 float（12 -> 12.0），语义不变且留痕。
-                    # canonical 全等校验本身不变，类型之外的差异仍会被拒绝。
-                    _parsed = json.loads(raw_json)
-                    _parsed, _num_norm = normalize_numeric_fields(task, _parsed)
-                    if _num_norm:
-                        consumption_event('formfill_numeric_normalised', {}, _num_norm,
-                                          task=task, case_id=case_id, attempt=attempt,
-                                          status='lossless_int_to_float')
-                    judgment = validate_judgment(task, Dynamic, _parsed)
+                    # Do not repair the object before validating the reviewed schema.
+                    judgment = validate_judgment(task, Dynamic, json.loads(raw_json))
                 else:
                     try:
                         flat = json.loads(raw_json)
@@ -355,6 +341,7 @@ def make_form_fill_node(
                 # --- 补缺必要字段（扁平输出时 wrapper 字段可能缺失或为 None）---
                 # P6: decision 缺失时先 salvage raw_json，失败才走默认值（warning 区分）
                 if strict_output:
+                    from chimera_agent_baseline.agent.reflection_contract import judgment_label
                     if (judgment_label(task, judgment) is None
                             or task in (1, 2) and judgment.get("confidence") is None
                             or len((judgment.get("free_text") or "").strip()) < 40):
@@ -504,9 +491,7 @@ def make_form_fill_node(
                                   task=task, case_id=case_id, error_type=type(error).__name__)
                 batch = ReviewBatch('error')
             if type(batch) is ReviewBatch:
-                _review_src = ('synthetic_stub' if type(authority).__name__ == 'SyntheticReview'
-                               else 'production_authority')
-                consumption_event('reflection_review', {}, asdict(batch), status=_review_src,
+                consumption_event('reflection_review', {}, asdict(batch), status='synthetic_stub',
                                   task=task, case_id=case_id, binding=asdict(subject),
                                   source_record_id='rendered_upfront')
             selection = resolve(context, batch, authority, Dynamic)

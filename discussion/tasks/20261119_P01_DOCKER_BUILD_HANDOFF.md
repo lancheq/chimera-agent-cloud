@@ -1,0 +1,10 @@
+# P01 · Docker 构建交接提示词
+
+[公开版省略逐例记录；汇总与机制结论保留。]
+
+1. **继续回收现有编译结果。** 编译目录 `/home/hedongze/llama-build-avx2`，日志 `/tmp/p01_static.log`。先确认活进程和上一轮退出状态，勿为取回执另起并发编译。23:31 的规划旁证显示原生和 server-context 已到 98%，预构建 Web UI 下载超时重试。若仍因该项阻断，由当前执行者在原独立目录保留失败日志并复用对象缓存，按本地 CMake 源关闭 `LLAMA_USE_PREBUILT_UI` 并维持 `LLAMA_BUILD_UI=OFF`。继续检查 `GGML_NATIVE=OFF`、AVX2/FMA、AVX512 关闭、`BUILD_SHARED_LIBS=OFF`、CUDA 依赖、`sm_86` 和实际工具链。随后记录本机源码身份和 dirty 状态、编译参数、退出码、文件大小、SHA-256、反汇编 ISA 证据、`ldd` 与 `readelf` 依赖／版本、`--version` 及无 AVX512 的目标等效主机启动证据；`zmm` 计数只作辅助。区分 llama/ggml 内部静态链接与 glibc、libstdc++ 和 CUDA 的动态依赖。新二进制单列签名与配对，保全旧已冻结二进制和锁文件。
+2. **并行核对实际 builder 和目标 phase。** 在 Mac 先查现有 Colima/Buildx，回报芯片、Docker context、builder driver、`linux/amd64` 探针、可用空间和已缓存的 amd64 base `repo@sha256`。当前实例可用即复用；若不可用，由设备持有人选择 Docker Desktop 或另一个现有 builder。Docker Desktop 安装本身不等于具备可用缓存和 NVIDIA 目标环境。沿 [Mac/phase 回执卡](20261119_P01_BUILDER_PHASE_RECEIPT.md) 获取第二轮实际 phase ID、exec/invoke/batch、冷启动／运行时限、A10G 及 32 GiB 允许选项、scratch、独立模型槽与实际挂载路径、Try-out 与正式 validation 各自额度。由已登录的持有人只读核查，不点提交。
+3. **落地独立预检镜像。** 使用 `/home/hedongze/CHIMERA-agent/output/p01_offline_staging_20261119/context/` 与同目录 `pairing_manifest.json`，按 [构建与验收命令](../../output/p01_offline_staging_20261119/build_and_test.md) 核对 66 项 context 和原先 49 项冻结源码，回读拒绝运行残留与私有数据。只有 builder 实测可用、amd64 base 供应可追溯、由实际 wheelhouse 生成且逐条 SHA 锁定的 `requirements.lock` 齐备、AVX2 可移植后端及 CUDA 动态库身份成立，才执行 `linux/amd64` 的本地预检镜像构建。采用新标签和可复核 digest。phase 尚未确认时仅记录工程预检镜像，不推断平台 entrypoint 或可提交性。Dockerfile 现有入口是离线 preflight，正式 phase adapter 待绑定；平台真实入口测试通过前，旧版或专用病例授权不能接管。Mac 负责 amd64 构建与通用 CPU 测试；CUDA 在相同约束的 Linux 目标环境验收。
+4. **分段验收并保留回执。** 先做无外网、非 root、glibc/AVX2、路径和驱动挂载、离线资产加载、官方 MCP stdio、T1/T2/T3 各两个 Socket、异常清理、跨例隔离。先用固定无患者响应。真实 35B 冷启动要量实际 GPU 可用显存、cgroup/RAM 峰值、模板／原生计数、phase 时限和资源释放。后续有限生成须经规划核定预算。对不满足依赖的环节记录可复核阻断。T3 允许仿真输出接口验证，实数晋级仍 HOLD。正式上传和 validation 单独批准。
+
+交付 `/home/hedongze/CHIMERA-agent/output/p01_offline_staging_20261119/build_handoff/` 中的 `native_runtime_receipt.json`、`builder_phase_receipt.md`、wheel 锁和镜像/预检回执，连同日志路径及 SHA。模型和 v15 归档保全。交付按已通过、阻断、待验列示，附北京时间、已耗与预计资源。若仍有正在运行的编译，记录实测阶段和建议复查时间，避免同时启动另一轮。
