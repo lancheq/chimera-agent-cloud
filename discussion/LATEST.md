@@ -1,7 +1,5 @@
 # 最新存档
 
-20261207-001910-round2-catchup-20261206
+20261207-t1-supplement-acceptance
 
-补发 12-06 研究进展（11-21 后公开发布中断）。索引更新至 12-06 21:52：FULL-INTEGRATE 68 例患者级自然初判四臂配对，普通 Baseline／拦截／反馈／恢复的工程参考一致数为 34/42/47/49，恢复新增 92 次请求并出现 11 个正确转错误弃答；合成工程 Predictor 五臂折外完成，状态感知准确率 0.500／0.368，无稳定增益；开发 68 例七项单开 476 槽；A／B 层六臂对照与 GUIDE-KB 32 条。正式独立患者评价与真实 Predictor 仍为资格阻断。原始证据、模型与逐例记录不公开。
-
-[存档摘要](checkpoints/20261207-001910-round2-catchup-20261206/SUMMARY.md) · [指纹清单](checkpoints/20261207-001910-round2-catchup-20261206/manifest.json)
+T1 四项补充研究的公开汇总。 [阶段结果](../round2/reports/T1_SUPPLEMENT_ACCEPTANCE_20261207.md) · [存档摘要](checkpoints/20261207-t1-supplement-acceptance/SUMMARY.md)
