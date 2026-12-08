@@ -1,0 +1,42 @@
+You are executing Track A, Track B, and Track C of `reports/PILOT_ADAPTATION_PLAN.md` inside the workspace `/Users/lancheq/.gemini/antigravity/scratch/nras_data_project`.
+
+Read `reports/PILOT_ADAPTATION_PLAN.md`, `configs/experiment_visibility.json`, `src/nras_adapter/*.py`, and `tests/test_nras_data_acceptance.py` first so your implementation reuses existing classes (`NrasDataStore`, `ObservationLedger`, `NrasMcpToolbox`, `StructuredSimilarityRetriever`, `build_agent_observed_features`, `build_full_baseline_features`, `TaskBlockedError`, `VisibilityViolationError`).
+
+Hard rules:
+1. Work ONLY inside `/Users/lancheq/.gemini/antigravity/scratch/nras_data_project`. Never modify `/Users/lancheq/Desktop/NRAS使用数据_20261207.xlsx`, `data/processed/*`, or any external CHIMERA repository.
+2. Runtime environment is macOS `/usr/bin/python3` (Python 3.9, stdlib only — do NOT require numpy/sklearn/pandas/pyyaml; implement clean pure-Python deterministic models and exact AUROC/Accuracy/Balanced Accuracy calculations). Always include `from __future__ import annotations`.
+3. Privacy & leakage guard: NEVER print raw patient tables or bulk `patient_id` lists to stdout or markdown reports. Report ONLY aggregated counts, metrics, synthetic case summaries (using anonymized synthetic tokens if referencing examples), file paths, and unittest outcomes.
+4. Keep `guideline_decision` and `multimodal_wsi_agent` strictly `BLOCKED`. Never use `patient_id`, `slide_id`, `liver_meta_raw`, `lung_meta_raw`, `bone_meta_raw`, `brain_meta_raw`, or target/future outcomes as input features. Never convert unobserved `None` to `0`.
+
+Deliverables to implement and execute:
+1. `src/nras_adapter/chimera_compat.py` (Track C):
+   - Provide `ChimeraPilotCaseStore` and `ChimeraPilotToolRunner` matching CHIMERA's `prompt.json` / `clinical.json` / isolated `ground_truth.json` contract under `data/chimera_adapter/nras_pilot/`, with strict visibility guard ensuring `nras_status_raw`, survival outcomes, and `organ_meta` never leak into `prompt.json`/`clinical.json` outputs, and rejecting `BLOCKED` tasks.
+2. `scripts/run_controlled_recovery_pilot.py` (Track A):
+   - Build an isolated synthetic experiment copy at `data/experiments/controlled_recovery_pilot_v1/pilot_cases.jsonl` (explicitly tagged `synthetic_injected=True`, never modifying `data/processed/`) using Fold 0 + AJCC N1c cases (or n=30 stratified subset) covering:
+     - Scenario A1 (Active Feature Acquisition / Masking): start from `prompt_visible_fields`, progressively call MCP tools via `NrasMcpToolbox` & `ObservationLedger`, track coverage and tool cost.
+     - Scenario A2 (AJCC N1c contradiction): inject corrupted initial summary `pn_stage_raw=1, lymph_node_positive_raw=0, tumor_deposits_count_raw=0` on true N1c (`TD>=1`) cases, run a deterministic consistency checker + targeted MCP tool recovery (`get_pathology_features`) vs no-recovery baseline, measure conflict detection rate, exact recovery rate, and targeted tool calls (vs blind all-tools cost).
+     - Scenario A3 (Stage IV / pM1 contradiction): inject mismatch between `tnm_stage_raw=4` and `pm_stage_raw=0` (or `tnm_stage_raw in {1,2,3}` and `pm_stage_raw=1`), run deterministic consistency checker + targeted `get_staging_info` recovery vs no-recovery baseline.
+   - Output aggregate JSON summary at `data/experiments/controlled_recovery_pilot_v1/summary.json`.
+3. `scripts/run_minimal_pilot_eval.py` (Track B):
+   - Using the 5-fold patient-level CV split `data/processed/splits_cv5_seed42.json` (fitting all encoders/scalers/models strictly on train fold ONLY; never touching test labels during fitting):
+     - NRAS prediction (`nras_prediction`) with a pure-Python deterministic logistic regression (L2-regularized, fixed hyperparameters, one-hot for nominal `tumor_location_code_raw`, explicit missing-indicator handling so unobserved `None` is never treated as `0`) across progressive `ObservationLedger` stages:
+       - `stage_0_prompt_only`
+       - `stage_1_plus_staging`
+       - `stage_2_plus_pathology` (`nras_no_molecular` full non-molecular clinical/pathology baseline)
+       - `stage_3_plus_molecular_seq` (sequential assumption adding `KRAS/BRAF/MMR`, explicitly noting clinical caveat)
+       - `full_baseline_reference` (via `build_full_baseline_features`)
+       - `similarity_knn_k5` (via `StructuredSimilarityRetriever`, strictly train-fold pool only, comparing `no_molecular` vs `with_molecular_seq`).
+     - OS 5-year (60-month) binary landmark pilot (`os_prognosis`, strictly excluding patients censored before 60 months, strictly blocking `dfs_*` and `organ_meta`), with sensitivity comparison **all eligible** vs **excluding the 2 calendar outliers** (`surv_calendar_outlier_flag=True`), across progressive `ObservationLedger` stages (`prompt_only` -> `+staging` -> `+pathology` -> `+molecular`).
+   - Save aggregate metrics to `reports/pilot_metrics.json` and generate a concise markdown report `reports/PILOT_ADAPTATION_RESULTS.md` summarizing Track A, Track B, Track C metrics, exact reproduction commands, and methodological caveats.
+4. `tests/test_pilot_adaptation.py`:
+   - Add thorough `unittest` tests verifying:
+     - `ChimeraPilotCaseStore` / `ChimeraPilotToolRunner` zero-leakage and blocked-task rejection;
+     - Track A synthetic copy isolation (`synthetic_injected=True`, `data/processed/` untouched), 100% conflict detection & recovery on A2/A3 with lower tool cost than blind all-tool calls;
+     - Track B metrics JSON schema, zero fold overlap, unobserved-vs-zero encoding distinction, and expected ablation pattern (`with_molecular_seq` vs `no_molecular`).
+
+After implementing all deliverables, run:
+- `python3 scripts/run_controlled_recovery_pilot.py`
+- `python3 scripts/run_minimal_pilot_eval.py`
+- `python3 -m unittest discover -s tests -p "test_*.py" -v`
+
+Make sure all tests (both existing `test_nras_data_acceptance.py` and new `test_pilot_adaptation.py`) pass with 0 failures. Then return a concise summary of files created, commands run, and verified aggregate metrics.

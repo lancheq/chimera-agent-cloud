@@ -1,0 +1,920 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="888.738918pt" height="319.584pt" viewBox="0 0 888.738918 319.584" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-08T12:53:00.661144</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 319.584 
+L 888.738918 319.584 
+L 888.738918 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 42.608438 282.384 
+L 265.21482 282.384 
+L 265.21482 63.648 
+L 42.608438 63.648 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="mb77afa732c" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mb77afa732c" x="73.606296" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="73.606296" y="297.124" transform="rotate(-0 73.606296 297.124)">Fixed (F)</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#mb77afa732c" x="153.911629" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="153.911629" y="297.124" transform="rotate(-0 153.911629 297.124)">Adaptive (A)</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#mb77afa732c" x="234.216962" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="234.216962" y="297.124" transform="rotate(-0 234.216962 297.124)">Final Profile (R)</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4">
+      <path d="M 42.608438 282.384 
+L 265.21482 282.384 
+" clip-path="url(#p90e9848467)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_5">
+      <defs>
+       <path id="m89d02b91ed" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m89d02b91ed" x="42.608438" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="35.608438" y="286.254" transform="rotate(-0 35.608438 286.254)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6">
+      <path d="M 42.608438 241.877333 
+L 265.21482 241.877333 
+" clip-path="url(#p90e9848467)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="42.608438" y="241.877333" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="35.608438" y="245.747333" transform="rotate(-0 35.608438 245.747333)">20</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8">
+      <path d="M 42.608438 201.370667 
+L 265.21482 201.370667 
+" clip-path="url(#p90e9848467)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="42.608438" y="201.370667" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="35.608438" y="205.240667" transform="rotate(-0 35.608438 205.240667)">40</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <path d="M 42.608438 160.864 
+L 265.21482 160.864 
+" clip-path="url(#p90e9848467)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="42.608438" y="160.864" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="35.608438" y="164.734" transform="rotate(-0 35.608438 164.734)">60</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12">
+      <path d="M 42.608438 120.357333 
+L 265.21482 120.357333 
+" clip-path="url(#p90e9848467)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="42.608438" y="120.357333" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="35.608438" y="124.227333" transform="rotate(-0 35.608438 124.227333)">80</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_14">
+      <path d="M 42.608438 79.850667 
+L 265.21482 79.850667 
+" clip-path="url(#p90e9848467)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="42.608438" y="79.850667" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="35.608438" y="83.720667" transform="rotate(-0 35.608438 83.720667)">100</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="15.8" y="173.016" transform="rotate(-90 15.8 173.016)">病例数 (总计 n=91)</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 42.608438 282.384 
+L 42.608438 63.648 
+" style="fill: none; stroke: #334155; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 42.608438 282.384 
+L 265.21482 282.384 
+" style="fill: none; stroke: #334155; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 52.726909 282.384 
+L 94.485683 282.384 
+L 94.485683 170.990667 
+L 52.726909 170.990667 
+z
+" clip-path="url(#p90e9848467)" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 133.032242 282.384 
+L 174.791016 282.384 
+L 174.791016 170.990667 
+L 133.032242 170.990667 
+z
+" clip-path="url(#p90e9848467)" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 213.337575 282.384 
+L 255.096349 282.384 
+L 255.096349 168.965333 
+L 213.337575 168.965333 
+z
+" clip-path="url(#p90e9848467)" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 52.726909 170.990667 
+L 94.485683 170.990667 
+L 94.485683 152.762667 
+L 52.726909 152.762667 
+z
+" clip-path="url(#p90e9848467)" style="fill: #38bdf8"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 133.032242 170.990667 
+L 174.791016 170.990667 
+L 174.791016 152.762667 
+L 133.032242 152.762667 
+z
+" clip-path="url(#p90e9848467)" style="fill: #38bdf8"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 213.337575 168.965333 
+L 255.096349 168.965333 
+L 255.096349 154.788 
+L 213.337575 154.788 
+z
+" clip-path="url(#p90e9848467)" style="fill: #38bdf8"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 52.726909 152.762667 
+L 94.485683 152.762667 
+L 94.485683 100.104 
+L 52.726909 100.104 
+z
+" clip-path="url(#p90e9848467)" style="fill: #b91c1c"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 133.032242 152.762667 
+L 174.791016 152.762667 
+L 174.791016 100.104 
+L 133.032242 100.104 
+z
+" clip-path="url(#p90e9848467)" style="fill: #b91c1c"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 213.337575 154.788 
+L 255.096349 154.788 
+L 255.096349 98.078667 
+L 213.337575 98.078667 
+z
+" clip-path="url(#p90e9848467)" style="fill: #b91c1c"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 52.726909 100.104 
+L 94.485683 100.104 
+L 94.485683 98.078667 
+L 52.726909 98.078667 
+z
+" clip-path="url(#p90e9848467)" style="fill: #f59e0b"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 133.032242 100.104 
+L 174.791016 100.104 
+L 174.791016 98.078667 
+L 133.032242 98.078667 
+z
+" clip-path="url(#p90e9848467)" style="fill: #f59e0b"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 213.337575 98.078667 
+L 255.096349 98.078667 
+L 255.096349 98.078667 
+L 213.337575 98.078667 
+z
+" clip-path="url(#p90e9848467)" style="fill: #f59e0b"/>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #ffffff" x="73.606296" y="229.927333" transform="rotate(-0 73.606296 229.927333)">55</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #0f172a" x="73.606296" y="164.936667" transform="rotate(-0 73.606296 164.936667)">9</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #ffffff" x="73.606296" y="129.493333" transform="rotate(-0 73.606296 129.493333)">FP=26</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #ffffff" x="153.911629" y="229.927333" transform="rotate(-0 153.911629 229.927333)">55</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #0f172a" x="153.911629" y="164.936667" transform="rotate(-0 153.911629 164.936667)">9</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #ffffff" x="153.911629" y="129.493333" transform="rotate(-0 153.911629 129.493333)">FP=26</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #ffffff" x="234.216962" y="228.914667" transform="rotate(-0 234.216962 228.914667)">56</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #0f172a" x="234.216962" y="164.936667" transform="rotate(-0 234.216962 164.936667)">7</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #ffffff" x="234.216962" y="129.493333" transform="rotate(-0 234.216962 129.493333)">FP=28</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="153.911629" y="57.648" transform="rotate(-0 153.911629 57.648)">(a) 三臂混淆矩阵（80/82 为假阳性）</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_17">
+     <path d="M 58.072176 92.148 
+L 249.751082 92.148 
+Q 251.251082 92.148 251.251082 90.648 
+L 251.251082 68.898 
+Q 251.251082 67.398 249.751082 67.398 
+L 58.072176 67.398 
+Q 56.572176 67.398 56.572176 68.898 
+L 56.572176 90.648 
+Q 56.572176 92.148 58.072176 92.148 
+z
+" style="fill: #ffffff; opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
+    </g>
+    <g id="patch_18">
+     <path d="M 59.572176 76.848 
+L 74.572176 76.848 
+L 74.572176 71.598 
+L 59.572176 71.598 
+z
+" style="fill: #0f766e"/>
+    </g>
+    <g id="text_21">
+     <text style="font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="80.572176" y="76.848" transform="rotate(-0 80.572176 76.848)">TP（正确活检）</text>
+    </g>
+    <g id="patch_19">
+     <path d="M 59.572176 88.098 
+L 74.572176 88.098 
+L 74.572176 82.848 
+L 59.572176 82.848 
+z
+" style="fill: #38bdf8"/>
+    </g>
+    <g id="text_22">
+     <text style="font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="80.572176" y="88.098" transform="rotate(-0 80.572176 88.098)">TN（正确推迟）</text>
+    </g>
+    <g id="patch_20">
+     <path d="M 150.608113 76.848 
+L 165.608113 76.848 
+L 165.608113 71.598 
+L 150.608113 71.598 
+z
+" style="fill: #b91c1c"/>
+    </g>
+    <g id="text_23">
+     <text style="font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="171.608113" y="76.848" transform="rotate(-0 171.608113 76.848)">FP（假阳性过度活检）</text>
+    </g>
+    <g id="patch_21">
+     <path d="M 150.608113 88.098 
+L 165.608113 88.098 
+L 165.608113 82.848 
+L 150.608113 82.848 
+z
+" style="fill: #f59e0b"/>
+    </g>
+    <g id="text_24">
+     <text style="font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="171.608113" y="88.098" transform="rotate(-0 171.608113 88.098)">FN（假阴性漏诊）</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_22">
+    <path d="M 349.805246 282.384 
+L 572.411629 282.384 
+L 572.411629 63.648 
+L 349.805246 63.648 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_4">
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#mb77afa732c" x="375.358675" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(371.2068 297.864)">E1</text>
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(359.358675 309.064)">关键缺失</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#mb77afa732c" x="418.233556" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(413.285431 297.864)">E2</text>
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(402.233556 309.064)">适用错配</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#mb77afa732c" x="461.108438" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_27">
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(456.160313 297.864)">E3</text>
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(445.108438 309.064)">条件误用</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#mb77afa732c" x="503.983319" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_28">
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(499.035194 297.864)">E4</text>
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(487.983319 309.064)">时序矛盾</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#mb77afa732c" x="546.8582" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_29">
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(541.910075 297.864)">E5</text>
+      <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(530.8582 309.064)">已见失效</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_7">
+     <g id="line2d_21">
+      <path d="M 349.805246 282.384 
+L 572.411629 282.384 
+" clip-path="url(#pa96c68c480)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="349.805246" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_30">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="342.805246" y="286.254" transform="rotate(-0 342.805246 286.254)">0</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_23">
+      <path d="M 349.805246 240.319385 
+L 572.411629 240.319385 
+" clip-path="url(#pa96c68c480)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="349.805246" y="240.319385" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_31">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="342.805246" y="244.189385" transform="rotate(-0 342.805246 244.189385)">10</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_25">
+      <path d="M 349.805246 198.254769 
+L 572.411629 198.254769 
+" clip-path="url(#pa96c68c480)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_26">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="349.805246" y="198.254769" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_32">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="342.805246" y="202.124769" transform="rotate(-0 342.805246 202.124769)">20</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_27">
+      <path d="M 349.805246 156.190154 
+L 572.411629 156.190154 
+" clip-path="url(#pa96c68c480)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_28">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="349.805246" y="156.190154" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_33">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="342.805246" y="160.060154" transform="rotate(-0 342.805246 160.060154)">30</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_29">
+      <path d="M 349.805246 114.125538 
+L 572.411629 114.125538 
+" clip-path="url(#pa96c68c480)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_30">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="349.805246" y="114.125538" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_34">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="342.805246" y="117.995538" transform="rotate(-0 342.805246 117.995538)">40</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_31">
+      <path d="M 349.805246 72.060923 
+L 572.411629 72.060923 
+" clip-path="url(#pa96c68c480)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_32">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="349.805246" y="72.060923" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_35">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: end" x="342.805246" y="75.930923" transform="rotate(-0 342.805246 75.930923)">50</text>
+     </g>
+    </g>
+    <g id="text_36">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="326.605246" y="173.016" transform="rotate(-90 326.605246 173.016)">错判实例计数</text>
+    </g>
+   </g>
+   <g id="patch_23">
+    <path d="M 349.805246 282.384 
+L 349.805246 63.648 
+" style="fill: none; stroke: #334155; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 349.805246 282.384 
+L 572.411629 282.384 
+" style="fill: none; stroke: #334155; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 359.923718 282.384 
+L 375.358675 282.384 
+L 375.358675 227.7 
+L 359.923718 227.7 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #1d4ed8"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 402.798599 282.384 
+L 418.233556 282.384 
+L 418.233556 173.016 
+L 402.798599 173.016 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #1d4ed8"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 445.67348 282.384 
+L 461.108438 282.384 
+L 461.108438 181.428923 
+L 445.67348 181.428923 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #1d4ed8"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 488.548361 282.384 
+L 503.983319 282.384 
+L 503.983319 265.558154 
+L 488.548361 265.558154 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #1d4ed8"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 531.423243 282.384 
+L 546.8582 282.384 
+L 546.8582 219.287077 
+L 531.423243 219.287077 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #1d4ed8"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 375.358675 282.384 
+L 390.793632 282.384 
+L 390.793632 282.384 
+L 375.358675 282.384 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #93c5fd; stroke: #1d4ed8; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 418.233556 282.384 
+L 433.668514 282.384 
+L 433.668514 101.506154 
+L 418.233556 101.506154 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #93c5fd; stroke: #1d4ed8; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 461.108438 282.384 
+L 476.543395 282.384 
+L 476.543395 248.732308 
+L 461.108438 248.732308 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #93c5fd; stroke: #1d4ed8; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 503.983319 282.384 
+L 519.418276 282.384 
+L 519.418276 269.764615 
+L 503.983319 269.764615 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #93c5fd; stroke: #1d4ed8; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 546.8582 282.384 
+L 562.293157 282.384 
+L 562.293157 278.177538 
+L 546.8582 278.177538 
+z
+" clip-path="url(#pa96c68c480)" style="fill: #93c5fd; stroke: #1d4ed8; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(363.853697 211.284831)">13</text>
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(354.340415 221.784831)">(15.9%)</text>
+   </g>
+   <g id="text_38">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(406.016078 156.600831)">26</text>
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(397.391664 167.100831)">(31.7%)</text>
+   </g>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(448.890959 165.013754)">24</text>
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(439.377678 175.513754)">(29.3%)</text>
+   </g>
+   <g id="text_40">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(494.01584 249.142985)">4</text>
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(484.502559 259.642985)">(4.9%)</text>
+   </g>
+   <g id="text_41">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(535.353221 202.871908)">15</text>
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; fill: #1d4ed8" transform="translate(525.83994 213.371908)">(18.3%)</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #1e3a8a" x="425.951035" y="97.090985" transform="rotate(-0 425.951035 97.090985)">43</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #1e3a8a" x="468.825916" y="244.317138" transform="rotate(-0 468.825916 244.317138)">8</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #1e3a8a" x="511.700797" y="265.349446" transform="rotate(-0 511.700797 265.349446)">3</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 7.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle; fill: #1e3a8a" x="554.575678" y="273.762369" transform="rotate(-0 554.575678 273.762369)">1</text>
+   </g>
+   <g id="text_46">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="461.108438" y="57.648" transform="rotate(-0 461.108438 57.648)">(b) 五类错因主次归因分布（E2+E3=61.0%）</text>
+   </g>
+   <g id="legend_2">
+    <g id="patch_35">
+     <path d="M 482.307879 94.048 
+L 566.811629 94.048 
+Q 568.411629 94.048 568.411629 92.448 
+L 568.411629 69.248 
+Q 568.411629 67.648 566.811629 67.648 
+L 482.307879 67.648 
+Q 480.707879 67.648 480.707879 69.248 
+L 480.707879 92.448 
+Q 480.707879 94.048 482.307879 94.048 
+z
+" style="fill: #ffffff; opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
+    </g>
+    <g id="patch_36">
+     <path d="M 483.907879 77.728 
+L 499.907879 77.728 
+L 499.907879 72.128 
+L 483.907879 72.128 
+z
+" style="fill: #1d4ed8"/>
+    </g>
+    <g id="text_47">
+     <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="506.307879" y="77.728" transform="rotate(-0 506.307879 77.728)">主码频次 (n=82)</text>
+    </g>
+    <g id="patch_37">
+     <path d="M 483.907879 89.728 
+L 499.907879 89.728 
+L 499.907879 84.128 
+L 483.907879 84.128 
+z
+" style="fill: #93c5fd; stroke: #1d4ed8; stroke-width: 0.7; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_48">
+     <text style="font-size: 8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="506.307879" y="89.728" transform="rotate(-0 506.307879 89.728)">次码频次 (n=55)</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_38">
+    <path d="M 657.002055 282.384 
+L 879.608438 282.384 
+L 879.608438 63.648 
+L 657.002055 63.648 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_9">
+     <g id="line2d_33">
+      <path d="M 657.002055 282.384 
+L 657.002055 63.648 
+" clip-path="url(#p4641f25157)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_34">
+      <g>
+       <use xlink:href="#mb77afa732c" x="657.002055" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_49">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="657.002055" y="297.124" transform="rotate(-0 657.002055 297.124)">0</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_35">
+      <path d="M 697.475942 282.384 
+L 697.475942 63.648 
+" clip-path="url(#p4641f25157)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_36">
+      <g>
+       <use xlink:href="#mb77afa732c" x="697.475942" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_50">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="697.475942" y="297.124" transform="rotate(-0 697.475942 297.124)">50</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_37">
+      <path d="M 737.94983 282.384 
+L 737.94983 63.648 
+" clip-path="url(#p4641f25157)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_38">
+      <g>
+       <use xlink:href="#mb77afa732c" x="737.94983" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_51">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="737.94983" y="297.124" transform="rotate(-0 737.94983 297.124)">100</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_39">
+      <path d="M 778.423718 282.384 
+L 778.423718 63.648 
+" clip-path="url(#p4641f25157)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_40">
+      <g>
+       <use xlink:href="#mb77afa732c" x="778.423718" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_52">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="778.423718" y="297.124" transform="rotate(-0 778.423718 297.124)">150</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_41">
+      <path d="M 818.897606 282.384 
+L 818.897606 63.648 
+" clip-path="url(#p4641f25157)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_42">
+      <g>
+       <use xlink:href="#mb77afa732c" x="818.897606" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_53">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="818.897606" y="297.124" transform="rotate(-0 818.897606 297.124)">200</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_43">
+      <path d="M 859.371494 282.384 
+L 859.371494 63.648 
+" clip-path="url(#p4641f25157)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #94a3b8; stroke-opacity: 0.28; stroke-width: 0.8"/>
+     </g>
+     <g id="line2d_44">
+      <g>
+       <use xlink:href="#mb77afa732c" x="859.371494" y="282.384" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_54">
+      <text style="font-size: 9px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="859.371494" y="297.124" transform="rotate(-0 859.371494 297.124)">250</text>
+     </g>
+    </g>
+    <g id="text_55">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="768.305246" y="310.984" transform="rotate(-0 768.305246 310.984)">未送达栏目 × 错判组合数 / 错判数</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6">
+    <g id="ytick_13">
+     <g id="line2d_45">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="657.002055" y="257.753603" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_56">
+      <text style="font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(591.511711 256.359603)">240 项未取核查</text>
+      <text style="font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(609.002055 267.839603)">非影响内容</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_46">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="657.002055" y="201.261868" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_57">
+      <text style="font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(591.511711 199.867868)">240 项未取核查</text>
+      <text style="font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(596.702055 211.347868)">空/无实质报告</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_47">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="657.002055" y="144.770132" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_58">
+      <text style="font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(591.511711 143.376132)">240 项未取核查</text>
+      <text style="font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(570.741367 154.856132)">含阻断反例(全超权限)</text>
+     </g>
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_48">
+      <g>
+       <use xlink:href="#m89d02b91ed" x="657.002055" y="88.278397" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_59">
+      <text style="font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(600.802055 86.884397)">合法未调错判</text>
+      <text style="font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif" transform="translate(584.681367 98.364397)">含阻断反例(0/65)</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_39">
+    <path d="M 657.002055 282.384 
+L 657.002055 63.648 
+" style="fill: none; stroke: #334155; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 657.002055 282.384 
+L 879.608438 282.384 
+" style="fill: none; stroke: #334155; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 657.002055 272.441455 
+L 832.658728 272.441455 
+L 832.658728 243.065752 
+L 657.002055 243.065752 
+z
+" clip-path="url(#p4641f25157)" style="fill: #64748b"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 657.002055 215.949719 
+L 665.096832 215.949719 
+L 665.096832 186.574017 
+L 657.002055 186.574017 
+z
+" clip-path="url(#p4641f25157)" style="fill: #cbd5e1"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 657.002055 159.457983 
+L 667.525265 159.457983 
+L 667.525265 130.082281 
+L 657.002055 130.082281 
+z
+" clip-path="url(#p4641f25157)" style="fill: #b91c1c"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 657.002055 102.966248 
+L 657.002055 102.966248 
+L 657.002055 73.590545 
+L 657.002055 73.590545 
+z
+" clip-path="url(#p4641f25157)" style="fill: #0f766e"/>
+   </g>
+   <g id="text_60">
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="835.896639" y="260.705603" transform="rotate(-0 835.896639 260.705603)">217</text>
+   </g>
+   <g id="text_61">
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="668.334743" y="204.213868" transform="rotate(-0 668.334743 204.213868)">10</text>
+   </g>
+   <g id="text_62">
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="670.763176" y="147.722132" transform="rotate(-0 670.763176 147.722132)">13 (100% 范围排除)</text>
+   </g>
+   <g id="text_63">
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: start" x="660.239966" y="91.230397" transform="rotate(-0 660.239966 91.230397)">0 (0/65)</text>
+   </g>
+   <g id="text_64">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="768.305246" y="57.648" transform="rotate(-0 768.305246 57.648)">(c) 240 项未取栏目底层核查与合法未调检验</text>
+   </g>
+  </g>
+  <g id="text_65">
+   <text style="font-weight: 700; font-size: 13px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'STHeiti', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="447.608438" y="18.38" transform="rotate(-0 447.608438 18.38)">图 3-1  T1 真实错例假阳性结构、五类主次错因与未取栏目影响性核查三联图</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p90e9848467">
+   <rect x="42.608438" y="63.648" width="222.606383" height="218.736"/>
+  </clipPath>
+  <clipPath id="pa96c68c480">
+   <rect x="349.805246" y="63.648" width="222.606383" height="218.736"/>
+  </clipPath>
+  <clipPath id="p4641f25157">
+   <rect x="657.002055" y="63.648" width="222.606383" height="218.736"/>
+  </clipPath>
+ </defs>
+</svg>

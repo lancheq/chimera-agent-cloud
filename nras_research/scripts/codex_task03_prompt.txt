@@ -1,0 +1,77 @@
+You are executing Graduation Thesis Task 03 ("证据恢复与重新决策研究" / Decision-Impact-Driven Targeted Evidence Recovery & De-Anchored Re-decision Study) as an academic researcher using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/home/hedongze/nras_research`
+Read-only historical & guideline source: `/home/hedongze/CHIMERA-agent`
+
+HARD SAFETY & ISOLATION RULES:
+1. `/home/hedongze/CHIMERA-agent` and `data/processed/*` are STRICTLY READ-ONLY. Never modify any file inside `/home/hedongze/CHIMERA-agent` or `data/processed/*`.
+2. Reuse and extend `src/thesis_methods/` created by Task 02 (`src/thesis_methods/recovery_redecision.py`), keeping all existing `task01`, `task02`, `task04`, and `nras_adapter` tests passing!
+3. Write Task 03 deliverables inside `/home/hedongze/nras_research`:
+   - `src/thesis_methods/recovery_redecision.py`
+   - `scripts/run_task03_recovery_and_redecision.py`
+   - `experiments/task03_recovery_redecision/task03_summary.json`
+   - `experiments/task03_recovery_redecision/task03_case_traces.jsonl`
+   - `experiments/task03_recovery_redecision/task03_failure_stage_breakdown.csv`
+   - `reports/TASK03_RECOVERY_AND_REDECISION_REPORT.md`
+   - `tests/test_task03_recovery_redecision.py`
+4. Anonymization & privacy guard: NEVER output any raw hospital MRN or NRAS `YYYY-NNNNN` `patient_id` anywhere.
+5. Live LLM calls MUST use `http://127.0.0.1:8765` (`model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf`, `temperature=0`, `seed=319`, `enable_thinking=False`, serial execution, native token accounting via `/home/hedongze/CHIMERA-agent/experiments/thesis/transport.py`).
+
+FIRST READ TASK 01 & TASK 02 OUTPUTS AND HISTORICAL REDECISION BASELINES:
+- `/home/hedongze/nras_research/reports/TASK01_T1_REAL_ERROR_ATTRIBUTION.md`
+- `/home/hedongze/nras_research/reports/TASK02_EVIDENCE_DEFECT_IDENTIFICATION_REPORT.md`
+- `/home/hedongze/nras_research/src/thesis_methods/` (inspect exact modules, classes, and functions built in Task 02!)
+- `/home/hedongze/nras_research/experiments/task02_defect_identification/task02_benchmark_cases.json`
+- `/home/hedongze/CHIMERA-agent/output/full_integrate_20261206/report.md`
+- `/home/hedongze/CHIMERA-agent/output/a_t1_reflection_exploratory_20261202/report.md`
+- `/home/hedongze/CHIMERA-agent/output/a_t1_reflection_redecision_20261203/report.md`
+
+CORE SCIENTIFIC PROBLEM OF TASK 03:
+The Graduation Thesis requires explicitly decomposing and solving the **three distinct failure stages** instead of running another monolithic "Reflection" test:
+- **Failure Stage F1 (`未发现错误` / Unfound Defect)**: The mechanism fails to detect that `J0` misapplied a population branch, violated/ignored a three-valued condition, or missed a branch-blocking variable.
+- **Failure Stage F2 (`发现后未获取正确证据或盲目补证/越权臆造` / Unrecovered or Wasteful Recovery)**: The mechanism either fails to fetch the specific branch-flipping report, wastes budget fetching non-impacting reports, or fabricates an answer when the required branch-blocking variable is genuinely unavailable / out-of-permission / irreconcilably conflicting.
+- **Failure Stage F3 (`获得正确证据后仍然误判 / J0 锚定与过度弃答` / Post-Evidence Misjudgment & Anchoring)**: Even after all relevant evidence is present in context (as in Task 01's `E5` 18.3% cases, historical fixed-evidence Reflection `0/3` & `0/5`, and `full_integrate`'s `11` right-to-wrong false `UNKNOWN` regressions!), the model either clings to `J0` due to confirmation/anchoring bias or over-abstains into false `UNKNOWN`!
+
+SIX-ARM CONTROLLED ABLATION TO IMPLEMENT & RUN LIVE ON `Qwen3.6-35B`:
+Evaluate on the **exact Task 02 Patient-Level Cohorts** (`Cohort A: Natural68` patient-level cases from `full_integrate` + `Cohort B: Sealed & Multi-Branch Pathology-Grade Suite` from Task 02, reporting overall and per-cohort separately!) PLUS a dedicated **Cohort C: Real Historical T1 Fixed-Evidence Re-decision Audit (`13` real T1 historical cases = `3` exploratory + `10` redecision cases from `a_t1_reflection_exploratory_20261202` & `a_t1_reflection_redecision_20261203`, strictly on their frozen historical pre-decision evidence views with 0 unauthorized fetches!)**:
+
+1. **`Arm 1 · Initial_Baseline_J0`**:
+   Initial ReAct / partial-view baseline judgment `J0` (zero post-hoc recovery/revision).
+2. **`Arm 2 · CPGPrompt_Direct_Rule_Execution`** (Testing Section 四's explicit question — DO NOT presuppose Agent beats direct rule execution!):
+   `Qwen3.6-35B` extracts structured clinical fields from available reports (after standard fixed/allowed retrieval) and directly executes the explicit EAU 2025 decision tree deterministically. Quantify honestly where direct rule execution is strong (clean structured thresholds!) AND where it fails or falls short (ambiguous/narrative prose nuances, conflicting reports, heterogeneous missingness budget where active targeted recovery saves tool calls, or nuanced clinical context!).
+3. **`Arm 3 · Free_Reflection_With_Recovery`**:
+   Standard LLM self-reflection seeing `J0` + generic prompt ("check if your judgment omitted guideline conditions or patient reports; you may call available patient/guideline tools and revise").
+4. **`Arm 4 · Naive_Completeness_Feedback_J0_Visible`** (Reproducing the `full_integrate` failure mode):
+   Uses `M1_Naive_Rule_Completeness_Check` (flags ALL missing rule fields without counterfactual branch-impact filtering) + allows tool recovery + runs re-decision **with `J0` visible in prompt**. Quantify its **Right-to-Wrong (`对转错`) false `UNKNOWN` rate** and wasted tool calls!
+5. **`Arm 5 · Counterfactual_Impact_Recovery_J0_Visible`** (Isolating Task 02 + Minimal Targeted Recovery while keeping `J0` visible):
+   Uses Task 02's `M3_Proposed_Counterfactual_ThreeValued_Detector`:
+   - Triggers tool recovery **ONLY** for `DECISION_IMPACTING_MISSING` fields that are within authorized tool permissions (0 queries for `NON_IMPACTING_MISSING` fields!);
+   - Then runs `Qwen3.6-35B` re-decision **with `J0` still visible** in the prompt (patch/critique style) -> directly measuring how many cases STILL fail at **Stage F3** due to `J0` anchoring!
+6. **`Arm 6 · Proposed_Impact_Recovery_DeAnchored_DualBranch` (Full Graduation Thesis Method)**:
+   Uses Task 02's `M3_Proposed_Counterfactual_ThreeValued_Detector` + Minimal Targeted Recovery of ONLY authorized `DECISION_IMPACTING_MISSING` fields + **J0-Masked De-Anchored Dual-Branch Re-decision & Three-Valued Gate**:
+   - **No-Defect Fast Path**: If Task 02 certifies `J0` has 0 population/three-valued/conflict/counterevidence defects AND 0 `DECISION_IMPACTING_MISSING` fields (`Sufficient Context`), preserve `J0` directly with **0 extra LLM calls and 0 right-to-wrong risk**!
+   - **Minimal Targeted Recovery**: Fetch ONLY authorized `DECISION_IMPACTING_MISSING` reports (and applicable population-matched EAU 2025 guideline unit if `E2` mismatch was detected).
+   - **J0-Masked De-Anchored Dual-Branch Re-decision**: When re-deciding after defect detection / evidence recovery, **completely remove `J0` (both old decision label and old rationale)** from `Qwen3.6-35B`'s prompt! Present ONLY:
+     (a) Reconciled structured & verbatim patient evidence ledger (explicitly marking same-time dual-source conflicts or temporal PSA trajectory intervals, e.g., net change & duration),
+     (b) Matched population pathway & verified EAU 2025 rule conditions with their three-valued states (`SATISFIED` / `VIOLATED` / `UNKNOWN` / `CONFLICT`),
+     (c) Require `Qwen3.6-35B` to evaluate **both** the pro-biopsy branch conditions and the deferral/confirmed-cancer-management branch conditions independently, outputting `UNKNOWN` **if and only if** a genuinely `DECISION_IMPACTING` condition remains unrecoverable (`unavailable` / `outside_permission`) or irreconcilably `CONFLICT`!
+   - **Programmatic Three-Valued Consistency Gate**: Verifies that the new decision direction matches the three-valued branch proof and rationale direction (preventing unsafe unsupported flips or code-rationale mismatches).
+
+METRICS & FAILURE-STAGE ACCOUNTING REQUIRED:
+1. For every arm on `Cohort A (Natural68)` and `Cohort B (Sealed & MultiBranch)` (and applicable fixed-evidence arms on `Cohort C: Historical T1 13-case Reflection Cohort`):
+   - **Decision Accuracy** (`exact match with verified reference`), **Wrong-to-Right (`错转对`)**, **Right-to-Wrong (`对转错`, split into `Right -> False UNKNOWN` vs `Right -> Wrong Action`)**, **Net Gain (`净纠错 = 错转对 - 对转错`)**;
+   - **Three-Valued Calibration**: `Appropriate UNKNOWN` (on genuinely unrecoverable/conflicting cases) vs `False UNKNOWN` (over-abstention on decidable cases) vs `Unsafe Deterministic Guess` (giving `BIOPSY/DEFER` when reference is `UNKNOWN`);
+   - **Information & Compute Efficiency**: `Decision-Impacting Fact Recovery Recall`, `Non-Impacting / Wasted Tool Calls`, `Total Tool Calls`, `LLM Requests`, `Input / Output Tokens`, `Wall Seconds`;
+   - **Three-Stage Failure Attribution Table (`F1 Unfound` vs `F2 Unrecovered/Blocked` vs `F3 Post-Evidence Misjudged/Anchored`)**: For every remaining error in Arms 2–6, classify and count which exact stage (`F1`, `F2`, or `F3`) caused the remaining failure!
+   - Paired statistical tests (McNemar / paired bootstrap 95% CI on accuracy delta & net gain between `Arm 6` vs `Arm 1, Arm 2, Arm 3, Arm 4, Arm 5`).
+
+DELIVERABLES & VERIFICATION:
+1. Support `--dry-run` in `scripts/run_task03_recovery_and_redecision.py` (stdlib Python 3.9 compatible!) AND execute the full live `Qwen3.6-35B` experiment on the server.
+2. Write `reports/TASK03_RECOVERY_AND_REDECISION_REPORT.md` in clear, rigorous academic Chinese:
+   - **一、问题拆解与六臂对照设计**（明确区分 F1 未发现、F2 未取对/盲取、F3 取对仍锚定原判或过度弃答，并纳入 CPGPrompt 直接规则执行对照）；
+   - **二、主实验结果：患者级自然队列与封存多分支队列（含病理分级缺失场景）全指标配对对比**；
+   - **三、历史真实 T1 固定证据反思错例（13 例）去锚定复判对比**（直接检验去掉 J0 锚定 + 三值门禁相对于历史 0/3、0/5 的真实行为变化，诚实区分“检出欠证转为合理 UNKNOWN”与“具备完整证据支持的确定改判”，绝不夸大！）；
+   - **四、CPGPrompt 直接规则执行 vs 本文自适应核验-补证-去锚定复判的深度对比**（何时直接执行规则已经足够，何时自主提取/定向补证/冲突与散文语义处理展现真实优势，保留一切负面或持平细节！）；
+   - **五、剩余失败案例的三阶段（F1/F2/F3）剖析与毕设方法论总结**。
+3. Write `tests/test_task03_recovery_redecision.py` (stdlib Python 3.9 `unittest`) testing J0-masking invariance (asserting `J0` string never leaks into Arm 6's de-anchored prompt!), no-defect fast path, minimal targeted tool filtering, three-stage failure accounting, `--dry-run`, and ZERO raw privacy ID leaks.
+4. Run the full live experiment AND full test suite (`/home/hedongze/miniconda3/envs/chimera/bin/python -m unittest discover -s tests -p "test_*.py" -v`) and verify 0 failures!

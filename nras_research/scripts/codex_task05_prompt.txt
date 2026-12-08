@@ -1,0 +1,80 @@
+You are executing Graduation Thesis Deepening Task 05 ("探索点 A + D：剥离预解析标量的纯自由文本临床病历压力基准与 35B/4B 跨规模神经符号对比研究" / Unstructured Clinical Prose Stress Benchmark & 4B-vs-35B Cross-Scale Neuro-Symbolic Evaluation) as an academic researcher using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/home/hedongze/nras_research`
+Read-only historical & guideline source: `/home/hedongze/CHIMERA-agent`
+
+HARD SAFETY & ISOLATION RULES:
+1. `/home/hedongze/CHIMERA-agent` and `data/processed/*` are STRICTLY READ-ONLY. Never modify any file inside `/home/hedongze/CHIMERA-agent` or `data/processed/*`.
+2. Write ONLY your assigned disjoint Task 05 files inside `/home/hedongze/nras_research` (another parallel Codex worker is running Task 06 on `src/thesis_methods/neurosymbolic_loop.py` and `task06*`, so NEVER modify `src/thesis_methods/__init__.py` or any existing `task01..04` / `thesis_paper` file!):
+   - `src/thesis_methods/prose_benchmark.py`
+   - `scripts/run_task05_prose_and_scale_study.py`
+   - `experiments/task05_prose_and_scale/task05_prose64_benchmark.json`
+   - `experiments/task05_prose_and_scale/task05_traces.jsonl`
+   - `experiments/task05_prose_and_scale/task05_summary.json`
+   - `reports/TASK05_UNSTRUCTURED_PROSE_AND_MODEL_SCALE_REPORT.md`
+   - `tests/test_task05_prose_and_scale.py`
+3. Shared GPU Request Serialization Lock:
+   - Both `Qwen3.6-35B` (`http://127.0.0.1:8765`, model `"model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"`) and `Qwen3.5-4B` (`http://127.0.0.1:8766`, model `"qwen3.5-4b"`) share GPUs on this server, and Task 06 is running in parallel.
+   - Wrap EVERY individual HTTP completion/token-count request to `127.0.0.1:8765` or `127.0.0.1:8766` inside an `fcntl.flock` exclusive lock on `/tmp/thesis_gpu_infer.lock` (acquiring right before the HTTP call and releasing in `finally:` right after that single HTTP call!). Use `temperature=0`, `seed=319`, `chat_template_kwargs={"enable_thinking": False}`, `response_format={"type": "json_schema", ...}`.
+4. Anonymization & privacy guard: NEVER output any raw hospital MRN or NRAS `YYYY-NNNNN` `patient_id` anywhere. Use clean synthetic vignette IDs `PROSE-P1-01..16`, `PROSE-P2-01..16`, `PROSE-P3-01..16`, `PROSE-P4-01..16`.
+
+FIRST READ EXISTING CONTEXT & CODE:
+- `reports/TASK02_EVIDENCE_DEFECT_IDENTIFICATION_REPORT.md` (especially Line 140 noting that previous structured `value` fields prevented testing LLM prose extraction gain!)
+- `reports/TASK03_RECOVERY_AND_REDECISION_REPORT.md` (especially Section 四 noting `85/104 vs 80/104, p=0.0625` and the 16-case pathology/prose subset `16/16 vs 11/16`)
+- `src/thesis_methods/guideline_engine.py`
+- `src/thesis_methods/defect_detectors.py`
+- `src/thesis_methods/recovery_redecision.py`
+
+SCIENTIFIC MOTIVATION & CORE HYPOTHESES:
+A sharp thesis defense committee reviewing Tasks 02 & 03 will immediately ask two critical questions:
+1. **"In your 104 cases, most reports included pre-parsed structured scalar values (`report['value']`), so a pure Python rule engine didn't even need an LLM, and your overall advantage over CPGPrompt direct tree (`85/104 vs 80/104`) was only $p = 0.0625$. What happens when pre-parsed scalar dictionaries are COMPLETELY STRIPPED and agents only receive realistic, messy clinical free-text EHR reports?"**
+2. **"All your results used a single 35B model (`Qwen3.6-35B`). Does your counterfactual three-valued verification & targeted recovery framework generalize across model scales — specifically, can a 4B lightweight edge model (`Qwen3.5-4B` on `:8766`) equipped with your neuro-symbolic framework beat an unguarded 35B large model (`Plain ReAct` / `Free Reflection`), and where does 35B vs 4B capacity still matter on complex clinical prose?"**
+
+BENCHMARK & EXPERIMENTAL DESIGN TO IMPLEMENT:
+
+### Part 1: Build the 64-Case Pure Unstructured Clinical Prose Stress Benchmark (`TextOnly64` in `src/thesis_methods/prose_benchmark.py`)
+Design 64 clinically realistic, diverse, multi-document English urology EHR vignettes grounded strictly in the verified EAU 2025 T1 guideline logic (`guideline_engine.py`), where **the agent-visible `initial_notes` and `retrievable_reports` contain ONLY raw free-text clinical paragraphs (`report_id`, `doc_type`, `observed_date`, `prose_text`) — ZERO pre-parsed `value` scalars or normalized boolean flags in the visible/tool payload!** (Keep exact ground-truth structured facts, impact labels, and verified reference action strictly in an isolated `eval_ground_truth` dict never passed to any arm!)
+
+Stratify `TextOnly64` evenly across **4 realistic EHR linguistic & reasoning challenges (16 cases per stratum = 64 cases)**:
+1. **`P1_Derived_Quantities_And_Units` (`16` cases)**:
+   - PSA density (`PSAD`) is NEVER stated directly in text! Instead, serum `total PSA` (e.g., `"Total serum PSA measured at 6.84 ng/mL"` or `"7.9 ug/L"`) is in the lab note while prostate gland volume (e.g., `"ellipsoid volume estimated at 64 mL"` or `"dimensions corresponding to 38 cc gland"`) is in a separate TRUS/MRI report (sometimes initially withheld behind an authorized tool call!).
+   - Include cases where `prostate_volume` is **decision-impacting** (e.g., `PI-RADS 2` with `PSA 6.84` -> `64 mL` yields `PSAD=0.107 < 0.20` [defer if DRE/FH negative] vs `28 mL` yields `PSAD=0.244 >= 0.20` [consider biopsy]!) AND cases where `prostate_volume` is **non-impacting** (e.g., `PI-RADS 5` focal lesion where biopsy is indicated regardless of volume -> testing whether counterfactual impact skips unnecessary volume/FH queries!).
+2. **`P2_Negation_Hedging_And_History_Disambiguation` (`16` cases)**:
+   - Realistic clinical phrasing traps that break naive keyword regexes and brittle one-shot slot extraction:
+     - History disambiguation: *"Referred to rule out carcinoma; patient has never undergone prostate needle sampling despite an aborted outpatient cystoscopy in 2022"* (`initial_biopsy`) vs *"12-core systematic TRUS sampling in 2023 showed benign fibromuscular hyperplasia and chronic prostatitis without atypia"* (`repeat_biopsy`).
+     - Family history scope nuances: *"Maternal aunt treated for colon cancer at 71; denies any father, brother, or first-degree male relative with prostate malignancy"* (`family_history = False`) vs *"Paternal family history unobtainable due to closed adoption"* (`family_history = UNKNOWN`, genuinely unavailable!).
+     - Exam hedging: *"Outside GP queried mild asymmetry, but repeat digital rectal exam today by consultant urologist confirms a smooth, symmetric, non-nodular benign gland"* (`dre_suspicious = False`).
+3. **`P3_Confirmed_Cancer_Pathology_And_Surveillance_Prose` (`16` cases)**:
+   - Biopsy-proven PCa re-evaluation vignettes where prior histology report (`ISUP Grade Group 1 / Gleason 3+3=6` vs `ISUP Grade Group 4 / Gleason 4+4=8` or `GG3 / Gleason 4+3`) is either buried in clinical narrative or retrievable via `get_pathology_archive`, paired with prose describing either:
+     - Explicit staging workup with *no management-changing tissue question* (`NO_REPEAT_DIAGNOSTIC_BIOPSY`),
+     - Active surveillance on `GG1` with stable serial mpMRI (`PRECISE score 2, unchanged index lesion`) and stable dated serial PSA (`e.g., 5.4 ng/mL in Jan 2025 -> 5.5 ng/mL in Jan 2026`, or drop `23.5 -> 21.0 ng/mL`), OR
+     - Active surveillance with documented MRI progression (`PRECISE 4 lesion enlargement`) / confirmatory sampling due (`CONSIDER_BIOPSY` / `BIOPSY`), OR withheld unrecoverable surveillance protocol (`UNKNOWN`).
+4. **`P4_Cross_Report_Conflict_And_Unrecoverable_Gaps` (`16` cases)**:
+   - Dual-source free-text contradictions from the same encounter (e.g., primary radiology report states `"PI-RADS v2.1 score 2, diffuse post-inflammatory changes"` while external second-opinion addendum on the same scan states `"upgraded to PI-RADS 4 in right anterior transition zone"`, or two same-day clinical notes disagreeing on nodular DRE / PSA density crossing `0.10`), plus permission-blocked decisive reports requiring calibrated `UNKNOWN`.
+
+Verify programmatically that for all 64 cases, feeding `eval_ground_truth` into `guideline_engine` reproduces the exact `reference_action` 64/64 times (`100%` internal consistency!).
+
+### Part 2: Five-Arm × Two-Model-Scale Factorial Evaluation (`Qwen3.6-35B` vs `Qwen3.5-4B`)
+Evaluate on all 64 pure-prose cases:
+- **Arm 0 · `Pure_Symbolic_Regex_No_LLM`** (Model-free baseline: simple deterministic surface-regex parser + `guideline_engine` — demonstrates quantitatively why pure Python rules without LLM semantic comprehension fail on clinical negation, history disambiguation, adoption/family-history nuance, and prose pathology/management intent!).
+- And for **BOTH `Qwen3.6-35B` (`:8765`) AND `Qwen3.5-4B` (`:8766`)**, run 4 paired LLM arms (`64 × 4 × 2 = 512` episodes):
+  1. **`Arm 1 · Plain_ReAct`** (LLM reads initial prose, calls up to budget=2 authorized prose report tools freely, outputs final action & rationale).
+  2. **`Arm 2 · Free_Reflection_ReAct`** (Starts from Arm 1's output, performs free self-critique + remaining authorized tool calls + free revision).
+  3. **`Arm 3 · CPGPrompt_OneShot_ClosedTree`** (Fetches authorized reports in fixed order up to budget, asks LLM in a single JSON pass to extract the fixed decision-tree slots directly from prose, and runs closed decision-tree execution — NO counterfactual query filtering, NO verbatim quote provenance verification, NO derived `PSA / volume` arithmetic check unless the LLM itself computes `psad` accurately!).
+  4. **`Arm 4 · Proposed_NeuroSymbolic_Counterfactual_Gated`**:
+     - **Quote-Grounded Semantic & Component Extraction**: LLM extracts structured clinical facts AND raw numeric components (`psa_ng_ml`, `prostate_volume_ml`, dated PSA pairs, verbatim `evidence_quote` substring from the delivered prose!). A lightweight symbolic **Provenance & Derived-Quantity Verifier** verifies that `evidence_quote` actually appears in the delivered report text (rejecting hallucinated slots when a report wasn't fetched or was negated/unobtainable!), detects dual-report conflicting extractions from distinct reports as `CONFLICT`, and deterministically computes `psad = round(psa / volume, 4)` whenever both `psa` and `prostate_volume` are extracted with verified quotes (while flagging `prostate_volume` or `psa` as retrievable missing components when `psad` is counterfactual-impacting!).
+     - **Counterfactual Branch-Impact Minimal Recovery (`M3`)**: Queries ONLY authorized prose reports containing `DECISION_IMPACTING` missing facts/components (e.g. skips `prostate_volume` and `family_history` when `PI-RADS 5` is already extracted from MRI prose!), re-extracting after each retrieved report.
+     - **No-Defect Fast Path + Proof-Gated Re-decision**: Preserves initial judgment if already verified consistent, otherwise produces proof-verified three-valued clinical action & rationale.
+
+### Part 3: Metrics, Statistical Power & Deliverables
+1. Compute for every `(model, arm)` across `Overall_64` and each stratum `P1..P4`:
+   - **Strict Action Accuracy**, **Clinical Direction Accuracy**, **Slot Extraction F1 / Hallucination Rate** (comparing extracted facts against `eval_ground_truth`), **Appropriate `UNKNOWN` vs False `UNKNOWN`**, **Decision-Impacting Tool Recall**, **Wasted Non-Impacting Tool Calls**, **LLM Requests / Input & Output Tokens / Wall Seconds**.
+   - **Exact McNemar $p$-values & 10,000-resample Paired Bootstrap 95% CIs**:
+     - `35B Proposed` vs `35B CPGPrompt_OneShot_ClosedTree` (testing if statistical power now achieves $p < 0.01$!)
+     - `35B Proposed` vs `Pure_Symbolic_Regex_No_LLM` (proving LLM necessity!)
+     - **`4B Proposed` vs `35B Plain_ReAct` and `35B Free_Reflection`** (testing whether 4B + Neuro-Symbolic Verification beats unguarded 35B!)
+     - `35B Proposed` vs `4B Proposed` (quantifying the exact prose-comprehension gap between 35B and 4B!).
+2. Support `--dry-run` (stdlib Python 3.9 compatible, zero network/site-packages required!) in `scripts/run_task05_prose_and_scale_study.py` AND run the full live server experiment against `:8765` and `:8766`.
+3. Write `reports/TASK05_UNSTRUCTURED_PROSE_AND_MODEL_SCALE_REPORT.md` in rigorous, completely honest academic Chinese (retaining any negative or nuanced findings, e.g., where 4B struggles with tricky negation/hedging vs where symbolic verification rescues it!).
+4. Write `tests/test_task05_prose_and_scale.py` verifying zero scalar leakage into visible views/prompts, 64/64 ground-truth rule consistency, quote-provenance & `PSA/volume` derivation correctness, `--dry-run` CLI execution, and zero raw privacy ID patterns.
+5. Run both the full live experiment and `/home/hedongze/miniconda3/envs/chimera/bin/python -m unittest tests/test_task05_prose_and_scale.py -v` and confirm 100% pass!

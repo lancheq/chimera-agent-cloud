@@ -1,0 +1,12 @@
+# 患者级原始数据与逐例实验产物：不进入公开仓库
+data/
+experiments/
+
+# 运行环境与缓存
+__pycache__/
+*.py[cod]
+.agents/
+.aws/
+.codex/
+.ipynb_checkpoints/
+.DS_Store

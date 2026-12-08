@@ -1,0 +1,372 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "nras_crc_20261207",
+  "source_excel_sha256": "e19db9fd41eb6f94b9f2868b551df0d1ff1864a0b20410773b43cb409086696d",
+  "global_rules": {
+    "unit_of_split": "patient_id",
+    "unknown_equals_negative": false,
+    "allow_patient_id_as_feature": false,
+    "allow_predictor_bypass_mcp_ledger": false,
+    "default_acquisition_time": "UNKNOWN"
+  },
+  "tool_groups": {
+    "get_pathology_features": [
+      "perineural_invasion_raw",
+      "tumor_deposits_count_raw",
+      "lymph_node_positive_raw"
+    ],
+    "get_staging_info": [
+      "pn_stage_raw",
+      "pm_stage_raw",
+      "tnm_stage_raw"
+    ],
+    "get_molecular_testing_ras_panel": [
+      "kras_status_raw",
+      "braf_test_raw",
+      "mmr_msi_status_raw"
+    ],
+    "get_molecular_testing_all": [
+      "kras_status_raw",
+      "nras_status_raw",
+      "braf_test_raw",
+      "mmr_msi_status_raw"
+    ],
+    "get_slide_index": [
+      "slide_count",
+      "section_indices"
+    ]
+  },
+  "tasks": {
+    "nras_prediction": {
+      "admission_status": "CONDITIONAL_PILOT",
+      "clinical_rationale": "Predict NRAS status from clinicopathologic/staging features (and optionally prior KRAS/BRAF/MMR panel). Restricted because cohort is ~1:1 NRAS-enriched, WSI images are absent, and KRAS/BRAF/MMR coding polarity & test ordering are unverified.",
+      "target_fields": [
+        "nras_status_raw"
+      ],
+      "prompt_visible_fields": [
+        "age_ge_50_flag_raw",
+        "gender_raw",
+        "tumor_location_code_raw",
+        "emr_flag_raw"
+      ],
+      "tool_gated_fields": {
+        "get_pathology_features": [
+          "perineural_invasion_raw",
+          "tumor_deposits_count_raw",
+          "lymph_node_positive_raw"
+        ],
+        "get_staging_info": [
+          "pn_stage_raw",
+          "pm_stage_raw",
+          "tnm_stage_raw"
+        ],
+        "get_molecular_testing": [
+          "kras_status_raw",
+          "braf_test_raw",
+          "mmr_msi_status_raw"
+        ],
+        "get_slide_index": [
+          "slide_count",
+          "section_indices"
+        ]
+      },
+      "forbidden_posterior_fields": [
+        "os_event_raw",
+        "os_months_raw",
+        "os_months_30d",
+        "dfs_event_raw",
+        "dfs_months_raw",
+        "dfs_months_30_4375d",
+        "liver_meta_raw",
+        "lung_meta_raw",
+        "bone_meta_raw",
+        "brain_meta_raw"
+      ],
+      "forbidden_identity_fields": [
+        "patient_id",
+        "slide_id"
+      ],
+      "unverified_fields": [
+        "emr_flag_raw",
+        "age_ge_50_flag_raw",
+        "gender_raw",
+        "tumor_location_code_raw",
+        "braf_test_raw",
+        "kras_status_raw",
+        "mmr_msi_status_raw",
+        "nras_status_raw"
+      ],
+      "missing_in_dataset": [
+        "wsi_images",
+        "wsi_embeddings",
+        "pt_stage",
+        "free_text_clinical_notes",
+        "molecular_test_timestamps"
+      ]
+    },
+    "os_prognosis": {
+      "admission_status": "CONDITIONAL_PILOT",
+      "clinical_rationale": "Overall survival event/time modeling from baseline clinicopathologic, staging, and molecular features. Restricted pending confirmation of T0 time origin, censoring criteria, 2 calendar-outlier cases (2015-32434, 2018-33146), and NRAS-enriched sampling bias.",
+      "target_fields": [
+        "os_event_raw",
+        "os_months_raw"
+      ],
+      "prompt_visible_fields": [
+        "age_ge_50_flag_raw",
+        "gender_raw",
+        "tumor_location_code_raw",
+        "emr_flag_raw"
+      ],
+      "tool_gated_fields": {
+        "get_pathology_features": [
+          "perineural_invasion_raw",
+          "tumor_deposits_count_raw",
+          "lymph_node_positive_raw"
+        ],
+        "get_staging_info": [
+          "pn_stage_raw",
+          "pm_stage_raw",
+          "tnm_stage_raw"
+        ],
+        "get_molecular_testing": [
+          "kras_status_raw",
+          "nras_status_raw",
+          "braf_test_raw",
+          "mmr_msi_status_raw"
+        ],
+        "get_slide_index": [
+          "slide_count",
+          "section_indices"
+        ]
+      },
+      "forbidden_posterior_fields": [
+        "dfs_event_raw",
+        "dfs_months_raw",
+        "dfs_months_30_4375d",
+        "liver_meta_raw",
+        "lung_meta_raw",
+        "bone_meta_raw",
+        "brain_meta_raw"
+      ],
+      "forbidden_identity_fields": [
+        "patient_id",
+        "slide_id"
+      ],
+      "unverified_fields": [
+        "emr_flag_raw",
+        "age_ge_50_flag_raw",
+        "gender_raw",
+        "tumor_location_code_raw",
+        "braf_test_raw",
+        "kras_status_raw",
+        "nras_status_raw",
+        "mmr_msi_status_raw",
+        "os_event_raw",
+        "os_months_raw"
+      ],
+      "missing_in_dataset": [
+        "wsi_images",
+        "pt_stage",
+        "treatment_regimen",
+        "followup_cutoff_date",
+        "time_origin_t0"
+      ]
+    },
+    "dfs_prognosis": {
+      "admission_status": "CONDITIONAL_PILOT",
+      "clinical_rationale": "Disease-free survival event/time modeling. Restricted because 23 patients have dfs_months=0 & dfs_event=1 (21 pM1, 2 pM0), organ metastasis columns appear post-operative/follow-up (100% DFS=1), and DFS uses 30.4375 days/month vs OS 30 days/month.",
+      "target_fields": [
+        "dfs_event_raw",
+        "dfs_months_raw"
+      ],
+      "prompt_visible_fields": [
+        "age_ge_50_flag_raw",
+        "gender_raw",
+        "tumor_location_code_raw",
+        "emr_flag_raw"
+      ],
+      "tool_gated_fields": {
+        "get_pathology_features": [
+          "perineural_invasion_raw",
+          "tumor_deposits_count_raw",
+          "lymph_node_positive_raw"
+        ],
+        "get_staging_info": [
+          "pn_stage_raw",
+          "pm_stage_raw",
+          "tnm_stage_raw"
+        ],
+        "get_molecular_testing": [
+          "kras_status_raw",
+          "nras_status_raw",
+          "braf_test_raw",
+          "mmr_msi_status_raw"
+        ],
+        "get_slide_index": [
+          "slide_count",
+          "section_indices"
+        ]
+      },
+      "forbidden_posterior_fields": [
+        "os_event_raw",
+        "os_months_raw",
+        "os_months_30d",
+        "liver_meta_raw",
+        "lung_meta_raw",
+        "bone_meta_raw",
+        "brain_meta_raw"
+      ],
+      "forbidden_identity_fields": [
+        "patient_id",
+        "slide_id"
+      ],
+      "unverified_fields": [
+        "emr_flag_raw",
+        "age_ge_50_flag_raw",
+        "gender_raw",
+        "tumor_location_code_raw",
+        "braf_test_raw",
+        "kras_status_raw",
+        "nras_status_raw",
+        "mmr_msi_status_raw",
+        "dfs_event_raw",
+        "dfs_months_raw"
+      ],
+      "missing_in_dataset": [
+        "wsi_images",
+        "pt_stage",
+        "resection_margin_r0_status",
+        "adjuvant_therapy",
+        "time_origin_t0"
+      ]
+    },
+    "controlled_evidence_recovery": {
+      "admission_status": "ADMITTED_PILOT",
+      "clinical_rationale": "Controlled synthetic masking/corruption/contradiction benchmarks on verified structural constraints (e.g. AJCC N1c TD+LymphNode->pN, pM+pN->TNM) in isolated experimental copies, measuring agent reflection, tool recovery rate, and acquisition cost.",
+      "target_fields": [
+        "injected_ground_truth_value",
+        "contradiction_resolution_label"
+      ],
+      "prompt_visible_fields": [
+        "age_ge_50_flag_raw",
+        "gender_raw",
+        "tumor_location_code_raw",
+        "emr_flag_raw"
+      ],
+      "tool_gated_fields": {
+        "get_pathology_features": [
+          "perineural_invasion_raw",
+          "tumor_deposits_count_raw",
+          "lymph_node_positive_raw"
+        ],
+        "get_staging_info": [
+          "pn_stage_raw",
+          "pm_stage_raw",
+          "tnm_stage_raw"
+        ],
+        "get_molecular_testing": [
+          "kras_status_raw",
+          "braf_test_raw",
+          "mmr_msi_status_raw"
+        ],
+        "get_slide_index": [
+          "slide_count",
+          "section_indices"
+        ]
+      },
+      "forbidden_posterior_fields": [
+        "os_event_raw",
+        "os_months_raw",
+        "dfs_event_raw",
+        "dfs_months_raw",
+        "liver_meta_raw",
+        "lung_meta_raw",
+        "bone_meta_raw",
+        "brain_meta_raw"
+      ],
+      "forbidden_identity_fields": [
+        "patient_id",
+        "slide_id"
+      ],
+      "note": "Synthetic corruptions/conflicts MUST be stored in an isolated experiment copy and explicitly tagged separate from real dataset anomalies."
+    },
+    "similar_case_retrieval": {
+      "admission_status": "ADMITTED_PILOT",
+      "clinical_rationale": "Patient-level structured similarity retrieval strictly confined to authorized training/reference partitions, excluding query patient and all its slides, preserving unknown vs negative distinction.",
+      "target_fields": [],
+      "prompt_visible_fields": [
+        "age_ge_50_flag_raw",
+        "gender_raw",
+        "tumor_location_code_raw",
+        "emr_flag_raw"
+      ],
+      "tool_gated_fields": {
+        "get_pathology_features": [
+          "perineural_invasion_raw",
+          "tumor_deposits_count_raw",
+          "lymph_node_positive_raw"
+        ],
+        "get_staging_info": [
+          "pn_stage_raw",
+          "pm_stage_raw",
+          "tnm_stage_raw"
+        ],
+        "get_molecular_testing": [
+          "kras_status_raw",
+          "braf_test_raw",
+          "mmr_msi_status_raw"
+        ]
+      },
+      "forbidden_posterior_fields": [
+        "liver_meta_raw",
+        "lung_meta_raw",
+        "bone_meta_raw",
+        "brain_meta_raw"
+      ],
+      "forbidden_identity_fields": [
+        "patient_id",
+        "slide_id"
+      ],
+      "neighbor_label_policy": "Return neighbor reference labels ONLY for training-pool cases and ONLY when explicitly enabled for the active task."
+    },
+    "guideline_decision": {
+      "admission_status": "BLOCKED",
+      "clinical_rationale": "BLOCKED: Dataset lacks pT stage, surgical margin status (R0/R1/R2), lymphovascular invasion, CEA, imaging, ECOG/performance status, prior systemic/radiation therapy, and physician treatment decision ground truth. NRAS status cannot be substituted for treatment decision labels.",
+      "target_fields": [],
+      "prompt_visible_fields": [],
+      "tool_gated_fields": {},
+      "forbidden_posterior_fields": [],
+      "forbidden_identity_fields": [
+        "patient_id",
+        "slide_id"
+      ],
+      "missing_in_dataset": [
+        "pt_stage",
+        "resection_margin",
+        "lvi",
+        "cea",
+        "clinical_imaging",
+        "performance_status",
+        "treatment_records",
+        "clinician_decision_labels"
+      ]
+    },
+    "multimodal_wsi_agent": {
+      "admission_status": "BLOCKED",
+      "clinical_rationale": "BLOCKED: Only slide_id and section_index metadata exist; no actual H&E WSI images, tiles, or precomputed foundation-model embeddings are present.",
+      "target_fields": [],
+      "prompt_visible_fields": [],
+      "tool_gated_fields": {},
+      "forbidden_posterior_fields": [],
+      "forbidden_identity_fields": [
+        "patient_id",
+        "slide_id"
+      ],
+      "missing_in_dataset": [
+        "wsi_image_files",
+        "wsi_patch_coordinates",
+        "wsi_feature_embeddings"
+      ]
+    }
+  }
+}

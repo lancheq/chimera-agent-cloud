@@ -1,0 +1,84 @@
+You are executing Graduation Thesis Deepening Task 06 ("探索点 B + C + D：先证后判与符号反例反馈自修正（破解 92% 门禁硬覆盖质疑）、推荐强度校准及 91 例真实 T1 反事实闭环研究" / Proof-First & Symbolic Counterexample Self-Correction, Recommendation-Strength Alignment, and 91-Case Real T1 Counterfactual Closed-Loop across 35B & 4B) as an academic researcher using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/home/hedongze/nras_research`
+Read-only historical & guideline source: `/home/hedongze/CHIMERA-agent`
+
+HARD SAFETY & ISOLATION RULES:
+1. `/home/hedongze/CHIMERA-agent` and `data/processed/*` are STRICTLY READ-ONLY. Never modify any file inside `/home/hedongze/CHIMERA-agent` or `data/processed/*`.
+2. Write ONLY your assigned disjoint Task 06 files inside `/home/hedongze/nras_research` (another parallel Codex worker is running Task 05 on `src/thesis_methods/prose_benchmark.py` and `task05*`, so NEVER modify `src/thesis_methods/__init__.py` or any existing `task01..04` / `thesis_paper` file!):
+   - `src/thesis_methods/neurosymbolic_loop.py`
+   - `scripts/run_task06_proof_loop_and_t1_counterfactual.py`
+   - `experiments/task06_proof_and_t1_counterfactual/task06_proof_ablation_traces.jsonl`
+   - `experiments/task06_proof_and_t1_counterfactual/task06_real_t1_91_counterfactual.json`
+   - `experiments/task06_proof_and_t1_counterfactual/task06_summary.json`
+   - `reports/TASK06_PROOF_SELF_CORRECTION_AND_REAL_T1_COUNTERFACTUAL_REPORT.md`
+   - `tests/test_task06_proof_and_t1_counterfactual.py`
+3. Shared GPU Request Serialization Lock:
+   - Both `Qwen3.6-35B` (`http://127.0.0.1:8765`, model `"model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"`) and `Qwen3.5-4B` (`http://127.0.0.1:8766`, model `"qwen3.5-4b"`) share GPUs on this server, and Task 05 is running in parallel.
+   - Wrap EVERY individual HTTP completion/token-count request to `127.0.0.1:8765` or `127.0.0.1:8766` inside an `fcntl.flock` exclusive lock on `/tmp/thesis_gpu_infer.lock` (acquiring right before the HTTP call and releasing in `finally:` right after that single HTTP call!). Use `temperature=0`, `seed=319`, `chat_template_kwargs={"enable_thinking": False}`, `response_format={"type": "json_schema", ...}`.
+4. Anonymization & privacy guard: NEVER output any raw hospital MRN or NRAS `YYYY-NNNNN` `patient_id` anywhere. Use only existing pseudo-IDs (`PT-pseudo_...`, `P0D-...`, `SEALED-...`, `T2-CASE-...`).
+
+FIRST READ EXISTING CONTEXT & ARTIFACTS:
+- `reports/TASK01_T1_REAL_ERROR_ATTRIBUTION.md` & `experiments/task01_t1_error_attribution/t1_error_attribution_table.json`
+- `reports/TASK02_EVIDENCE_DEFECT_IDENTIFICATION_REPORT.md` & `experiments/task02_defect_identification/task02_historical91_results.json`
+- `reports/TASK03_RECOVERY_AND_REDECISION_REPORT.md` & `experiments/task03_recovery_redecision/task03_case_traces.jsonl`
+- `src/thesis_methods/guideline_engine.py`, `defect_detectors.py`, `recovery_redecision.py`
+
+CORE SCIENTIFIC QUESTIONS TO SOLVE IN `src/thesis_methods/neurosymbolic_loop.py`:
+
+### Deepening Investigation 6A: Breaking the "92% Gate Hard-Override" Critique & Calibrating Recommendation Strength (`35B` vs `4B`)
+In Task 03 (`reports/TASK03_RECOVERY_AND_REDECISION_REPORT.md` Line 195), two striking phenomena emerged:
+1. Across the 75 re-decided cases in `Overall 104`, raw `Qwen3.6-35B` before the gate got only `8/75` (with `J0` visible) and `3/75` (with `J0` masked), choosing `MRI_FIRST` in 40/75 cases even when mpMRI was ALREADY completed, so the Python programmatic gate had to **hard-overwrite 69/75 (`92.0%`)** of the LLM's decisions! A thesis reviewer will ask: *"Isn't your re-decision LLM just being overwritten 92% of the time by a Python rule engine?"*
+2. Furthermore, in Task 03 Arm 6's remaining 19 errors (`85/104`), **15/19 errors were `pred=BIOPSY` vs `ref=CONSIDER_BIOPSY`** (recommendation strength granularity, while clinical direction was already `100/104`!).
+
+Investigate and experimentally test **WHY** raw LLM re-decision failed (`3/75`) and whether **genuine Neuro-Symbolic Guided Reasoning (WITHOUT Python answer-overwrite!)** enables `Qwen3.6-35B` AND `Qwen3.5-4B` to generate valid proofs and accurate decisions *on their own*:
+1. **Root-Cause Diagnosis of the `15/19` Strength Gap (`BIOPSY` vs `CONSIDER_BIOPSY`)**:
+   - Inspect those exact 15 cases in `task03_case_traces.jsonl`! Audit whether they arise from:
+     (a) EAU 2025 strong (`Strong` recommendation: e.g. `PI-RADS >= 4` positive MRI biopsy) vs weak/discretionary (`Weak` recommendation: e.g. `PI-RADS 3` indeterminate or `PI-RADS 1-2` with high PSAD/risk factor -> `CONSIDER_BIOPSY`), OR
+     (b) Label-schema granularity differences in `Natural68` (where `experiments/p0/cases.py` used a single `BIOPSY` vs `CONSIDER_BIOPSY` label convention!).
+   - Explicitly test a **Strength-Aligned EAU 2025 Proof Specification** (separating Strong `BIOPSY` [`PI-RADS >= 4` in diagnostic/repeat when indicated] from Weak/Discretionary `CONSIDER_BIOPSY` [`PI-RADS 3` non-omission or `PI-RADS 1-2` elevated risk / repeat risk / AS discretionary trigger], while keeping `Natural68`'s original frozen labels untouched and reporting BOTH strict-original-label accuracy and EAU-strength-aligned accuracy transparently!).
+2. **Five-Stage Progressive Reasoning Ablation on the Exact Same 75 Recovered Evidence Ledgers from Task 03 (evaluated on BOTH `Qwen3.6-35B` `:8765` AND `Qwen3.5-4B` `:8766`!)**:
+   - **`R1_DecisionFirst_J0_Visible_Raw`**: Decision field generated first in JSON, `J0` visible, **ZERO Python override**.
+   - **`R2_DecisionFirst_J0_Masked_Raw`**: Decision field generated first in JSON, `J0` masked, **ZERO Python override**.
+   - **`R3_ProofFirst_PreconditionGrounded_Raw` (Zero Python Override!)**:
+     - Reorders the autoregressive JSON schema so the LLM MUST evaluate and commit to factual workflow preconditions FIRST before emitting `"decision"`:
+       1) `mri_status_in_ledger` (`"COMPLETED_WITH_PIRADS"` / `"UNAVAILABLE_OR_NOT_DONE"` / `"CONFLICT"`),
+       2) `population_pathway`,
+       3) `pro_sampling_branch_state` (`SATISFIED` / `VIOLATED` / `UNKNOWN` / `CONFLICT`) & `recommendation_strength` (`STRONG` / `WEAK_DISCRETIONARY` / `NONE`),
+       4) `non_sampling_or_omission_branch_state` (`SATISFIED` / `VIOLATED` / `UNKNOWN` / `CONFLICT`),
+       5) `has_unrecoverable_blocking_unknown_or_conflict` (`bool`),
+       6) `decision` (generated LAST, conditioned on steps 1–5!).
+     - Tests cleanly how much accuracy jumps **purely from Proof-First autoregressive ordering & explicit precondition grounding (with 0 feedback rounds and 0 Python override!)**.
+   - **`R4_Symbolic_Counterexample_SelfCorrection_NoOverride` (Up to $K=2$ Rounds of Pure Axiom-Violation Critique, ZERO Answer Leakage & ZERO Python Override!)**:
+     - Checks `R3`'s output against formal three-valued axioms (e.g., Axiom A1: `MRI_FIRST` forbidden when `mri_status == COMPLETED_WITH_PIRADS`; Axiom A2: deterministic `DEFER_AND_MONITOR` or `BIOPSY` forbidden when the selected branch is `UNKNOWN` or `CONFLICT` instead of `SATISFIED`; Axiom A3: `NO_REPEAT_DIAGNOSTIC_BIOPSY` requires confirmed high-grade cancer without management-changing indication; Axiom A4: strong `BIOPSY` vs weak `CONSIDER_BIOPSY` must match EAU recommendation strength; Axiom A5: `reason_direction` must match `decision`).
+     - Crucially, if an axiom is violated, the verifier **NEVER tells the LLM what the target decision is** — it returns ONLY the formal axiom violation message (e.g., `"AXIOM_A1_VIOLATED: You selected MRI_FIRST, but ledger report pirads already documents a completed MRI (PI-RADS=2). Select among post-MRI branches consistent with your three-valued predicates."`) and asks the LLM to revise its own JSON proof & decision (max 2 retries).
+     - Measure the **Autonomous Proof Convergence Rate** (% of cases where `35B` vs `4B` produces a 100% axiom-valid proof on its own!) and **Pure LLM Accuracy (with 0 Python answer-override!)**!
+   - **`R5_NeuroSymbolic_Loop_With_Residual_SafetyNet`**:
+     - Same `R4` loop + deterministic safety fallback *only* on the residual unconverged cases after $K=2$ rounds — quantifying how the **Hard Override Rate collapses from Task 03's `92.0% (69/75)` down to $X\%$** on `35B` and `4B`!
+
+### Deepening Investigation 6B: Retrospective Counterfactual Closed-Loop on ALL 91 Real Historical T1 Cases (`32` Union Error Cases + `59` All-Correct Cases)
+ strictly read-only on `/home/hedongze/CHIMERA-agent`!
+Explicitly frame this section with strict academic honesty: **Retrospective Counterfactual Mechanism Validation** (using the locked historical 91-case T1 inputs from `challenge_final_profile_20261204` [`Final Profile ReAct 63/91`: `TP=56, FP=28, TN=7, FN=0`] and `s4_shared_plan_performance_20261115_v2r1` [`Fixed/Adaptive 64/91`] + Task 01's verified archive inspection; NOT a prospective blind competition submission!).
+
+Evaluate across **ALL 91 Real T1 Cases** starting from `Final Profile ReAct (63/91)`'s frozen historical view & `J0` (running live `Qwen3.6-35B` and `Qwen3.5-4B` with the `R4/R5` Proof-First Symbolic Self-Correction loop):
+1. **`H0_Historical_ReAct_Baseline`**: `63/91` (`TP=56, FP=28, TN=7, FN=0`).
+2. **`H1_RestrictedView_NeuroSymbolic_ReDecision` (0 Unlocked Reports!)**:
+   - Uses ONLY the exact M/P/L + upfront facts originally delivered to `Final Profile ReAct`.
+   - Quantifies: Out of the `28` real False Positives (`GT=no, J0=yes`), how many are **deterministically reversed to non-biopsy (`NO_REPEAT_DIAGNOSTIC_BIOPSY / DEFER_AND_MONITOR`)** vs **calibrated to `UNKNOWN` (blocking unsafe unsupported over-biopsy!)** purely by detecting `E2/E3/E4/E5` on the original restricted view? And out of the `63` originally correct cases (`56 TP + 7 TN`), how many remain deterministically protected vs shift to `UNKNOWN` due to genuinely missing view-excluded records?
+3. **`H2_M3_Certificate_Targeted_Archive_Unlock` (Counterfactual Targeted Evidence Unlocking)**:
+   - **ONLY** when `M3` issues a `DECISION_IMPACTING_MISSING` certificate for an unexposed historical archive section (`previous_notes [N]` or `structured_prior_pathology_grade [B]` or authorized `L`, read strictly read-only from the historical T1 case archive already audited in Task 01!), unlock ONLY those certified fields and run the `R4/R5` re-decision!
+   - Compare against **`H3_Unconditional_Full_Archive_Unlock`** (unlocking ALL archived sections `N+B+L` for every case) to measure:
+     - **Archive Unlock Savings** (% fewer historical sections unlocked by `M3` targeted certificate vs unconditional full unlock!),
+     - **False-Positive Block / Reversal Rate on the 28 Real FP Errors** (and specifically on the `9` real `E1` cases identified in Task 01!),
+     - **True-Positive Preservation Rate on the 56 Real Biopsy-Positive (`GT=yes`) Cases**,
+     - Both **Three-Valued Evidence-Supported Calibration** AND **Conservative Binary Projection** (mapping `BIOPSY/CONSIDER_BIOPSY -> yes`, `NO_REPEAT/DEFER -> no`, and showing sensitivity for `UNKNOWN`: both `three-valued abstention-aware precision/coverage` and `if UNKNOWN defers immediate biopsy vs falls back`).
+
+DELIVERABLES & VERIFICATION:
+1. Support `--dry-run` (stdlib Python 3.9 compatible, runnable offline on macOS using embedded redacted case digests in `experiments/task06_proof_and_t1_counterfactual/` so macOS tests pass without `/home/hedongze/CHIMERA-agent` mounted!) AND run the full live server experiments on `Qwen3.6-35B` (`:8765`) and `Qwen3.5-4B` (`:8766`).
+2. Write `reports/TASK06_PROOF_SELF_CORRECTION_AND_REAL_T1_COUNTERFACTUAL_REPORT.md` in rigorous, unvarnished academic Chinese (full tables for 6A `R1..R5` on `35B` & `4B`, Autonomous Proof Convergence Rate, Hard-Override Reduction `92% -> X%`, Strength Alignment audit, and 6B `H0..H3` on all 91 Real T1 Cases + paired bootstrap / McNemar tests + honest limitations).
+3. Write `tests/test_task06_proof_and_t1_counterfactual.py` testing:
+   - Axiom-violation feedback NEVER leaks the target decision label into the feedback string (hard assertion!),
+   - Proof-First schema field ordering (`decision` is last!),
+   - Offline `--dry-run` execution on Python 3.9 stdlib,
+   - Zero raw privacy ID leaks (`YYYY-NNNNN` or `MRN`) across all Task 06 artifacts.
+4. Run both the full live experiment and `/home/hedongze/miniconda3/envs/chimera/bin/python -m unittest tests/test_task06_proof_and_t1_counterfactual.py -v` and confirm 100% pass!

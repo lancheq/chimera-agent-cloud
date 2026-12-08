@@ -1,0 +1,93 @@
+You are executing Graduation Thesis Task 04 ("NRAS 数据研究适用性验证与选择性取证学术探索" / NRAS Dataset Thesis Applicability & Controlled Selective Evidence Acquisition Study) as an academic researcher using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/home/hedongze/nras_research`
+
+HARD SAFETY & ISOLATION RULES:
+1. NEVER modify `data/processed/*` or `/home/hedongze/CHIMERA-agent` (strictly read-only; you may import `/home/hedongze/CHIMERA-agent/experiments/thesis/transport.py` read-only as `scripts/run_os_fold0_four_arm_study.py` already does).
+2. Write ONLY your assigned disjoint Task 04 deliverables inside `/home/hedongze/nras_research`:
+   - `scripts/run_task04_nras_selective_acquisition.py`
+   - `experiments/task04_nras_applicability/task04_summary.json`
+   - `experiments/task04_nras_applicability/task04_curves.csv`
+   - `experiments/task04_nras_applicability/task04_live35b_traces.jsonl`
+   - `reports/TASK04_NRAS_SELECTIVE_ACQUISITION_REPORT.md`
+   - `tests/test_task04_selective_acquisition.py`
+   Do NOT modify existing files or touch `task01` files (another parallel worker is running Task 01).
+3. Privacy & leakage guard:
+   - NEVER use `patient_id`, `slide_id`, `liver_meta_raw`, `lung_meta_raw`, `bone_meta_raw`, `brain_meta_raw`, `os_*`, or `dfs_*` as input features.
+   - NEVER print or write raw `patient_id` strings (`YYYY-NNNNN`) anywhere in JSON, CSV, JSONL, logs, or Markdown reports. Use deterministic anonymized IDs (`os_cv_001`..`os_cv_242`, `os_f0_01`..`os_f0_46`, `nras_cv_001`..`nras_cv_323`).
+   - Keep `guideline_decision` and `multimodal_wsi_agent` explicitly `BLOCKED` (no fake clinical treatment labels!).
+   - ALL imputers, encoders, feature-importance rankings, decision-tree/VoI estimators, and inner 3-fold patient-grouped Platt calibrators MUST be fit STRICTLY on the training folds (`set(train_ids).isdisjoint(set(eval_ids))`).
+
+FIRST READ EXISTING CONTEXT:
+- `reports/DATA_DICTIONARY.md`
+- `reports/PREDICTOR_BASELINE_REPORT.md`
+- `reports/RESEARCH_SUMMARY_INDEX.md`
+- `reports/OS_FOLD0_FOUR_ARM_REPORT.md`
+- `scripts/run_os_fold0_four_arm_study.py`
+- `scripts/run_heterogeneous_prefix_study.py`
+
+SCIENTIFIC PROBLEM & WHY PREVIOUS 3-TOOL RUNS WERE INSUFFICIENT:
+The Graduation Thesis asks a sharp, honest question about the advisor's new NRAS colorectal cancer dataset (`323` patients):
+> "如果只是从结构化字段中预测 NRAS 突变或生存状态，普通机器学习模型就可以完成，未必需要 Agent。因此必须做一个研究适用性实验：人为隐藏部分合法的预测输入，让模型判断还需要哪些信息，并比较**随机获取、固定顺序获取和自主选择获取**的效果。如果自主选择能够用更少的信息获得接近完整信息的预测性能，那么它可以支撑毕设中的自适应信息恢复研究；如果没有优势，就不能为了使用新数据而强行将其纳入毕设。"
+
+Previously, tools were grouped into only 3 coarse bundles (`staging`, `pathology`, `molecular`), where `35B` called `staging -> pathology` 20/20 times — making autonomous selection indistinguishable from fixed order!
+To rigorously and honestly test selective evidence acquisition (inspired by **MediQ**, **CPGPrompt** explicit decision branches, and **Sufficient Context** stopping), we must operate at the **atomic acquirable clinical/pathology/molecular field level** and test **BOTH Cold-Start Sequential Acquisition AND Heterogeneous Partial-Record Missingness Recovery**!
+
+EXPERIMENTAL DESIGN TO IMPLEMENT & RUN IN `scripts/run_task04_nras_selective_acquisition.py`:
+
+### Part 1: Target & Leakage Verification + Simple Baselines Consolidation
+Evaluate both candidate targets under locked 5-fold patient-level CV (`data/processed/splits_cv5_seed42.json`):
+- **Target 1 (`os_prognosis`, 60-month landmark)**: `n=242` eligible patients (`69` events / `28.5%`; also report sensitivity excluding 2 calendar outliers `n=240`).
+  - Always-visible initial baseline context (`4` demographic/site items): `age_ge_50_flag_raw`, `gender_raw`, `tumor_location_code_raw`, `emr_flag_raw`.
+  - Atomic acquirable candidate pool (`9` legal verified/cross-checked or clean fields):
+    `['tnm_stage_raw', 'pn_stage_raw', 'pm_stage_raw', 'lymph_node_positive_raw', 'tumor_deposits_count_raw', 'perineural_invasion_raw', 'kras_status_raw', 'nras_status_raw', 'slide_count']`
+    (Keep unverified ~99%-constant `braf_test_raw` and `mmr_msi_status_raw` out of the primary atomic pool to avoid the previously proven `braf=1` polarity trap, and document why; optionally verify in a sensitivity check that adding them gives ~0 gain.)
+- **Target 2 (`nras_prediction`, `nras_status_raw`)**: `n=323` patients (`165` pos / `158` neg).
+  - Atomic acquirable candidate pool (`8` fields, strictly excluding `nras_status_raw`), evaluated under BOTH:
+    - (2a) **Clinical-pathology only** (excluding `kras_status_raw`, `7` fields) -> confirm whether ANY acquisition order exceeds ~0.53 AUROC without WSI/molecular!
+    - (2b) **Sequential molecular assumption** (including `kras_status_raw`, `8` fields) -> test acquisition curves from `k=0..8` and verify whether all performance jump concentrates on the single step acquiring `kras_status_raw`!
+
+### Part 2: Unified Out-of-Fold Missingness-Aware Evaluator (Decoupling "Which Info Was Acquired" from "Classifier Calibration")
+For each fold `f in 0..4`, train a missingness-aware calibrated predictor (`lr_missing_ind_cal` AND `hgb_native_nan_states_cal`, trained on diverse random/structured feature-subset masks sampled ONLY from training-fold patients, with inner 3-fold patient-grouped Platt calibration!) so that ANY subset of observed fields $O \subseteq \mathcal{F}$ produces a well-calibrated out-of-fold risk probability $\hat{p}(y=1 \mid x_O)$ with ZERO test-fold leakage!
+
+### Part 3: Experiment 4A — Cold-Start Atomic Acquisition Curves (`budget k = 0, 1, ..., K`, full 5-fold CV)
+On `os_prognosis` (`n=242`, `k=0..9`) and `nras_prediction` (`n=323`, `k=0..8`), compare at every budget step $k$:
+1. **`random_acquisition`**: Uniformly sample $k$ fields per patient across 20 deterministic seeds; report mean ± SD of AUROC, AUPRC, Accuracy, Brier, ECE5.
+2. **`clinical_routine_fixed`**: Domain-standard clinical workup order (general clinical/pathology before staging/molecular: `slide_count -> perineural_invasion_raw -> lymph_node_positive_raw -> tumor_deposits_count_raw -> pn_stage_raw -> pm_stage_raw -> tnm_stage_raw -> kras_status_raw -> nras_status_raw`).
+3. **`global_fi_fixed` (Strong ML Fixed-Order Baseline)**: Static ranking learned STRICTLY on each training fold's marginal/permutation AUROC gain! (Crucial scientific control: autonomous selection MUST be compared against a strong train-fold-learned fixed order, not just a weak fixed order!)
+4. **`structural_dedup_fixed`**: Same train-fold global importance order, EXCEPT dynamically skipping fields that are 100% logically implied by already-observed AJCC Stage/N/M facts (verified deterministic rules: `tnm_stage_raw == 4 <=> pm_stage_raw == 1`; `tnm_stage_raw in {1, 2} => pn_stage_raw == 0, pm_stage_raw == 0, lymph_node_positive_raw == 0`; `lymph_node_positive_raw == 0 and pn_stage_raw == 1 => tumor_deposits_count_raw >= 1`; `pn_stage_raw == 0 => lymph_node_positive_raw == 0 and tumor_deposits_count_raw == 0`).
+5. **`conditional_voi_adaptive` (Decision-Boundary / MediQ / CPGPrompt-Tree Value-of-Information Policy)**:
+   Learned strictly on the training folds! Given a patient's currently observed state $x_O$ and current calibrated probability $p_0 = \hat{p}(y=1 \mid x_O)$:
+   - First filters out logically redundant fields implied by $x_O$;
+   - Estimates the expected posterior decision impact / information gain of each candidate missing field $j \notin O$ using the training-fold conditional empirical distribution $P(X_j = v \mid \text{stratum}(x_O))$ (e.g., K-nearest matching training-fold patients sharing observed staging/pathology stratum, computing expected decision-boundary flip probability & Brier/entropy reduction $\mathbb{E}_{X_j \mid x_O}[ |\hat{p}(x_O \cup \{X_j\}) - p_0| + \lambda \cdot \mathbb{I}((\hat{p}(x_O \cup \{X_j\}) \ge 0.5) \neq (p_0 \ge 0.5)) ]$);
+   - Also evaluate **`conditional_voi_sufficient_stop`**: stops acquiring early (`Sufficient Context`) as soon as the maximum expected boundary-flip probability / probability shift across all remaining fields falls below threshold $\tau$ (sweep $\tau$ learned/calibrated on training folds to trace the Pareto frontier of **Performance vs Average Acquired Fields**!).
+
+### Part 4: Experiment 4B — Heterogeneous Partial Clinical Record Recovery + Live `Qwen3.6-35B` Autonomous Selection (`人为隐藏部分合法的预测输入`)
+Real clinical error recovery (Thesis Tasks 02 & 03) does NOT start from an empty chart — each patient arrives with a **partial clinical summary** where 55%–75% of fields are hidden, and different patients are missing DIFFERENT fields!
+1. Construct a deterministic, clinically realistic **Heterogeneous Partial-Mask Benchmark** across all patients (seed=319, stratified across 4 realistic partial-record templates per fold so every case has 2–3 observed clinical fields and 6–7 hidden fields, e.g.:
+   - Template A: `tnm_stage_raw` + `perineural_invasion_raw` visible; `pn, pm, ln, td, kras, nras, slide_count` hidden;
+   - Template B: `lymph_node_positive_raw` + `pm_stage_raw` visible; `tnm, pn, td, pni, kras, nras, slide_count` hidden;
+   - Template C: `pn_stage_raw` + `kras_status_raw` visible; `tnm, pm, ln, td, pni, nras, slide_count` hidden;
+   - Template D: `tumor_deposits_count_raw` + `slide_count` visible; `tnm, pn, pm, ln, pni, kras, nras` hidden).
+2. Under recovery budgets `B = 1` and `B = 2` atomic field queries (plus `B = 0` initial partial baseline and `Full` upper bound):
+   - Evaluate across **full 5-fold CV (`n=242` OS)** for `random_recovery`, `clinical_fixed_recovery`, `global_fi_fixed_recovery` (queries top global-FI field among currently hidden fields without checking logical redundancy), `conditional_voi_adaptive_recovery`, and `conditional_voi_sufficient_stop`.
+   - AND on **Fold 0 (`n=46` eligible OS cases, predictors strictly trained on Folds 1–4!)**, run **Live `Qwen3.6-35B` (`http://127.0.0.1:8765`, `model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf`, `temperature=0`, `seed=319`, `enable_thinking=False`)** in a clean MediQ + Sufficient-Context loop (`live_35b_mediq_autonomous`):
+     - At each step (up to budget `B=2`), show 35B the patient's currently observed fields (with explicit AJCC verified definitions & NO raw unverified `braf/mmr`), the list of currently hidden acquirable fields, and ask 35B to:
+       (i) Assess whether current context is already sufficient to determine 60m mortality risk (`SUFFICIENT_STOP`) or which single missing field is **logically non-redundant** and **most likely to change the current risk decision** (`ACQUIRE:<field_name>`), with a 1-sentence reason;
+       (ii) After stopping or using up to 2 atomic field queries, output its final `P(HIGH_RISK_60M)` and binary risk decision.
+     - Evaluate the live 35B arm in TWO ways on Fold 0 (`n=46`) paired against `random_recovery`, `global_fi_fixed_recovery`, and `conditional_voi_adaptive_recovery` at the exact same budgets:
+       - `live_35b_end_to_end` (35B's own probability & binary judgment)
+       - `live_35b_selection_plus_cal_predictor` (feeding 35B's exact acquired `ObservationLedger` into the Folds 1–4 calibrated predictors `lr_missing_ind_cal` & `hgb_native_nan_states_cal` — isolating 35B's **information selection quality & early-stopping efficiency** from 35B's known raw probability miscalibration!).
+     - Also measure **Logical Redundancy Waste Rate** (how often `global_fi_fixed` vs `live_35b_mediq` vs `conditional_voi` wastes a query on a field already 100% logically implied by observed AJCC facts, e.g. querying `pm_stage_raw` when `tnm_stage_raw=4` or `pn_stage_raw` when `tnm_stage_raw=2`!) and **Average Queries Used**.
+
+### Part 5: Code Quality, `--dry-run`, Statistical Rigor & Honest Thesis Report
+1. Make `scripts/run_task04_nras_selective_acquisition.py` support `--dry-run` (runs cleanly on macOS Python 3.9 stdlib without `sklearn` or `127.0.0.1:8765` for unit testing!) as well as full live server execution (`/home/hedongze/miniconda3/envs/chimera/bin/python scripts/run_task04_nras_selective_acquisition.py`).
+2. Compute paired bootstrap 95% CIs / p-values for AUAC (Area Under Acquisition Curve), Brier Score, AUROC, Redundancy Waste Rate, and Queries-to-95%-Full-Performance.
+3. Write `reports/TASK04_NRAS_SELECTIVE_ACQUISITION_REPORT.md` (in clear academic Chinese, completely honest, zero hype):
+   - **一、目标任务、字段可得性与泄露风险最终核定**（对比 `os_prognosis` vs `nras_prediction`，明确哪些可用、哪些禁用、为什么无分子时 NRAS 近似随机而有 KRAS 时退化为单变量问题）。
+   - **二、简单预测基线与信息上界**（多数类、单变量、LR、HGB 在零临床特征与完整合法特征下的折外表现）。
+   - **三、实验 4A：冷启动原子级特征获取性能曲线（`k=0..9` / `k=0..8`，随机 vs 临床固定顺序 vs 训练折最优固定顺序 vs 条件 VoI 自适应 + Sufficient Context 早停）**——如实报告在冷启动同预算下全局最优固定顺序是否已经很强，以及自适应/早停在什么条件下才有优势（或无显著优势）！
+   - **四、实验 4B：异质部分病历缺失下的选择性补证与本地 35B 实测（`n=242` 五折 + `Fold 0 n=46` 真实 35B 对照）**——重点分析逻辑冗余规避率、平均补证步数、`35B 自主选择 + 校准 Predictor` vs `35B 直接输出` vs `固定顺序` vs `随机获取` 的配对对比。
+   - **五、是否将 NRAS 数据纳入毕设的明确学术裁定与定位建议**：基于实证数据给出黑白分明的判断——哪些研究问题 NRAS **不能**支撑（如临床指南多分支治疗决策、时间线矛盾），哪些具体子问题 NRAS **可以**作为第二癌种受控补充验证（以及在什么实验设定下自适应取证真有统计价值、什么设定下没有），绝不强行拔高！
+4. Write `tests/test_task04_selective_acquisition.py` (stdlib Python 3.9 `unittest`) testing `--dry-run`, fold disjointness, AJCC logical implication rules, zero raw `patient_id` leakage in generated artifacts, and metric sanity.
+5. Run BOTH the full live server experiment (`/home/hedongze/miniconda3/envs/chimera/bin/python scripts/run_task04_nras_selective_acquisition.py`) AND the full unit test suite (`/home/hedongze/miniconda3/envs/chimera/bin/python -m unittest tests/test_task04_selective_acquisition.py -v`) and verify 0 failures!

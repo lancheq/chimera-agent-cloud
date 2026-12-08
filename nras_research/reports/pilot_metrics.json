@@ -1,0 +1,928 @@
+{
+  "schema_version": 1,
+  "split_path": "data/processed/splits_cv5_seed42.json",
+  "cv": {
+    "fold_count": 5,
+    "patient_count": 323,
+    "folds": [
+      {
+        "fold": "fold_0",
+        "train_count": 258,
+        "test_count": 65,
+        "train_test_overlap": 0
+      },
+      {
+        "fold": "fold_1",
+        "train_count": 258,
+        "test_count": 65,
+        "train_test_overlap": 0
+      },
+      {
+        "fold": "fold_2",
+        "train_count": 258,
+        "test_count": 65,
+        "train_test_overlap": 0
+      },
+      {
+        "fold": "fold_3",
+        "train_count": 259,
+        "test_count": 64,
+        "train_test_overlap": 0
+      },
+      {
+        "fold": "fold_4",
+        "train_count": 259,
+        "test_count": 64,
+        "train_test_overlap": 0
+      }
+    ]
+  },
+  "settings": {
+    "l2": 0.05,
+    "learning_rate": 0.15,
+    "iterations": 250,
+    "knn_k": 5,
+    "prediction_threshold": 0.5,
+    "aggregate": "unweighted_fold_mean"
+  },
+  "track_a": {
+    "schema_version": 1,
+    "selection": {
+      "fold_0_count": 65,
+      "n1c_count": 10,
+      "n1c_in_fold_0_count": 2,
+      "union_count": 73
+    },
+    "A1": {
+      "case_count": 73,
+      "coverage_field_count": 13,
+      "stages": [
+        {
+          "stage": "prompt_only",
+          "mean_observed_fields": 4.0,
+          "coverage": 0.3076923076923077,
+          "tool_calls_per_case": 0
+        },
+        {
+          "stage": "get_staging_info",
+          "mean_observed_fields": 7.0,
+          "coverage": 0.5384615384615384,
+          "tool_calls_per_case": 1
+        },
+        {
+          "stage": "get_pathology_features",
+          "mean_observed_fields": 10.0,
+          "coverage": 0.7692307692307693,
+          "tool_calls_per_case": 2
+        },
+        {
+          "stage": "get_molecular_testing",
+          "mean_observed_fields": 13.0,
+          "coverage": 1.0,
+          "tool_calls_per_case": 3
+        }
+      ]
+    },
+    "A2": {
+      "case_count": 10,
+      "detected": 10,
+      "exact_recovery": 10,
+      "no_recovery_exact": 0,
+      "blind_exact_recovery": 10,
+      "consistent_after_recovery": 10,
+      "fields_matched": 30,
+      "field_count": 30,
+      "targeted_calls": 10,
+      "blind_calls": 40,
+      "conflict_detection_rate": 1.0,
+      "exact_recovery_rate": 1.0,
+      "resolved_conflict_rate": 1.0,
+      "recovered_field_agreement": 1.0,
+      "no_recovery_exact_rate": 0.0,
+      "blind_exact_recovery_rate": 1.0,
+      "mean_targeted_calls": 1.0,
+      "mean_blind_calls": 4.0
+    },
+    "A3": {
+      "case_count": 73,
+      "detected": 73,
+      "exact_recovery": 73,
+      "no_recovery_exact": 0,
+      "blind_exact_recovery": 73,
+      "consistent_after_recovery": 73,
+      "fields_matched": 146,
+      "field_count": 146,
+      "targeted_calls": 73,
+      "blind_calls": 292,
+      "conflict_detection_rate": 1.0,
+      "exact_recovery_rate": 1.0,
+      "resolved_conflict_rate": 1.0,
+      "recovered_field_agreement": 1.0,
+      "no_recovery_exact_rate": 0.0,
+      "blind_exact_recovery_rate": 1.0,
+      "mean_targeted_calls": 1.0,
+      "mean_blind_calls": 4.0
+    },
+    "processed_files_sha256_unchanged": 7
+  },
+  "nras_prediction": {
+    "logistic_regression": {
+      "stage_0_prompt_only": {
+        "n_evaluated": 323,
+        "positive_count": 165,
+        "tool_calls_per_case": 0,
+        "mean": {
+          "auroc": 0.45716947702834804,
+          "accuracy": 0.47355769230769235,
+          "balanced_accuracy": 0.4715603616813294
+        },
+        "folds": {
+          "fold_0": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.48674242424242425,
+            "accuracy": 0.49230769230769234,
+            "balanced_accuracy": 0.4895833333333333
+          },
+          "fold_1": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.484375,
+            "accuracy": 0.5230769230769231,
+            "balanced_accuracy": 0.5179924242424243
+          },
+          "fold_2": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.4403409090909091,
+            "accuracy": 0.4461538461538462,
+            "balanced_accuracy": 0.4460227272727273
+          },
+          "fold_3": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.41544477028348,
+            "accuracy": 0.421875,
+            "balanced_accuracy": 0.41593352883675466
+          },
+          "fold_4": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.45894428152492667,
+            "accuracy": 0.484375,
+            "balanced_accuracy": 0.48826979472140764
+          }
+        }
+      },
+      "stage_1_plus_staging": {
+        "n_evaluated": 323,
+        "positive_count": 165,
+        "tool_calls_per_case": 1,
+        "mean": {
+          "auroc": 0.4866110703812317,
+          "accuracy": 0.4923557692307693,
+          "balanced_accuracy": 0.49350867546432065
+        },
+        "folds": {
+          "fold_0": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.5004734848484849,
+            "accuracy": 0.5384615384615384,
+            "balanced_accuracy": 0.5392992424242424
+          },
+          "fold_1": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.5165719696969697,
+            "accuracy": 0.47692307692307695,
+            "balanced_accuracy": 0.4758522727272727
+          },
+          "fold_2": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.4521780303030303,
+            "accuracy": 0.4307692307692308,
+            "balanced_accuracy": 0.4303977272727273
+          },
+          "fold_3": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.4310850439882698,
+            "accuracy": 0.4375,
+            "balanced_accuracy": 0.4398826979472141
+          },
+          "fold_4": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.5327468230694037,
+            "accuracy": 0.578125,
+            "balanced_accuracy": 0.5821114369501467
+          }
+        }
+      },
+      "stage_2_plus_pathology": {
+        "n_evaluated": 323,
+        "positive_count": 165,
+        "tool_calls_per_case": 2,
+        "mean": {
+          "auroc": 0.49819159335288365,
+          "accuracy": 0.4955288461538462,
+          "balanced_accuracy": 0.49432429130009775
+        },
+        "folds": {
+          "fold_0": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.4881628787878788,
+            "accuracy": 0.49230769230769234,
+            "balanced_accuracy": 0.4910037878787879
+          },
+          "fold_1": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.4971590909090909,
+            "accuracy": 0.47692307692307695,
+            "balanced_accuracy": 0.47301136363636365
+          },
+          "fold_2": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.47679924242424243,
+            "accuracy": 0.46153846153846156,
+            "balanced_accuracy": 0.46117424242424243
+          },
+          "fold_3": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.5175953079178885,
+            "accuracy": 0.5625,
+            "balanced_accuracy": 0.5640273704789833
+          },
+          "fold_4": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.5112414467253177,
+            "accuracy": 0.484375,
+            "balanced_accuracy": 0.48240469208211145
+          }
+        }
+      },
+      "stage_3_plus_molecular_seq": {
+        "n_evaluated": 323,
+        "positive_count": 165,
+        "tool_calls_per_case": 3,
+        "mean": {
+          "auroc": 0.712411412512219,
+          "accuracy": 0.6903846153846154,
+          "balanced_accuracy": 0.6866599462365592
+        },
+        "folds": {
+          "fold_0": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.7452651515151515,
+            "accuracy": 0.676923076923077,
+            "balanced_accuracy": 0.6737689393939394
+          },
+          "fold_1": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.7220643939393939,
+            "accuracy": 0.7076923076923077,
+            "balanced_accuracy": 0.7045454545454546
+          },
+          "fold_2": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.6695075757575758,
+            "accuracy": 0.6923076923076923,
+            "balanced_accuracy": 0.6893939393939394
+          },
+          "fold_3": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.738514173998045,
+            "accuracy": 0.71875,
+            "balanced_accuracy": 0.7155425219941349
+          },
+          "fold_4": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.6867057673509286,
+            "accuracy": 0.65625,
+            "balanced_accuracy": 0.6500488758553274
+          }
+        }
+      },
+      "full_baseline_reference": {
+        "n_evaluated": 323,
+        "positive_count": 165,
+        "tool_calls_per_case": null,
+        "mean": {
+          "auroc": 0.7053916177908113,
+          "accuracy": 0.6904326923076922,
+          "balanced_accuracy": 0.6866599462365592
+        },
+        "folds": {
+          "fold_0": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.7296401515151515,
+            "accuracy": 0.676923076923077,
+            "balanced_accuracy": 0.6737689393939394
+          },
+          "fold_1": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.7140151515151515,
+            "accuracy": 0.6923076923076923,
+            "balanced_accuracy": 0.6893939393939394
+          },
+          "fold_2": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.6903409090909091,
+            "accuracy": 0.6923076923076923,
+            "balanced_accuracy": 0.6893939393939394
+          },
+          "fold_3": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.7262952101661779,
+            "accuracy": 0.734375,
+            "balanced_accuracy": 0.7306940371456501
+          },
+          "fold_4": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.6666666666666666,
+            "accuracy": 0.65625,
+            "balanced_accuracy": 0.6500488758553274
+          }
+        }
+      }
+    },
+    "similarity_knn_k5": {
+      "no_molecular": {
+        "n_evaluated": 323,
+        "positive_count": 165,
+        "tool_calls_per_case": 3,
+        "mean": {
+          "auroc": 0.5568792766373412,
+          "accuracy": 0.5570673076923077,
+          "balanced_accuracy": 0.5569189882697947
+        },
+        "folds": {
+          "fold_0": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.5160984848484849,
+            "accuracy": 0.5538461538461539,
+            "balanced_accuracy": 0.5535037878787878
+          },
+          "fold_1": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.6571969696969697,
+            "accuracy": 0.6307692307692307,
+            "balanced_accuracy": 0.6321022727272727
+          },
+          "fold_2": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.5710227272727273,
+            "accuracy": 0.5538461538461539,
+            "balanced_accuracy": 0.5525568181818181
+          },
+          "fold_3": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.530791788856305,
+            "accuracy": 0.5,
+            "balanced_accuracy": 0.5004887585532747
+          },
+          "fold_4": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.509286412512219,
+            "accuracy": 0.546875,
+            "balanced_accuracy": 0.5459433040078201
+          }
+        }
+      },
+      "with_molecular_seq": {
+        "n_evaluated": 323,
+        "positive_count": 165,
+        "tool_calls_per_case": 4,
+        "mean": {
+          "auroc": 0.7030639051808406,
+          "accuracy": 0.678076923076923,
+          "balanced_accuracy": 0.6769489247311828
+        },
+        "folds": {
+          "fold_0": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.5904356060606061,
+            "accuracy": 0.6,
+            "balanced_accuracy": 0.5980113636363636
+          },
+          "fold_1": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.7481060606060606,
+            "accuracy": 0.7230769230769231,
+            "balanced_accuracy": 0.7220643939393939
+          },
+          "fold_2": {
+            "n": 65,
+            "positive_count": 33,
+            "negative_count": 32,
+            "auroc": 0.7168560606060606,
+            "accuracy": 0.6923076923076923,
+            "balanced_accuracy": 0.6922348484848485
+          },
+          "fold_3": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.749266862170088,
+            "accuracy": 0.71875,
+            "balanced_accuracy": 0.7174975562072337
+          },
+          "fold_4": {
+            "n": 64,
+            "positive_count": 33,
+            "negative_count": 31,
+            "auroc": 0.7106549364613881,
+            "accuracy": 0.65625,
+            "balanced_accuracy": 0.6549364613880744
+          }
+        }
+      }
+    }
+  },
+  "os_prognosis": {
+    "landmark_months": 60,
+    "flagged_calendar_outlier_count": 2,
+    "all_eligible": {
+      "stage_0_prompt_only": {
+        "n_evaluated": 242,
+        "positive_count": 69,
+        "tool_calls_per_case": 0,
+        "mean": {
+          "auroc": 0.4889662366241314,
+          "accuracy": 0.7164208723061637,
+          "balanced_accuracy": 0.5
+        },
+        "folds": {
+          "fold_0": {
+            "n": 46,
+            "positive_count": 10,
+            "negative_count": 36,
+            "auroc": 0.4791666666666667,
+            "accuracy": 0.782608695652174,
+            "balanced_accuracy": 0.5
+          },
+          "fold_1": {
+            "n": 47,
+            "positive_count": 12,
+            "negative_count": 35,
+            "auroc": 0.4773809523809524,
+            "accuracy": 0.7446808510638298,
+            "balanced_accuracy": 0.5
+          },
+          "fold_2": {
+            "n": 50,
+            "positive_count": 13,
+            "negative_count": 37,
+            "auroc": 0.6008316008316008,
+            "accuracy": 0.74,
+            "balanced_accuracy": 0.5
+          },
+          "fold_3": {
+            "n": 45,
+            "positive_count": 15,
+            "negative_count": 30,
+            "auroc": 0.48444444444444446,
+            "accuracy": 0.6666666666666666,
+            "balanced_accuracy": 0.5
+          },
+          "fold_4": {
+            "n": 54,
+            "positive_count": 19,
+            "negative_count": 35,
+            "auroc": 0.4030075187969925,
+            "accuracy": 0.6481481481481481,
+            "balanced_accuracy": 0.5
+          }
+        }
+      },
+      "stage_1_plus_staging": {
+        "n_evaluated": 242,
+        "positive_count": 69,
+        "tool_calls_per_case": 1,
+        "mean": {
+          "auroc": 0.7164591555117872,
+          "accuracy": 0.7350318977627026,
+          "balanced_accuracy": 0.5794175320491111
+        },
+        "folds": {
+          "fold_0": {
+            "n": 46,
+            "positive_count": 10,
+            "negative_count": 36,
+            "auroc": 0.6416666666666667,
+            "accuracy": 0.8043478260869565,
+            "balanced_accuracy": 0.6222222222222222
+          },
+          "fold_1": {
+            "n": 47,
+            "positive_count": 12,
+            "negative_count": 35,
+            "auroc": 0.7226190476190476,
+            "accuracy": 0.723404255319149,
+            "balanced_accuracy": 0.4857142857142857
+          },
+          "fold_2": {
+            "n": 50,
+            "positive_count": 13,
+            "negative_count": 37,
+            "auroc": 0.683991683991684,
+            "accuracy": 0.74,
+            "balanced_accuracy": 0.6247401247401247
+          },
+          "fold_3": {
+            "n": 45,
+            "positive_count": 15,
+            "negative_count": 30,
+            "auroc": 0.7377777777777778,
+            "accuracy": 0.7777777777777778,
+            "balanced_accuracy": 0.6666666666666666
+          },
+          "fold_4": {
+            "n": 54,
+            "positive_count": 19,
+            "negative_count": 35,
+            "auroc": 0.7962406015037594,
+            "accuracy": 0.6296296296296297,
+            "balanced_accuracy": 0.4977443609022556
+          }
+        }
+      },
+      "stage_2_plus_pathology": {
+        "n_evaluated": 242,
+        "positive_count": 69,
+        "tool_calls_per_case": 2,
+        "mean": {
+          "auroc": 0.7348332117542643,
+          "accuracy": 0.7340798300613287,
+          "balanced_accuracy": 0.5981788584420163
+        },
+        "folds": {
+          "fold_0": {
+            "n": 46,
+            "positive_count": 10,
+            "negative_count": 36,
+            "auroc": 0.5625,
+            "accuracy": 0.7391304347826086,
+            "balanced_accuracy": 0.5805555555555556
+          },
+          "fold_1": {
+            "n": 47,
+            "positive_count": 12,
+            "negative_count": 35,
+            "auroc": 0.7321428571428571,
+            "accuracy": 0.8297872340425532,
+            "balanced_accuracy": 0.6666666666666666
+          },
+          "fold_2": {
+            "n": 50,
+            "positive_count": 13,
+            "negative_count": 37,
+            "auroc": 0.7546777546777547,
+            "accuracy": 0.72,
+            "balanced_accuracy": 0.5862785862785863
+          },
+          "fold_3": {
+            "n": 45,
+            "positive_count": 15,
+            "negative_count": 30,
+            "auroc": 0.7977777777777778,
+            "accuracy": 0.7333333333333333,
+            "balanced_accuracy": 0.6333333333333333
+          },
+          "fold_4": {
+            "n": 54,
+            "positive_count": 19,
+            "negative_count": 35,
+            "auroc": 0.8270676691729323,
+            "accuracy": 0.6481481481481481,
+            "balanced_accuracy": 0.5240601503759399
+          }
+        }
+      },
+      "stage_3_plus_molecular_seq": {
+        "n_evaluated": 242,
+        "positive_count": 69,
+        "tool_calls_per_case": 3,
+        "mean": {
+          "auroc": 0.7259413441781863,
+          "accuracy": 0.7210281289615239,
+          "balanced_accuracy": 0.5797661600293179
+        },
+        "folds": {
+          "fold_0": {
+            "n": 46,
+            "positive_count": 10,
+            "negative_count": 36,
+            "auroc": 0.6041666666666666,
+            "accuracy": 0.7608695652173914,
+            "balanced_accuracy": 0.5944444444444444
+          },
+          "fold_1": {
+            "n": 47,
+            "positive_count": 12,
+            "negative_count": 35,
+            "auroc": 0.7178571428571429,
+            "accuracy": 0.7872340425531915,
+            "balanced_accuracy": 0.6107142857142858
+          },
+          "fold_2": {
+            "n": 50,
+            "positive_count": 13,
+            "negative_count": 37,
+            "auroc": 0.7442827442827443,
+            "accuracy": 0.72,
+            "balanced_accuracy": 0.5862785862785863
+          },
+          "fold_3": {
+            "n": 45,
+            "positive_count": 15,
+            "negative_count": 30,
+            "auroc": 0.7588888888888888,
+            "accuracy": 0.6888888888888889,
+            "balanced_accuracy": 0.5833333333333334
+          },
+          "fold_4": {
+            "n": 54,
+            "positive_count": 19,
+            "negative_count": 35,
+            "auroc": 0.8045112781954887,
+            "accuracy": 0.6481481481481481,
+            "balanced_accuracy": 0.5240601503759399
+          }
+        }
+      }
+    },
+    "excluding_calendar_outliers": {
+      "stage_0_prompt_only": {
+        "n_evaluated": 240,
+        "positive_count": 69,
+        "tool_calls_per_case": 0,
+        "mean": {
+          "auroc": 0.481323977364225,
+          "accuracy": 0.7142495645601236,
+          "balanced_accuracy": 0.5
+        },
+        "folds": {
+          "fold_0": {
+            "n": 46,
+            "positive_count": 10,
+            "negative_count": 36,
+            "auroc": 0.4791666666666667,
+            "accuracy": 0.782608695652174,
+            "balanced_accuracy": 0.5
+          },
+          "fold_1": {
+            "n": 46,
+            "positive_count": 12,
+            "negative_count": 34,
+            "auroc": 0.46200980392156865,
+            "accuracy": 0.7391304347826086,
+            "balanced_accuracy": 0.5
+          },
+          "fold_2": {
+            "n": 49,
+            "positive_count": 13,
+            "negative_count": 36,
+            "auroc": 0.5779914529914529,
+            "accuracy": 0.7346938775510204,
+            "balanced_accuracy": 0.5
+          },
+          "fold_3": {
+            "n": 45,
+            "positive_count": 15,
+            "negative_count": 30,
+            "auroc": 0.48444444444444446,
+            "accuracy": 0.6666666666666666,
+            "balanced_accuracy": 0.5
+          },
+          "fold_4": {
+            "n": 54,
+            "positive_count": 19,
+            "negative_count": 35,
+            "auroc": 0.4030075187969925,
+            "accuracy": 0.6481481481481481,
+            "balanced_accuracy": 0.5
+          }
+        }
+      },
+      "stage_1_plus_staging": {
+        "n_evaluated": 240,
+        "positive_count": 69,
+        "tool_calls_per_case": 1,
+        "mean": {
+          "auroc": 0.7074299682086059,
+          "accuracy": 0.732768083078642,
+          "balanced_accuracy": 0.5789581230602903
+        },
+        "folds": {
+          "fold_0": {
+            "n": 46,
+            "positive_count": 10,
+            "negative_count": 36,
+            "auroc": 0.6305555555555555,
+            "accuracy": 0.8043478260869565,
+            "balanced_accuracy": 0.6222222222222222
+          },
+          "fold_1": {
+            "n": 46,
+            "positive_count": 12,
+            "negative_count": 34,
+            "auroc": 0.7193627450980392,
+            "accuracy": 0.717391304347826,
+            "balanced_accuracy": 0.4852941176470588
+          },
+          "fold_2": {
+            "n": 49,
+            "positive_count": 13,
+            "negative_count": 36,
+            "auroc": 0.6517094017094017,
+            "accuracy": 0.7346938775510204,
+            "balanced_accuracy": 0.6228632478632479
+          },
+          "fold_3": {
+            "n": 45,
+            "positive_count": 15,
+            "negative_count": 30,
+            "auroc": 0.7377777777777778,
+            "accuracy": 0.7777777777777778,
+            "balanced_accuracy": 0.6666666666666666
+          },
+          "fold_4": {
+            "n": 54,
+            "positive_count": 19,
+            "negative_count": 35,
+            "auroc": 0.7977443609022556,
+            "accuracy": 0.6296296296296297,
+            "balanced_accuracy": 0.4977443609022556
+          }
+        }
+      },
+      "stage_2_plus_pathology": {
+        "n_evaluated": 240,
+        "positive_count": 69,
+        "tool_calls_per_case": 2,
+        "mean": {
+          "auroc": 0.7318444036183974,
+          "accuracy": 0.73627855006737,
+          "balanced_accuracy": 0.6005812608444188
+        },
+        "folds": {
+          "fold_0": {
+            "n": 46,
+            "positive_count": 10,
+            "negative_count": 36,
+            "auroc": 0.5625,
+            "accuracy": 0.7391304347826086,
+            "balanced_accuracy": 0.5805555555555556
+          },
+          "fold_1": {
+            "n": 46,
+            "positive_count": 12,
+            "negative_count": 34,
+            "auroc": 0.7389705882352942,
+            "accuracy": 0.8260869565217391,
+            "balanced_accuracy": 0.6666666666666666
+          },
+          "fold_2": {
+            "n": 49,
+            "positive_count": 13,
+            "negative_count": 36,
+            "auroc": 0.7329059829059829,
+            "accuracy": 0.7346938775510204,
+            "balanced_accuracy": 0.5982905982905983
+          },
+          "fold_3": {
+            "n": 45,
+            "positive_count": 15,
+            "negative_count": 30,
+            "auroc": 0.7977777777777778,
+            "accuracy": 0.7333333333333333,
+            "balanced_accuracy": 0.6333333333333333
+          },
+          "fold_4": {
+            "n": 54,
+            "positive_count": 19,
+            "negative_count": 35,
+            "auroc": 0.8270676691729323,
+            "accuracy": 0.6481481481481481,
+            "balanced_accuracy": 0.5240601503759399
+          }
+        }
+      },
+      "stage_3_plus_molecular_seq": {
+        "n_evaluated": 240,
+        "positive_count": 69,
+        "tool_calls_per_case": 3,
+        "mean": {
+          "auroc": 0.7233921455221765,
+          "accuracy": 0.7189602024384634,
+          "balanced_accuracy": 0.5793067510404972
+        },
+        "folds": {
+          "fold_0": {
+            "n": 46,
+            "positive_count": 10,
+            "negative_count": 36,
+            "auroc": 0.5958333333333333,
+            "accuracy": 0.7608695652173914,
+            "balanced_accuracy": 0.5944444444444444
+          },
+          "fold_1": {
+            "n": 46,
+            "positive_count": 12,
+            "negative_count": 34,
+            "auroc": 0.7218137254901961,
+            "accuracy": 0.782608695652174,
+            "balanced_accuracy": 0.6102941176470589
+          },
+          "fold_2": {
+            "n": 49,
+            "positive_count": 13,
+            "negative_count": 36,
+            "auroc": 0.7329059829059829,
+            "accuracy": 0.7142857142857143,
+            "balanced_accuracy": 0.5844017094017094
+          },
+          "fold_3": {
+            "n": 45,
+            "positive_count": 15,
+            "negative_count": 30,
+            "auroc": 0.7588888888888888,
+            "accuracy": 0.6888888888888889,
+            "balanced_accuracy": 0.5833333333333334
+          },
+          "fold_4": {
+            "n": 54,
+            "positive_count": 19,
+            "negative_count": 35,
+            "auroc": 0.8075187969924812,
+            "accuracy": 0.6481481481481481,
+            "balanced_accuracy": 0.5240601503759399
+          }
+        }
+      }
+    }
+  },
+  "track_c": {
+    "case_count": 323,
+    "tool_calls": 1292,
+    "isolated_label_count": 323,
+    "blocked_tasks_rejected": 2
+  }
+}

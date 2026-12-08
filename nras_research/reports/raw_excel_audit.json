@@ -1,0 +1,2963 @@
+{
+  "file_path": "/Users/lancheq/Desktop/NRAS使用数据_20261207.xlsx",
+  "file_size_bytes": 258779,
+  "sha256": "e19db9fd41eb6f94b9f2868b551df0d1ff1864a0b20410773b43cb409086696d",
+  "zip_entries": [
+    "[Content_Types].xml",
+    "_rels/",
+    "_rels/.rels",
+    "docProps/",
+    "docProps/app.xml",
+    "docProps/core.xml",
+    "docProps/custom.xml",
+    "xl/",
+    "xl/_rels/",
+    "xl/_rels/workbook.xml.rels",
+    "xl/sharedStrings.xml",
+    "xl/styles.xml",
+    "xl/theme/",
+    "xl/theme/theme1.xml",
+    "xl/workbook.xml",
+    "xl/worksheets/",
+    "xl/worksheets/sheet1.xml"
+  ],
+  "docProps": {
+    "docProps/core.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:dcmitype=\"http://purl.org/dc/dcmitype/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:creator>ASUS</dc:creator><cp:lastModifiedBy>汤振业</cp:lastModifiedBy><dcterms:created xsi:type=\"dcterms:W3CDTF\">2026-12-07T02:50:00Z</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">2026-12-07T03:12:26Z</dcterms:modified></cp:coreProperties>",
+    "docProps/app.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"><Application>WPS 表格</Application><HeadingPairs><vt:vector size=\"2\" baseType=\"variant\"><vt:variant><vt:lpstr>工作表</vt:lpstr></vt:variant><vt:variant><vt:i4>1</vt:i4></vt:variant></vt:vector></HeadingPairs><TitlesOfParts><vt:vector size=\"1\" baseType=\"lpstr\"><vt:lpstr>Sheet1</vt:lpstr></vt:vector></TitlesOfParts></Properties>",
+    "docProps/custom.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/custom-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"><property fmtid=\"{D5CDD505-2E9C-101B-9397-08002B2CF9AE}\" pid=\"2\" name=\"ICV\"><vt:lpwstr>75F15EFA177C45568EAC019C9656B3F7_11</vt:lpwstr></property><property fmtid=\"{D5CDD505-2E9C-101B-9397-08002B2CF9AE}\" pid=\"3\" name=\"KSOProductBuildVer\"><vt:lpwstr>2052-12.1.0.29690</vt:lpwstr></property><property fmtid=\"{D5CDD505-2E9C-101B-9397-08002B2CF9AE}\" pid=\"4\" name=\"CalculationRule\"><vt:i4>1</vt:i4></property></Properties>"
+  },
+  "defined_names": [],
+  "shared_strings_count": 3265,
+  "sheets": [
+    {
+      "name": "Sheet1",
+      "sheetId": "1",
+      "state": "visible",
+      "max_row": 2402,
+      "max_col": 25,
+      "hidden_cols": [],
+      "hidden_rows_count": 0,
+      "formula_cells_count": 0,
+      "extra_tags": [
+        "sheetPr",
+        "mergeCells",
+        "headerFooter"
+      ],
+      "merge_cells": [
+        "A1:D1"
+      ],
+      "title_rows": [
+        {
+          "excel_row": 1,
+          "values": [
+            "病人数量323，切片数量2400"
+          ]
+        }
+      ],
+      "header_row_excel": 2,
+      "headers": [
+        "patient_id",
+        "slide_id",
+        "section_index",
+        "EMR",
+        "Age50",
+        "Gender",
+        "Location",
+        "Perineuralinvasion",
+        "TD",
+        "BRAFtest",
+        "KRASstaus",
+        "NRASstaus",
+        "MMRMSItest",
+        "pNstage",
+        "pMstage",
+        "TNMstage",
+        "LymphNode",
+        "livermeta",
+        "lungmeta",
+        "bonemeta",
+        "brainmeta",
+        "更新_OS_statue",
+        "更新_OS_a(月)",
+        "更新_DFS_statue_a",
+        "更新_DFS_a(月)"
+      ],
+      "total_data_rows": 2400,
+      "empty_rows": [],
+      "exact_duplicate_data_rows": 0,
+      "col_profiles": [
+        {
+          "col_index": 0,
+          "header": "patient_id",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "str": 2400
+          },
+          "cell_types_xml": {
+            "s": 2402
+          },
+          "distinct_count": 323,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "'2020-30910'",
+              25
+            ],
+            [
+              "'2018-62855'",
+              23
+            ],
+            [
+              "'2017-05941'",
+              17
+            ],
+            [
+              "'2018-08112'",
+              17
+            ],
+            [
+              "'2018-31268'",
+              17
+            ],
+            [
+              "'2019-24069'",
+              17
+            ],
+            [
+              "'2018-20719'",
+              16
+            ],
+            [
+              "'2019-34564'",
+              16
+            ],
+            [
+              "'2016-02263'",
+              15
+            ],
+            [
+              "'2018-20122'",
+              15
+            ],
+            [
+              "'2018-55141'",
+              15
+            ],
+            [
+              "'2020-50554'",
+              15
+            ],
+            [
+              "'2019-33109'",
+              14
+            ],
+            [
+              "'2017-14524'",
+              13
+            ],
+            [
+              "'2017-21407'",
+              13
+            ],
+            [
+              "'2018-37493'",
+              13
+            ],
+            [
+              "'2019-11325'",
+              13
+            ],
+            [
+              "'2020-24842'",
+              13
+            ],
+            [
+              "'2020-50715'",
+              13
+            ],
+            [
+              "'2017-16254'",
+              12
+            ],
+            [
+              "'2019-07058'",
+              12
+            ],
+            [
+              "'2016-40630'",
+              11
+            ],
+            [
+              "'2018-14571'",
+              11
+            ],
+            [
+              "'2018-30115'",
+              11
+            ],
+            [
+              "'2018-55693'",
+              11
+            ]
+          ],
+          "numeric_stats": null,
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 1,
+          "header": "slide_id",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "str": 2400
+          },
+          "cell_types_xml": {
+            "empty": 1,
+            "s": 2401
+          },
+          "distinct_count": 2400,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "'2015-02447005'",
+              1
+            ],
+            [
+              "'2015-02447006'",
+              1
+            ],
+            [
+              "'2015-02447007'",
+              1
+            ],
+            [
+              "'2015-02447008'",
+              1
+            ],
+            [
+              "'2015-18068001'",
+              1
+            ],
+            [
+              "'2015-18068013'",
+              1
+            ],
+            [
+              "'2015-18068016'",
+              1
+            ],
+            [
+              "'2015-18068017'",
+              1
+            ],
+            [
+              "'2015-26897002'",
+              1
+            ],
+            [
+              "'2015-26897007'",
+              1
+            ],
+            [
+              "'2015-26897008'",
+              1
+            ],
+            [
+              "'2015-26897009'",
+              1
+            ],
+            [
+              "'2015-26897015'",
+              1
+            ],
+            [
+              "'2015-27956001'",
+              1
+            ],
+            [
+              "'2015-27956002'",
+              1
+            ],
+            [
+              "'2015-27956004'",
+              1
+            ],
+            [
+              "'2015-27956005'",
+              1
+            ],
+            [
+              "'2015-27956006'",
+              1
+            ],
+            [
+              "'2015-27956007'",
+              1
+            ],
+            [
+              "'2015-27956008'",
+              1
+            ],
+            [
+              "'2015-27956019'",
+              1
+            ],
+            [
+              "'2015-27956020'",
+              1
+            ],
+            [
+              "'2015-32434001'",
+              1
+            ],
+            [
+              "'2015-32434002'",
+              1
+            ],
+            [
+              "'2015-32434004'",
+              1
+            ]
+          ],
+          "numeric_stats": null,
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 2,
+          "header": "section_index",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "str": 2400
+          },
+          "cell_types_xml": {
+            "empty": 1,
+            "s": 2401
+          },
+          "distinct_count": 39,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "'006'",
+              287
+            ],
+            [
+              "'005'",
+              282
+            ],
+            [
+              "'001'",
+              270
+            ],
+            [
+              "'002'",
+              268
+            ],
+            [
+              "'004'",
+              260
+            ],
+            [
+              "'007'",
+              259
+            ],
+            [
+              "'008'",
+              156
+            ],
+            [
+              "'003'",
+              132
+            ],
+            [
+              "'009'",
+              92
+            ],
+            [
+              "'010'",
+              56
+            ],
+            [
+              "'011'",
+              38
+            ],
+            [
+              "'015'",
+              36
+            ],
+            [
+              "'013'",
+              31
+            ],
+            [
+              "'016'",
+              30
+            ],
+            [
+              "'014'",
+              30
+            ],
+            [
+              "'012'",
+              30
+            ],
+            [
+              "'017'",
+              22
+            ],
+            [
+              "'018'",
+              22
+            ],
+            [
+              "'019'",
+              12
+            ],
+            [
+              "'020'",
+              12
+            ],
+            [
+              "'021'",
+              9
+            ],
+            [
+              "'022'",
+              8
+            ],
+            [
+              "'028'",
+              6
+            ],
+            [
+              "'023'",
+              6
+            ],
+            [
+              "'024'",
+              5
+            ]
+          ],
+          "numeric_stats": null,
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 3,
+          "header": "EMR",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "empty": 1,
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              2385
+            ],
+            [
+              "1",
+              15
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.0063,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 2385,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 4,
+          "header": "Age50",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "1",
+              2156
+            ],
+            [
+              "0",
+              244
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.8983,
+            "median": 1,
+            "negative_count": 0,
+            "zero_count": 244,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 5,
+          "header": "Gender",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "1",
+              1443
+            ],
+            [
+              "0",
+              957
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.6012,
+            "median": 1,
+            "negative_count": 0,
+            "zero_count": 957,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 6,
+          "header": "Location",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 3,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "1",
+              1355
+            ],
+            [
+              "2",
+              530
+            ],
+            [
+              "3",
+              515
+            ]
+          ],
+          "numeric_stats": {
+            "min": 1,
+            "max": 3,
+            "mean": 1.65,
+            "median": 1,
+            "negative_count": 0,
+            "zero_count": 0,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 7,
+          "header": "Perineuralinvasion",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              1587
+            ],
+            [
+              "1",
+              813
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.3387,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 1587,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 8,
+          "header": "TD",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 8,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              1954
+            ],
+            [
+              "1",
+              251
+            ],
+            [
+              "2",
+              80
+            ],
+            [
+              "3",
+              60
+            ],
+            [
+              "6",
+              25
+            ],
+            [
+              "4",
+              18
+            ],
+            [
+              "8",
+              7
+            ],
+            [
+              "5",
+              5
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 8,
+            "mean": 0.3725,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 1954,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 9,
+          "header": "BRAFtest",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "1",
+              2381
+            ],
+            [
+              "0",
+              19
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.9921,
+            "median": 1,
+            "negative_count": 0,
+            "zero_count": 19,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 10,
+          "header": "KRASstaus",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              1739
+            ],
+            [
+              "1",
+              661
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.2754,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 1739,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 11,
+          "header": "NRASstaus",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "1",
+              1260
+            ],
+            [
+              "0",
+              1140
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.525,
+            "median": 1,
+            "negative_count": 0,
+            "zero_count": 1140,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 12,
+          "header": "MMRMSItest",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "1",
+              2377
+            ],
+            [
+              "0",
+              23
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.9904,
+            "median": 1,
+            "negative_count": 0,
+            "zero_count": 23,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 13,
+          "header": "pNstage",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 3,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              1134
+            ],
+            [
+              "1",
+              827
+            ],
+            [
+              "2",
+              439
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 2,
+            "mean": 0.7104,
+            "median": 1,
+            "negative_count": 0,
+            "zero_count": 1134,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 14,
+          "header": "pMstage",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              1816
+            ],
+            [
+              "1",
+              584
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.2433,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 1816,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 15,
+          "header": "TNMstage",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 4,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "3",
+              886
+            ],
+            [
+              "4",
+              584
+            ],
+            [
+              "2",
+              571
+            ],
+            [
+              "1",
+              359
+            ]
+          ],
+          "numeric_stats": {
+            "min": 1,
+            "max": 4,
+            "mean": 2.7062,
+            "median": 3,
+            "negative_count": 0,
+            "zero_count": 0,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 16,
+          "header": "LymphNode",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              1212
+            ],
+            [
+              "1",
+              1188
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.495,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 1212,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 17,
+          "header": "livermeta",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              2091
+            ],
+            [
+              "1",
+              309
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.1288,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 2091,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 18,
+          "header": "lungmeta",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              2235
+            ],
+            [
+              "1",
+              165
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.0688,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 2235,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 19,
+          "header": "bonemeta",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              2385
+            ],
+            [
+              "1",
+              15
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.0063,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 2385,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 20,
+          "header": "brainmeta",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              2390
+            ],
+            [
+              "1",
+              10
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.0042,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 2390,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 21,
+          "header": "更新_OS_statue",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              1762
+            ],
+            [
+              "1",
+              638
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.2658,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 1762,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 22,
+          "header": "更新_OS_a(月)",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "str": 1653,
+            "float": 688,
+            "int": 59
+          },
+          "cell_types_xml": {
+            "s": 1654,
+            "n_or_empty": 747
+          },
+          "distinct_count": 298,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "'46.0666666666667'",
+              25
+            ],
+            [
+              "'68.8666666666667'",
+              24
+            ],
+            [
+              "'70.3333333333333'",
+              23
+            ],
+            [
+              "'66.2666666666667'",
+              21
+            ],
+            [
+              "'19.3333333333333'",
+              19
+            ],
+            [
+              "'68.5666666666667'",
+              18
+            ],
+            [
+              "72.3",
+              17
+            ],
+            [
+              "'58.7333333333333'",
+              17
+            ],
+            [
+              "'60.6333333333333'",
+              17
+            ],
+            [
+              "85.6",
+              17
+            ],
+            [
+              "'19.9333333333333'",
+              17
+            ],
+            [
+              "'67.7333333333333'",
+              17
+            ],
+            [
+              "'17.8333333333333'",
+              17
+            ],
+            [
+              "'91.0666666666667'",
+              16
+            ],
+            [
+              "68.9",
+              16
+            ],
+            [
+              "'57.4666666666667'",
+              16
+            ],
+            [
+              "'30.9666666666667'",
+              15
+            ],
+            [
+              "'19.8333333333333'",
+              15
+            ],
+            [
+              "66.9",
+              15
+            ],
+            [
+              "64.8",
+              15
+            ],
+            [
+              "'48.5666666666667'",
+              15
+            ],
+            [
+              "'73.4333333333333'",
+              14
+            ],
+            [
+              "'64.6666666666667'",
+              14
+            ],
+            [
+              "'57.4333333333333'",
+              14
+            ],
+            [
+              "'71.4666666666667'",
+              14
+            ]
+          ],
+          "numeric_stats": null,
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 23,
+          "header": "更新_DFS_statue_a",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "int": 2400
+          },
+          "cell_types_xml": {
+            "s": 1,
+            "n_or_empty": 2400
+          },
+          "distinct_count": 2,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              1462
+            ],
+            [
+              "1",
+              938
+            ]
+          ],
+          "numeric_stats": {
+            "min": 0,
+            "max": 1,
+            "mean": 0.3908,
+            "median": 0,
+            "negative_count": 0,
+            "zero_count": 1462,
+            "non_integer_count": 0
+          },
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        },
+        {
+          "col_index": 24,
+          "header": "更新_DFS_a(月)",
+          "non_null_count": 2400,
+          "null_count": 0,
+          "python_types": {
+            "str": 2162,
+            "int": 190,
+            "float": 48
+          },
+          "cell_types_xml": {
+            "s": 2163,
+            "n_or_empty": 238
+          },
+          "distinct_count": 283,
+          "whitespace_issues_count": 0,
+          "top_values": [
+            [
+              "0",
+              190
+            ],
+            [
+              "'8.90349075975359'",
+              25
+            ],
+            [
+              "'67.8767967145791'",
+              24
+            ],
+            [
+              "'69.3223819301848'",
+              23
+            ],
+            [
+              "'56.9034907597536'",
+              22
+            ],
+            [
+              "'67.5811088295688'",
+              18
+            ],
+            [
+              "'57.8891170431211'",
+              17
+            ],
+            [
+              "'59.7618069815195'",
+              17
+            ],
+            [
+              "'84.3696098562628'",
+              17
+            ],
+            [
+              "19.64681724846",
+              17
+            ],
+            [
+              "0.2",
+              17
+            ],
+            [
+              "'89.7577002053388'",
+              16
+            ],
+            [
+              "'67.9096509240246'",
+              16
+            ],
+            [
+              "'65.9383983572895'",
+              15
+            ],
+            [
+              "'63.8685831622177'",
+              15
+            ],
+            [
+              "'6.40657084188912'",
+              15
+            ],
+            [
+              "'47.8685831622177'",
+              15
+            ],
+            [
+              "'63.7371663244353'",
+              14
+            ],
+            [
+              "'95.8685831622177'",
+              13
+            ],
+            [
+              "'43.4332648870637'",
+              13
+            ],
+            [
+              "'65.3141683778234'",
+              13
+            ],
+            [
+              "'5.5523613963039'",
+              13
+            ],
+            [
+              "'70.5051334702259'",
+              13
+            ],
+            [
+              "'13.8316221765914'",
+              13
+            ],
+            [
+              "'59.8932238193018'",
+              13
+            ]
+          ],
+          "numeric_stats": null,
+          "excel_num_formats": [
+            "0:builtin"
+          ]
+        }
+      ],
+      "deep_audit": {
+        "patient_col": "patient_id",
+        "slide_col": "slide_id",
+        "unique_patients": 323,
+        "unique_slides": 2400,
+        "duplicate_slide_ids": {},
+        "slides_per_patient_dist": {
+          "1": 1,
+          "2": 7,
+          "3": 3,
+          "4": 13,
+          "5": 35,
+          "6": 82,
+          "7": 57,
+          "8": 45,
+          "9": 27,
+          "10": 21,
+          "11": 11,
+          "12": 2,
+          "13": 6,
+          "14": 1,
+          "15": 4,
+          "16": 2,
+          "17": 4,
+          "23": 1,
+          "25": 1
+        },
+        "within_patient_varying_fields": {
+          "section_index": 322
+        },
+        "within_patient_varying_examples": {
+          "section_index": [
+            {
+              "patient_id": "2015-02447",
+              "values": [
+                "007",
+                "006",
+                "005",
+                "008"
+              ]
+            },
+            {
+              "patient_id": "2015-18068",
+              "values": [
+                "001",
+                "013",
+                "017",
+                "016"
+              ]
+            },
+            {
+              "patient_id": "2015-26897",
+              "values": [
+                "002",
+                "007",
+                "009",
+                "015",
+                "008"
+              ]
+            },
+            {
+              "patient_id": "2015-27956",
+              "values": [
+                "019",
+                "004",
+                "002",
+                "007",
+                "006",
+                "020",
+                "005",
+                "001",
+                "008"
+              ]
+            },
+            {
+              "patient_id": "2015-32434",
+              "values": [
+                "004",
+                "002",
+                "007",
+                "006",
+                "005",
+                "001"
+              ]
+            }
+          ]
+        },
+        "patient_level_distributions": {
+          "patient_id": {
+            "distinct": 323,
+            "types": [
+              "str"
+            ],
+            "numeric_min": null,
+            "numeric_max": null,
+            "top10": [
+              [
+                "'2015-02447'",
+                1
+              ],
+              [
+                "'2015-18068'",
+                1
+              ],
+              [
+                "'2015-26897'",
+                1
+              ],
+              [
+                "'2015-27956'",
+                1
+              ],
+              [
+                "'2015-32434'",
+                1
+              ],
+              [
+                "'2015-34932'",
+                1
+              ],
+              [
+                "'2015-34950'",
+                1
+              ],
+              [
+                "'2015-39466'",
+                1
+              ],
+              [
+                "'2016-02263'",
+                1
+              ],
+              [
+                "'2016-10478'",
+                1
+              ]
+            ]
+          },
+          "section_index": {
+            "'001'": 270,
+            "'002'": 24,
+            "'004'": 12,
+            "'005'": 5,
+            "'006'": 5,
+            "'003'": 4,
+            "'018'": 1,
+            "'007'": 1,
+            "'008'": 1
+          },
+          "EMR": {
+            "0": 321,
+            "1": 2
+          },
+          "Age50": {
+            "1": 289,
+            "0": 34
+          },
+          "Gender": {
+            "1": 192,
+            "0": 131
+          },
+          "Location": {
+            "1": 193,
+            "3": 68,
+            "2": 62
+          },
+          "Perineuralinvasion": {
+            "0": 212,
+            "1": 111
+          },
+          "TD": {
+            "0": 264,
+            "1": 35,
+            "2": 10,
+            "3": 8,
+            "4": 3,
+            "8": 1,
+            "6": 1,
+            "5": 1
+          },
+          "BRAFtest": {
+            "1": 321,
+            "0": 2
+          },
+          "KRASstaus": {
+            "0": 228,
+            "1": 95
+          },
+          "NRASstaus": {
+            "1": 165,
+            "0": 158
+          },
+          "MMRMSItest": {
+            "1": 319,
+            "0": 4
+          },
+          "pNstage": {
+            "0": 157,
+            "1": 109,
+            "2": 57
+          },
+          "pMstage": {
+            "0": 251,
+            "1": 72
+          },
+          "TNMstage": {
+            "3": 122,
+            "2": 76,
+            "4": 72,
+            "1": 53
+          },
+          "LymphNode": {
+            "0": 167,
+            "1": 156
+          },
+          "livermeta": {
+            "0": 290,
+            "1": 33
+          },
+          "lungmeta": {
+            "0": 302,
+            "1": 21
+          },
+          "bonemeta": {
+            "0": 322,
+            "1": 1
+          },
+          "brainmeta": {
+            "0": 322,
+            "1": 1
+          },
+          "更新_OS_statue": {
+            "0": 239,
+            "1": 84
+          },
+          "更新_OS_a(月)": {
+            "distinct": 298,
+            "types": [
+              "float",
+              "int",
+              "str"
+            ],
+            "numeric_min": 0.3,
+            "numeric_max": 261.1,
+            "top10": [
+              [
+                "'66.2666666666667'",
+                3
+              ],
+              [
+                "26.9",
+                2
+              ],
+              [
+                "'73.4333333333333'",
+                2
+              ],
+              [
+                "'68.8666666666667'",
+                2
+              ],
+              [
+                "'77.0333333333333'",
+                2
+              ],
+              [
+                "'64.6666666666667'",
+                2
+              ],
+              [
+                "72.3",
+                2
+              ],
+              [
+                "'61.7666666666667'",
+                2
+              ],
+              [
+                "'69.9666666666667'",
+                2
+              ],
+              [
+                "'60.6333333333333'",
+                2
+              ]
+            ]
+          },
+          "更新_DFS_statue_a": {
+            "0": 202,
+            "1": 121
+          },
+          "更新_DFS_a(月)": {
+            "distinct": 283,
+            "types": [
+              "float",
+              "int",
+              "str"
+            ],
+            "numeric_min": 0.0,
+            "numeric_max": 19.64681724846,
+            "top10": [
+              [
+                "0",
+                23
+              ],
+              [
+                "'58.0862422997947'",
+                2
+              ],
+              [
+                "'67.8767967145791'",
+                2
+              ],
+              [
+                "'63.7371663244353'",
+                2
+              ],
+              [
+                "'60.8788501026694'",
+                2
+              ],
+              [
+                "'68.9609856262834'",
+                2
+              ],
+              [
+                "'59.7618069815195'",
+                2
+              ],
+              [
+                "'68.1724845995893'",
+                2
+              ],
+              [
+                "'65.9383983572895'",
+                2
+              ],
+              [
+                "'65.3141683778234'",
+                2
+              ]
+            ]
+          }
+        },
+        "cross_checks": {
+          "KRAS_NRAS_BRAF_combos": {
+            "(1, 0, 0)": 1,
+            "(0, 1, 1)": 147,
+            "(0, 0, 1)": 80,
+            "(1, 0, 1)": 77,
+            "(1, 1, 1)": 17,
+            "(0, 1, 0)": 1
+          },
+          "KRAS_1_and_NRAS_1_patients": [
+            "2018-02940",
+            "2018-14571",
+            "2018-22872",
+            "2018-29703",
+            "2018-49677",
+            "2018-56666",
+            "2018-58874",
+            "2018-66474",
+            "2019-04168",
+            "2019-05049",
+            "2019-38751",
+            "2020-02749",
+            "2020-17212",
+            "2020-18049",
+            "2020-24685",
+            "2020-26826",
+            "2020-29204"
+          ],
+          "met_cols_detected": [
+            "livermeta",
+            "lungmeta",
+            "bonemeta",
+            "brainmeta"
+          ],
+          "pM_vs_mets_distribution": {
+            "(0, (('livermeta', 0), ('lungmeta', 0), ('bonemeta', 0), ('brainmeta', 0)))": 229,
+            "(1, (('livermeta', 1), ('lungmeta', 0), ('bonemeta', 0), ('brainmeta', 0)))": 16,
+            "(0, (('livermeta', 1), ('lungmeta', 1), ('bonemeta', 0), ('brainmeta', 0)))": 4,
+            "(1, (('livermeta', 1), ('lungmeta', 1), ('bonemeta', 1), ('brainmeta', 0)))": 1,
+            "(1, (('livermeta', 1), ('lungmeta', 1), ('bonemeta', 0), ('brainmeta', 0)))": 4,
+            "(0, (('livermeta', 0), ('lungmeta', 1), ('bonemeta', 0), ('brainmeta', 0)))": 10,
+            "(0, (('livermeta', 1), ('lungmeta', 0), ('bonemeta', 0), ('brainmeta', 0)))": 7,
+            "(1, (('livermeta', 0), ('lungmeta', 0), ('bonemeta', 0), ('brainmeta', 0)))": 50,
+            "(0, (('livermeta', 1), ('lungmeta', 1), ('bonemeta', 0), ('brainmeta', 1)))": 1,
+            "(1, (('livermeta', 0), ('lungmeta', 1), ('bonemeta', 0), ('brainmeta', 0)))": 1
+          },
+          "pM_vs_mets_potential_discrepancies_count": 72,
+          "pM_vs_mets_potential_discrepancies_sample": [
+            {
+              "patient_id": "2015-39466",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 1,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2017-48808",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 1
+            },
+            {
+              "patient_id": "2018-01778",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2018-02687",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2018-08845",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 2
+            },
+            {
+              "patient_id": "2018-11092",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2018-30115",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 1,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2018-32148",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 1,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 1
+            },
+            {
+              "patient_id": "2018-38207",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2018-38292",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2018-42224",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2018-47783",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 2
+            },
+            {
+              "patient_id": "2018-49173",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 1,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 1
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2018-61651",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 1,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2018-63375",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 1
+            },
+            {
+              "patient_id": "2019-06522",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-08117",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-10861",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-11171",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-11325",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 1,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2019-11944",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-15316",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-15583",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2019-17738",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-22778",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 1,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2019-29915",
+              "pMstage": 0,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 1,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 2
+            },
+            {
+              "patient_id": "2019-37976",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-37988",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-40732",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-40780",
+              "pMstage": 1,
+              "mets": {
+                "livermeta": 0,
+                "lungmeta": 0,
+                "bonemeta": 0,
+                "brainmeta": 0
+              },
+              "TNMstage": 4
+            }
+          ],
+          "pN_vs_LymphNode_distribution": {
+            "(1, 1)": 99,
+            "(0, 0)": 157,
+            "(2, 1)": 57,
+            "(1, 0)": 10
+          },
+          "TNM_pN_pM_distribution": {
+            "(3, 1, 0)": 80,
+            "(4, 0, 1)": 28,
+            "(2, 0, 0)": 76,
+            "(4, 2, 1)": 15,
+            "(3, 2, 0)": 42,
+            "(4, 1, 1)": 29,
+            "(1, 0, 0)": 53
+          },
+          "survival_cols_detected": [
+            "更新_OS_statue",
+            "更新_OS_a(月)",
+            "更新_DFS_statue_a",
+            "更新_DFS_a(月)"
+          ],
+          "survival_col_stats": {
+            "更新_OS_statue": {
+              "counter_top15": [
+                [
+                  0,
+                  239
+                ],
+                [
+                  1,
+                  84
+                ]
+              ],
+              "zero_count": 239,
+              "neg_count": 0
+            },
+            "更新_OS_a(月)": {
+              "counter_top15": [
+                [
+                  "66.2666666666667",
+                  3
+                ],
+                [
+                  26.9,
+                  2
+                ],
+                [
+                  "73.4333333333333",
+                  2
+                ],
+                [
+                  "68.8666666666667",
+                  2
+                ],
+                [
+                  "77.0333333333333",
+                  2
+                ],
+                [
+                  "64.6666666666667",
+                  2
+                ],
+                [
+                  72.3,
+                  2
+                ],
+                [
+                  "61.7666666666667",
+                  2
+                ],
+                [
+                  "69.9666666666667",
+                  2
+                ],
+                [
+                  "60.6333333333333",
+                  2
+                ],
+                [
+                  "69.1666666666667",
+                  2
+                ],
+                [
+                  66.9,
+                  2
+                ],
+                [
+                  "19.3333333333333",
+                  2
+                ],
+                [
+                  "19.9333333333333",
+                  2
+                ],
+                [
+                  "57.4333333333333",
+                  2
+                ]
+              ],
+              "zero_count": 0,
+              "neg_count": 0
+            },
+            "更新_DFS_statue_a": {
+              "counter_top15": [
+                [
+                  0,
+                  202
+                ],
+                [
+                  1,
+                  121
+                ]
+              ],
+              "zero_count": 202,
+              "neg_count": 0
+            },
+            "更新_DFS_a(月)": {
+              "counter_top15": [
+                [
+                  0,
+                  23
+                ],
+                [
+                  "58.0862422997947",
+                  2
+                ],
+                [
+                  "67.8767967145791",
+                  2
+                ],
+                [
+                  "63.7371663244353",
+                  2
+                ],
+                [
+                  "60.8788501026694",
+                  2
+                ],
+                [
+                  "68.9609856262834",
+                  2
+                ],
+                [
+                  "59.7618069815195",
+                  2
+                ],
+                [
+                  "68.1724845995893",
+                  2
+                ],
+                [
+                  "65.9383983572895",
+                  2
+                ],
+                [
+                  "65.3141683778234",
+                  2
+                ],
+                [
+                  19.64681724846,
+                  2
+                ],
+                [
+                  "70.5051334702259",
+                  2
+                ],
+                [
+                  "77.3716632443532",
+                  2
+                ],
+                [
+                  "6.40657084188912",
+                  2
+                ],
+                [
+                  "66.3983572895277",
+                  2
+                ]
+              ],
+              "zero_count": 23,
+              "neg_count": 0
+            }
+          },
+          "detected_surv_mapping": {
+            "os_stat": "更新_OS_statue",
+            "os_time": "更新_OS_a(月)",
+            "dfs_stat": "更新_DFS_statue_a",
+            "dfs_time": "更新_DFS_a(月)"
+          },
+          "non_numeric_or_str_surv_times": [
+            {
+              "patient_id": "2015-02447",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'93.9666666666667'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'92.6160164271047'"
+            },
+            {
+              "patient_id": "2015-26897",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'88.7333333333333'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'87.4579055441478'"
+            },
+            {
+              "patient_id": "2015-27956",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'93.1666666666667'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'91.8275154004107'"
+            },
+            {
+              "patient_id": "2015-32434",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "261.1",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'45.4702258726899'"
+            },
+            {
+              "patient_id": "2015-34932",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'63.9333333333333'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "0"
+            },
+            {
+              "patient_id": "2015-34950",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'120.333333333333'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'58.0862422997947'"
+            },
+            {
+              "patient_id": "2015-39466",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "26.9",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'14.1930184804928'"
+            },
+            {
+              "patient_id": "2016-02263",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'30.9666666666667'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "0"
+            },
+            {
+              "patient_id": "2016-10478",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "98.3",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'0.0666666666666667'"
+            },
+            {
+              "patient_id": "2016-23032",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'79.9666666666667'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "0"
+            },
+            {
+              "patient_id": "2016-24494",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "42.7",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'20.0082135523614'"
+            },
+            {
+              "patient_id": "2016-25132",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'46.2333333333333'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "0"
+            },
+            {
+              "patient_id": "2016-28117",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'73.4333333333333'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'0.0333333333333333'"
+            },
+            {
+              "patient_id": "2016-33208",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'69.5333333333333'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'68.5338809034908'"
+            },
+            {
+              "patient_id": "2016-34432",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "86.5",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'85.2566735112936'"
+            },
+            {
+              "patient_id": "2016-35697",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "87.4",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'86.1437371663244'"
+            },
+            {
+              "patient_id": "2016-37184",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'16.1666666666667'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'15.9342915811088'"
+            },
+            {
+              "patient_id": "2016-40144",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "107.9",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'95.9014373716632'"
+            },
+            {
+              "patient_id": "2016-40630",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'20.9666666666667'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'20.6652977412731'"
+            },
+            {
+              "patient_id": "2017-05941",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'68.8666666666667'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'67.8767967145791'"
+            },
+            {
+              "patient_id": "2017-14524",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'97.2666666666667'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'95.8685831622177'"
+            },
+            {
+              "patient_id": "2017-15248",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "99.6",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'98.1683778234086'"
+            },
+            {
+              "patient_id": "2017-16254",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'92.2666666666667'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'90.9404517453799'"
+            },
+            {
+              "patient_id": "2017-21407",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "68.1",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'43.4332648870637'"
+            },
+            {
+              "patient_id": "2017-24055",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'27.6666666666667'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'27.2689938398357'"
+            },
+            {
+              "patient_id": "2017-27623",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'65.0333333333333'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'64.0985626283368'"
+            },
+            {
+              "patient_id": "2017-27684",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'6.66666666666667'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'6.57084188911704'"
+            },
+            {
+              "patient_id": "2017-28230",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "'77.0333333333333'",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": "'45.2731006160164'"
+            },
+            {
+              "patient_id": "2017-28823",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "'64.6666666666667'",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'63.7371663244353'"
+            },
+            {
+              "patient_id": "2017-29336",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "65.2",
+              "更新_DFS_statue_a": 0,
+              "更新_DFS_a(月)": "'64.2628336755647'"
+            }
+          ],
+          "non_numeric_or_str_surv_times_count": 314,
+          "dfs_time_gt_os_time": [],
+          "dfs_time_eq_0_count": 23,
+          "dfs_time_eq_0_sample": [
+            {
+              "patient_id": "2015-18068",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": 95.6,
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2015-34932",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "63.9333333333333",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2016-02263",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "30.9666666666667",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2016-23032",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "79.9666666666667",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2016-25132",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "46.2333333333333",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2017-27851",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": 82.5,
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2017-27947",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": 64.9,
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2017-40015",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": 47.5,
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2018-07146",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "48.9666666666667",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2018-20122",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "19.8333333333333",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2018-42224",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "67.1666666666667",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2018-53935",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "12.6666666666667",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2018-64305",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "7.03333333333333",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-08117",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "12.0333333333333",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-10861",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "72.6333333333333",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-17821",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "40.2666666666667",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 0,
+              "TNMstage": 3
+            },
+            {
+              "patient_id": "2019-23208",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": 16.6,
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-38751",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "8.26666666666667",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2019-66795",
+              "更新_OS_statue": 0,
+              "更新_OS_a(月)": "67.7333333333333",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2020-17604",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "39.7333333333333",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 0,
+              "TNMstage": 2
+            },
+            {
+              "patient_id": "2020-18643",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": 37.8,
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2020-43102",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": "15.4666666666667",
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            },
+            {
+              "patient_id": "2020-49470",
+              "更新_OS_statue": 1,
+              "更新_OS_a(月)": 26.4,
+              "更新_DFS_statue_a": 1,
+              "更新_DFS_a(月)": 0,
+              "pMstage": 1,
+              "TNMstage": 4
+            }
+          ],
+          "os_time_eq_0": [],
+          "os_stat_1_and_dfs_stat_0": []
+        },
+        "sample_rows_first_5": [
+          {
+            "_excel_row": 3,
+            "patient_id": "2015-02447",
+            "slide_id": "2015-02447005",
+            "section_index": "005",
+            "EMR": 0,
+            "Age50": 0,
+            "Gender": 1,
+            "Location": 1,
+            "Perineuralinvasion": 1,
+            "TD": 0,
+            "BRAFtest": 0,
+            "KRASstaus": 1,
+            "NRASstaus": 0,
+            "MMRMSItest": 1,
+            "pNstage": 1,
+            "pMstage": 0,
+            "TNMstage": 3,
+            "LymphNode": 1,
+            "livermeta": 0,
+            "lungmeta": 0,
+            "bonemeta": 0,
+            "brainmeta": 0,
+            "更新_OS_statue": 0,
+            "更新_OS_a(月)": "93.9666666666667",
+            "更新_DFS_statue_a": 0,
+            "更新_DFS_a(月)": "92.6160164271047"
+          },
+          {
+            "_excel_row": 4,
+            "patient_id": "2015-02447",
+            "slide_id": "2015-02447006",
+            "section_index": "006",
+            "EMR": 0,
+            "Age50": 0,
+            "Gender": 1,
+            "Location": 1,
+            "Perineuralinvasion": 1,
+            "TD": 0,
+            "BRAFtest": 0,
+            "KRASstaus": 1,
+            "NRASstaus": 0,
+            "MMRMSItest": 1,
+            "pNstage": 1,
+            "pMstage": 0,
+            "TNMstage": 3,
+            "LymphNode": 1,
+            "livermeta": 0,
+            "lungmeta": 0,
+            "bonemeta": 0,
+            "brainmeta": 0,
+            "更新_OS_statue": 0,
+            "更新_OS_a(月)": "93.9666666666667",
+            "更新_DFS_statue_a": 0,
+            "更新_DFS_a(月)": "92.6160164271047"
+          },
+          {
+            "_excel_row": 5,
+            "patient_id": "2015-02447",
+            "slide_id": "2015-02447007",
+            "section_index": "007",
+            "EMR": 0,
+            "Age50": 0,
+            "Gender": 1,
+            "Location": 1,
+            "Perineuralinvasion": 1,
+            "TD": 0,
+            "BRAFtest": 0,
+            "KRASstaus": 1,
+            "NRASstaus": 0,
+            "MMRMSItest": 1,
+            "pNstage": 1,
+            "pMstage": 0,
+            "TNMstage": 3,
+            "LymphNode": 1,
+            "livermeta": 0,
+            "lungmeta": 0,
+            "bonemeta": 0,
+            "brainmeta": 0,
+            "更新_OS_statue": 0,
+            "更新_OS_a(月)": "93.9666666666667",
+            "更新_DFS_statue_a": 0,
+            "更新_DFS_a(月)": "92.6160164271047"
+          },
+          {
+            "_excel_row": 6,
+            "patient_id": "2015-02447",
+            "slide_id": "2015-02447008",
+            "section_index": "008",
+            "EMR": 0,
+            "Age50": 0,
+            "Gender": 1,
+            "Location": 1,
+            "Perineuralinvasion": 1,
+            "TD": 0,
+            "BRAFtest": 0,
+            "KRASstaus": 1,
+            "NRASstaus": 0,
+            "MMRMSItest": 1,
+            "pNstage": 1,
+            "pMstage": 0,
+            "TNMstage": 3,
+            "LymphNode": 1,
+            "livermeta": 0,
+            "lungmeta": 0,
+            "bonemeta": 0,
+            "brainmeta": 0,
+            "更新_OS_statue": 0,
+            "更新_OS_a(月)": "93.9666666666667",
+            "更新_DFS_statue_a": 0,
+            "更新_DFS_a(月)": "92.6160164271047"
+          },
+          {
+            "_excel_row": 7,
+            "patient_id": "2015-18068",
+            "slide_id": "2015-18068001",
+            "section_index": "001",
+            "EMR": 1,
+            "Age50": 0,
+            "Gender": 0,
+            "Location": 1,
+            "Perineuralinvasion": 0,
+            "TD": 0,
+            "BRAFtest": 1,
+            "KRASstaus": 0,
+            "NRASstaus": 1,
+            "MMRMSItest": 0,
+            "pNstage": 0,
+            "pMstage": 1,
+            "TNMstage": 4,
+            "LymphNode": 0,
+            "livermeta": 1,
+            "lungmeta": 0,
+            "bonemeta": 0,
+            "brainmeta": 0,
+            "更新_OS_statue": 0,
+            "更新_OS_a(月)": 95.6,
+            "更新_DFS_statue_a": 1,
+            "更新_DFS_a(月)": 0
+          }
+        ]
+      }
+    }
+  ]
+}

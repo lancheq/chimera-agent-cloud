@@ -1,0 +1,67 @@
+You are executing Graduation Thesis Task 01 ("真实错误病例归因分析" / Real Historical Error Case Attribution Analysis) as an academic researcher using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/home/hedongze/nras_research`
+Read-only historical artifact source: `/home/hedongze/CHIMERA-agent`
+
+HARD SAFETY & ISOLATION RULES:
+1. `/home/hedongze/CHIMERA-agent` is STRICTLY READ-ONLY. Never write, modify, touch, or delete any file inside `/home/hedongze/CHIMERA-agent`.
+2. Do NOT run any LLM / GPU inference (`127.0.0.1:8765`). Task 01 strictly reuses existing real historical run outputs and underlying patient/guideline artifacts on disk ("复用历史真实运行产物，不急着重新运行").
+3. Write ONLY your assigned disjoint Task 01 deliverables inside `/home/hedongze/nras_research`:
+   - `scripts/run_task01_t1_error_attribution.py`
+   - `experiments/task01_t1_error_attribution/t1_error_attribution_table.json`
+   - `experiments/task01_t1_error_attribution/t1_error_attribution_table.csv`
+   - `experiments/task01_t1_error_attribution/t1_error_attribution_summary.json`
+   - `reports/TASK01_T1_REAL_ERROR_ATTRIBUTION.md`
+   - `tests/test_task01_error_attribution.py`
+   Do NOT modify existing files or touch `task04` files (another parallel worker is running Task 04).
+4. Anonymization & privacy guard: Use ONLY existing pseudo/anonymized identifiers (`PT-pseudo_...`, `T1-E01..03`, `P0B-...`, or clean slot IDs `T1-ERR-01..30`) and NEVER output any raw real hospital MRN or NRAS `YYYY-NNNNN` `patient_id`.
+
+RESEARCH CONTEXT & OBJECTIVE:
+We are separating Graduation Thesis scientific research from CHIMERA competition engineering.
+Previous CHIMERA mechanisms on T1 (prostate biopsy decision, 91 cases) plateaued:
+- Fixed Plan: 64/91 (`TP=55, FN=1, FP=26, TN=9`)
+- Adaptive Plan: 64/91 (`TP=55, FN=1, FP=26, TN=9`, 24 shared errors + 3 only_fixed + 3 only_adaptive = 30 union error cases)
+- Free Reflection / Challenge Final Profile ReAct: 63/91 (`output/challenge_final_profile_20261204`)
+- Fixed-evidence Reflection on historical errors: 0/3 decision correction (`output/a_t1_reflection_exploratory_20261202`), 0/5 on 10-case redecision (`output/a_t1_reflection_redecision_20261203`), and 1 right-to-wrong regression without programmatic condition check (`output/a_t1_reflection_grounding_20261203`)
+- C-line Guideline RAG optimization: 22/30 on both old/new KB, 0 decision flips (`output/c_evidence_consumption_pilot_20261201` / `output/c_c02_live_consumption_20261201`)
+- P0 42 patient-level new independent cases under plain ReAct: 24/42 (`output/p0_development_20261206`)
+
+Our core Graduation Thesis scientific questions are:
+(Q1) How do evidence defects lead to clinical decision errors in T1, and what exact proportions fall into missing evidence vs retrieval omission vs guideline misuse vs temporal/multi-source contradiction vs post-evidence reasoning/anchoring?
+(Q2) Among cases with unretrieved patient reports, in how many cases does the unretrieved report ACTUALLY contain decision-flipping / branch-blocking facts ("决策影响型缺失") vs unretrieved reports that are empty or clinically non-flipping ("非决策影响型缺失")?
+(Q3) Why did model re-decision / Reflection still fail even after seeing evidence or receiving general critique?
+
+STEP-BY-STEP EXECUTION REQUIREMENTS:
+1. First inspect the real historical T1 artifacts on `/home/hedongze/CHIMERA-agent/output/`:
+   - `output/a_attribution_20261122/{attribution_30.json, ledger.json, attribution_summary.json, build_ledger.py, build_attribution.py}`
+   - `output/s4_shared_plan_performance_20261115_v2r1/` & `output/s4_v2r1_deployment_20261115_122757/analysis/analysis.json` (and locate the underlying T1 91-case clinical/patient source JSONs referenced by those runs so you can inspect BOTH what the agent saw AND what actually existed in the unretrieved reports!)
+   - `output/challenge_final_profile_20261204/` (check T1 63/91 decisions and overlap with the 30 errors in `s4_v2r1`)
+   - `output/a_t1_reflection_exploratory_20261202/`, `output/a_t1_reflection_grounding_20261203/`, `output/a_t1_reflection_redecision_20261203/`
+   - `output/p0_development_20261206/` (check the 42 patient-level ReAct cases `24/42` -> 18 natural ReAct errors as an independent cross-check cohort!)
+
+2. Build a clean, deterministic, reproducible Python analysis script `scripts/run_task01_t1_error_attribution.py` (importable on standard Python 3.9+ stdlib so tests run both on server and macOS!) that:
+   - Extracts and cross-links ALL 30 union error cases in the 91-case T1 real benchmark (across Fixed Plan 64/91, Adaptive Plan 64/91, and Challenge Final Profile 63/91 — include any additional error cases from the 63/91 run so the union over all three 91-case runs is 100% covered!), PLUS summarizes the 13 real Reflection evaluation cases (`3 + 10`) and 18 P0 natural ReAct patient-level errors as supplementary mechanistic cohorts.
+   - For EVERY error case in the 91-case T1 union error set, inspects:
+     (a) Ground-truth label (`yes` vs `no`), clinical risk group / scenario (initial biopsy suspicion vs prior negative biopsy vs prior confirmed PCa / active surveillance / staging), and agent predictions + reasoning text across runs;
+     (b) Retrieved tool sequence vs unretrieved patient sections, AND inspects the actual underlying patient data in unretrieved sections to verify whether unretrieved reports actually contained decisive counter-evidence (e.g., prior confirmed histology / Gleason grade, PSA decline / benign trend, low PSAD <0.10/<0.15, negative/low PI-RADS 1-2, clinical staging note);
+     (c) Guideline retrieval chunks delivered to the model vs applicable guideline condition/exception branch;
+     (d) Assigns a primary error category AND optional secondary contributing category under a rigorous 5-class academic taxonomy:
+         - `E1_DECISION_IMPACTING_MISSING_EVIDENCE`: Critical patient report/field was NOT acquired (due to tool selection omission, budget exhaustion, or premature stop), AND inspecting the underlying record confirms that the unretrieved report contains concrete counter-evidence/exception facts that could block or flip the erroneous decision. (Sub-track `E1_non_impacting_unretrieved`: cases where a tool went uncalled, yet the underlying unretrieved section has NO counter-evidence — in those cases, `E1` is NOT the true root cause!)
+         - `E2_GUIDELINE_RETRIEVAL_OR_APPLICABILITY_MISMATCH`: Agent failed to retrieve the right guideline branch or applied primary-biopsy triggers to an out-of-scope clinical population (e.g., already biopsy-confirmed PCa needing staging/treatment rather than repeat diagnostic biopsy, or active surveillance / post-negative-biopsy rule mismatch).
+         - `E3_CONDITION_MISUSE_OR_UNKNOWN_AS_SATISFIED`: Applicable guideline rule requires conjunctive/threshold/exception conditions (e.g., PSAD threshold, PI-RADS 3 conditional branch, life expectancy/comorbidity, family history), and the agent either misapplied thresholds or treated UNKNOWN/missing condition values as supporting biopsy ("将证据缺失当条件满足/不成立", ProofWriter 3-valued defect).
+         - `E4_TEMPORAL_OR_MULTISOURCE_CONTRADICTION`: Patient record contains longitudinal or multi-source tension (e.g., PSA declining from peak or fluctuating, older vs newer MRI/biopsy report, conflicting status across notes/labs) and the agent misread the temporal trajectory or picked an outdated/conflicting value.
+         - `E5_POST_EVIDENCE_REASONING_OR_ANCHORING_FAILURE`: Agent ALREADY retrieved all decisive counter-evidence AND applicable scope facts (e.g., explicitly saw prior confirmed PCa or benign/low-risk profile in retrieved text), yet still defaulted to defensive over-biopsy (`FP: label=no, pred=yes`) or failed to flip during Reflection due to J0 anchoring / citation-patch rejection.
+   - Note: Also keep an honest methodological eye on potential **Label / Clinical Intent Ambiguity** (e.g., cases where clinical confirmation vs repeat biopsy intent itself is borderline in competition GT, as previously noted in CHIMERA's B/A audit) — flag those transparently as a cross-cutting `label_or_intent_borderline_flag` rather than hiding them!
+   - Embeds the distilled anonymized case-level factual digest inside `experiments/task01_t1_error_attribution/t1_error_attribution_table.json` (and `.csv`) so that downstream local verification on macOS works standalone even without `/home/hedongze/CHIMERA-agent` mounted!
+
+3. Write `reports/TASK01_T1_REAL_ERROR_ATTRIBUTION.md` (in clear academic Chinese, rigorous tables, exact numbers, zero handwaving):
+   - **一、数据来源与分析口径**：Exact historical runs reused (`Fixed 64/91`, `Adaptive 64/91`, `Final Profile ReAct 63/91`, union error denominator, plus Reflection `3+10` and P0 `24/42` cross-check). Highlight the striking structural asymmetry (`TP=55/56` vs `FP=26/35` -> >90% of T1 errors are False Positives where `GT=no` and the agent over-recommends biopsy!).
+   - **二、五类错误归因体系与发生频率统计**：Primary & secondary error frequency table, cross-tabulated by arm (`Fixed`, `Adaptive`, `ReAct 63/91`), plus the crucial split between **"未取栏目确实含关键反例证据（真正影响决策的缺失）"** vs **"未取栏目不含翻转证据 / 已取齐证据仍误判"**.
+   - **三、逐例真实错例归因总表**：Full table of all union error cases (anonymized pseudo-ID, GT, predictions across 3 runs, retrieved vs unretrieved sections, underlying unretrieved key fact check, primary/secondary error codes, concise clinical mechanism).
+   - **四、五类典型真实代表病例深度剖析**：Pick 5 concrete real cases (one per category E1–E5, plus 1 Reflection `0/3` failure case `T1-E01/E02/E03`), showing exact initial state, retrieved evidence, hidden/ignored evidence, agent reasoning quote, and mapping directly to the 4 Graduation Thesis sub-questions!
+   - **五、对毕设核心科学问题（任务 02 与任务 03）的实证启示**：Based strictly on the empirical frequencies you just measured, tell us what mechanism Task 02 (证据缺陷识别) and Task 03 (证据恢复与防锚定重新决策) MUST solve — and what naive mechanisms would fail!
+
+4. Write `tests/test_task01_error_attribution.py` (standard `unittest`, Python 3.9 compatible, runnable offline from the generated JSON/CSV artifacts when `/home/hedongze/CHIMERA-agent` is absent) verifying:
+   - Exact case counts, confusion matrix reconciliation (`64/91`, `63/91`), taxonomy completeness, non-empty evidence grounding for every attributed error case, and ZERO raw hospital IDs / NRAS `YYYY-NNNNN` strings.
+
+5. Run `/home/hedongze/miniconda3/envs/chimera/bin/python scripts/run_task01_t1_error_attribution.py` and `/home/hedongze/miniconda3/envs/chimera/bin/python -m unittest tests/test_task01_error_attribution.py -v` and confirm 100% pass.

@@ -1,0 +1,52 @@
+You are executing the next-stage alignment and experimental harness build inside `/Users/lancheq/.gemini/antigravity/scratch/nras_data_project` (model: gpt-6.2-sol, reasoning_effort: high).
+
+Read these workspace files first:
+- `reports/chimera_thesis_status_ref.md`
+- `reports/RESEARCH_SUMMARY_INDEX.md`
+- `reports/NEXT_STAGE_RESEARCH_ENTRYPOINTS.md`
+- `scripts/run_chimera_live_agent_v2.py`
+- `scripts/run_heterogeneous_prefix_study.py`
+- `scripts/run_predictor_baselines.py`
+- `tests/test_research_pipeline.py`
+
+Hard rules:
+1. Work ONLY inside `/Users/lancheq/.gemini/antigravity/scratch/nras_data_project`. NEVER touch `/Users/lancheq/Desktop` or `data/processed/*` or `/home/hedongze/CHIMERA-agent`.
+2. Keep `guideline_decision` and `multimodal_wsi_agent` strictly `BLOCKED`. Never use `patient_id`, `slide_id`, `liver_meta_raw`, `lung_meta_raw`, `bone_meta_raw`, `brain_meta_raw`, `os_*`, or `dfs_*` as input features.
+3. Privacy & leakage guard: NEVER print or write raw `patient_id` strings into any report, log, or experiment output artifact. Use anonymized tokens (`os_f0_01`..`os_f0_46`).
+4. Make `scripts/run_os_fold0_four_arm_study.py` cleanly importable on macOS Python 3.9 stdlib (lazy/optional import of `numpy`/`sklearn`/`transport`), while using `sklearn` + CHIMERA `transport.Backend` (`http://127.0.0.1:8765`, `model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf`, `temperature=0`, `seed=319`, `enable_thinking=False`, native token counting) when executed on the GPU server (`hedongze-server`).
+
+Selected Adjustment Direction & Deliverables to implement and verify locally:
+1. `reports/THESIS_AND_NRAS_NEXT_ROADMAP.md`:
+   - Clear, concise unified next-step roadmap covering BOTH:
+     - **Track 1 (Original CHIMERA T1 Thesis Line):** Exact remaining scope (`Predictor dynamic evidence acquisition` & `CASE-RAG post-first-return overlap ablation` in `main_predictor_case_rag.md`, keeping frozen assets untouched and clinical C-layer gated).
+     - **Track 2 (New NRAS/CRC Adaptation Line — Chosen Immediate Execution Direction):** Focus on `os_prognosis` (60-month landmark, full Fold 0 eligible cohort `n=46` / `n=44` excl. 2 calendar outliers, strictly trained on Folds 1–4 with zero Fold-0 leakage) to directly test CHIMERA's core research question across a second cancer domain:
+       - **Arm 1 (`react_direct`)**: Plain ReAct (v2 governance fixes: unverified code warnings, P(positive_class), anti-duplicate guard), budget=2 (or configurable `--budget`, default 2 where staging+pathology peaked in both CoxPH and k-NN!).
+       - **Arm 2 (`react_plus_predictor_ref`)**: Same ReAct loop + after each tool acquisition (or before terminal decision), inject the Folds 1–4 trained missingness-aware Predictor (`lr_missing_ind_cal` or `hgb_native_nan_states_cal`, fed ONLY via the live `ObservationLedger`!) calibrated probability `p_os_60m` as an advisory reference in the view (35B keeps final decision authority — NO forced override!).
+       - **Arm 3 (`react_plus_predictor_override`)**: Deterministic decision override using the exact same Folds 1–4 missingness-aware Predictor on Arm 1's `ObservationLedger` (zero extra LLM calls!), enabling exact paired complementarity & override-risk accounting (`both_right`, `llm_only_right`, `predictor_only_right`, `override_gain`, `override_harm`!).
+       - **Arm 4 (`react_plus_case_rag_ref`)**: Independent single-component ablation (NOT mixed with Predictor!) injecting Top-5 `StructuredSimilarityRetriever` historical neighbors strictly from Folds 1–4 ONLY AFTER at least 1 clinical tool returns (solving CHIMERA's "0/91 prompt-only overlap" lesson!) with neutral train-pool 60m outcome rate & explicit anchoring warning.
+     - Explicit gating table separating what runs NOW (provisional dev experiments) vs what remains BLOCKED until `PENDING_CONFIRMATION_QUESTIONS.md` is answered.
+
+2. `scripts/run_os_fold0_four_arm_study.py`:
+   - Full, clean, production-grade experiment runner supporting:
+     - `--budget` (default `2`), `--limit` (default `None` -> all eligible Fold 0 OS 60m patients, `n=46` all / `n=44` excl. calendar outliers), `--exclude-outliers` (bool flag or report BOTH all `n=46` and clean `n=44` subsets in the summary!), `--predictor-arm` (default `hgb_native_nan_states_cal`, plus also compute `lr_missing_ind_cal` offline on the exact same Arm 1 ledgers for complete comparison!), `--dry-run` (runs a deterministic mock LLM backend locally on Mac Python 3.9 without requiring `sklearn` or server GPU so we can test the full 4-arm pipeline end-to-end!).
+   - Strict Folds 1–4 fitting:
+     - Fits missingness-aware heterogeneous-prefix Predictors (`lr_missing_ind_cal` & `hgb_native_nan_states_cal`, with inner 3-fold patient-grouped Platt calibration) **strictly on Folds 1–4** (`set(train_ids).isdisjoint(set(fold0_ids))`), asserting zero Fold-0 overlap.
+     - Builds `StructuredSimilarityRetriever` **strictly on Folds 1–4** eligible OS patients (`forbidden_eval_ids=fold0_all`).
+   - Exact metrics & paired accounting saved to `experiments/os_fold0_four_arm/four_arm_summary.json` and anonymized traces `experiments/os_fold0_four_arm/four_arm_traces.jsonl` (ZERO raw `patient_id` strings!):
+     - Per-arm (`react_direct`, `react_plus_predictor_ref`, `react_plus_predictor_override_hgb`, `react_plus_predictor_override_lr`, `react_plus_case_rag_ref`): `n`, `AUROC`, `AUPRC`, `Accuracy`, `Balanced Accuracy`, `Macro-F1`, `Brier`, `ECE5`, `abstain_unknown`, `mean_returned_tools`, `mean_failed_tools`, `natural_audit_flagged_cases`, `braf_hallucinations`, `requests`, `input_tokens`, `output_tokens`, `wall_seconds`.
+     - Paired comparison vs `react_direct`: `both_right`, `arm_only_right` (gain), `direct_only_right` (harm/regression), `net_correct_delta`, `decision_flip_count`, and explicit calibration delta (`brier_delta`).
+     - Separate breakdown for `all_eligible` (`n=46`) and `excluding_calendar_outliers` (`n=44`).
+   - Also auto-renders a clean markdown report `reports/OS_FOLD0_FOUR_ARM_REPORT.md` when run in live mode (NOT overwritten by `--dry-run` unless `--output-dir` is specified).
+
+3. `tests/test_four_arm_study.py`:
+   - Thorough `unittest` suite runnable on macOS `/usr/bin/python3` (Python 3.9 stdlib only, zero `sklearn`/GPU needed!) verifying:
+     - `--dry-run` executes cleanly end-to-end into a temporary directory;
+     - Strict Folds 1–4 vs Fold 0 patient disjointness;
+     - Predictor bridge receives ONLY `ObservationLedger` observed features (never `patient_id`, never `os_*`/`dfs_*`/`organ_meta`);
+     - Arm 4 (`react_plus_case_rag_ref`) does NOT retrieve at `prompt_only` (waits until >=1 tool returns!) and NEVER returns any Fold-0 patient;
+     - Paired gain/harm/flip accounting and Brier/AUROC/ECE5 calculations are exact;
+     - Output JSON/JSONL contains ZERO raw `patient_id` strings!
+
+After writing all 3 deliverables, run:
+- `/usr/bin/python3 -m unittest discover -s tests -p "test_*.py" -v`
+Confirm ALL existing 30 tests + all new `test_four_arm_study.py` tests pass with 0 failures and `data/processed/*` SHA-256 unchanged. Then return a concise summary.

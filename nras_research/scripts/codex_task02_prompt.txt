@@ -1,0 +1,103 @@
+You are executing Graduation Thesis Task 02 ("证据缺陷识别方法研究" / Clinical Guideline Evidence Defect & Decision-Impacting Missingness Identification Study) as an academic researcher using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/home/hedongze/nras_research`
+Read-only historical & guideline source: `/home/hedongze/CHIMERA-agent`
+
+HARD SAFETY & ISOLATION RULES:
+1. `/home/hedongze/CHIMERA-agent` and `data/processed/*` are STRICTLY READ-ONLY. Never write, modify, or touch any file inside `/home/hedongze/CHIMERA-agent` or `data/processed/*`.
+2. Write ONLY inside `/home/hedongze/nras_research`, creating clean modular code & Task 02 deliverables (and keeping all existing `task01`, `task04`, and `nras_adapter` files/tests intact!):
+   - Reusable package for Task 02 & Task 03:
+     - `src/thesis_methods/__init__.py`
+     - `src/thesis_methods/guideline_engine.py` (Verified EAU 2025 explicit population router, three-valued condition table, and counterfactual branch-impact analyzer)
+     - `src/thesis_methods/defect_detectors.py` (All compared defect identification baselines + proposed method + LLM interface via `/home/hedongze/CHIMERA-agent/experiments/thesis/transport.py` with stdlib `--dry-run` fallback)
+   - Experiment runner & artifacts:
+     - `scripts/run_task02_defect_identification.py`
+     - `experiments/task02_defect_identification/task02_benchmark_cases.json` (self-contained anonymized benchmark digest so macOS offline tests run without `/home/hedongze/CHIMERA-agent`!)
+     - `experiments/task02_defect_identification/task02_controlled_results.json`
+     - `experiments/task02_defect_identification/task02_historical91_results.json`
+     - `experiments/task02_defect_identification/task02_summary.json`
+     - `reports/TASK02_EVIDENCE_DEFECT_IDENTIFICATION_REPORT.md`
+     - `tests/test_task02_defect_identification.py`
+3. Anonymization & privacy guard: NEVER output any raw hospital MRN or NRAS `YYYY-NNNNN` `patient_id` anywhere. Use only existing pseudo-IDs (`PT-pseudo_...`, `P0D-...`, `SEALED-...`, `T2-CASE-...`).
+4. Live LLM calls MUST use the local loop server `http://127.0.0.1:8765` (`model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf`, `temperature=0`, `seed=319`, `enable_thinking=False`, serial execution, native token accounting via `/home/hedongze/CHIMERA-agent/experiments/thesis/transport.py`).
+
+FIRST READ THESE FILES TO GROUND EVERYTHING IN REAL VERIFIED ASSETS:
+- `/home/hedongze/nras_research/reports/TASK01_T1_REAL_ERROR_ATTRIBUTION.md`
+- `/home/hedongze/nras_research/experiments/task01_t1_error_attribution/t1_error_attribution_table.json`
+- `/home/hedongze/CHIMERA-agent/output/t1_supplement_resume_20261207/guide/eligible_scope.json`
+- `/home/hedongze/CHIMERA-agent/experiments/p0/cases.py`
+- `/home/hedongze/CHIMERA-agent/experiments/p0/kb.py`
+- `/home/hedongze/CHIMERA-agent/experiments/p0/checks.py`
+- `/home/hedongze/CHIMERA-agent/output/full_integrate_20261206/report.md`
+- `/home/hedongze/CHIMERA-agent/output/full_integrate_20261206/natural_pair/evaluation.json`
+- `/home/hedongze/CHIMERA-agent/output/t1_supplement_20261207/case_accept/case_dispositions.json`
+
+CORE SCIENTIFIC MOTIVATION FROM TASK 01 & HISTORICAL EXPERIMENTS:
+1. Task 01 proved that across 91 real T1 cases (32 union error cases, 82 wrong predictions, 97.56% FP over-biopsy):
+   - **E2 (Population / Branch Misrouting, 31.71% primary + 43 secondary)** + **E3 (Threshold Misuse / Treating UNKNOWN as Satisfied, 29.27%)** account for **60.98%** of all errors! Specifically, 27/32 error cases are *already biopsy-confirmed PCa* (`known_cancer` / active surveillance / post-diagnosis staging), yet the agent applied *initial diagnostic biopsy* rules (`PSA + PI-RADS 4/5 -> biopsy`).
+   - **Not all missing fields affect the decision**: across 65 wrong runs with uncalled authorized sections, **0/65** uncalled authorized sections had branch-blocking facts, whereas **13/82 (`E1`)** lacked genuinely branch-blocking facts (e.g., prior Gleason Grade Group `GG3–5` vs low-risk `GG1` AS, or prior notes).
+2. Furthermore, in CHIMERA's `full_integrate_20261206` (`68` natural patient-level cases), naive condition checking suffered **11–17 right-to-wrong regressions (`对转错`, mostly false `UNKNOWN` abstentions)** because it flagged *any* missing condition variable without checking whether that missing variable can actually flip the active guideline decision!
+
+METHOD DESIGN TO IMPLEMENT IN `src/thesis_methods/`:
+Design and implement a principled, modular **Counterfactual Three-Valued Guideline Defect Identification Framework (`M3_Counterfactual_ThreeValued_Detector`)** grounded in **CPGPrompt** (explicit decision tree as an *auxiliary verification representation*, NOT necessarily rigid end-to-end execution), **ProofWriter** (strict 3-valued logic: `SATISFIED`, `VIOLATED`, `UNKNOWN`, plus `CONFLICT`), and **MediQ / Sufficient Context** (counterfactual branch-impact check):
+
+1. **Stage 1 — Population & Clinical Intent Router (`PopulationGate`)**:
+   Determines patient clinical pathway from observed record (both structured Extraction and LLM-assisted / rule-verified extraction from clinical prose):
+   - `INITIAL_DIAGNOSTIC` (biopsy-naive suspicion)
+   - `REPEAT_POST_NEGATIVE` (prior negative biopsy, persistent suspicion)
+   - `KNOWN_CANCER_SURVEILLANCE` (biopsy-confirmed low/favorable-intermediate PCa on active surveillance, evaluating surveillance/confirmatory biopsy triggers vs protocol stability)
+   - `KNOWN_CANCER_CONFIRMED_MANAGEMENT` (biopsy-confirmed high-grade `GG3–GG5` / `Gleason >= 4+3` or advanced PCa where repeat diagnostic biopsy is redundant unless an explicit management-changing indication exists — directly capturing the Section 三 pathology-grade mechanism and Task 01's E1/E2/E5 cases!)
+   - `LIMITED_LIFE_EXPECTANCY_STOP` (screening/early diagnosis stop boundary when life expectancy / performance status contraindicates benefit)
+   Detects **`DEFECT_E2_POPULATION_MISMATCH`** whenever initial judgment `J0` invokes rules/rationale from the wrong population pathway!
+
+2. **Stage 2 — Three-Valued Condition & Temporal/Source Conflict Evaluator (`ThreeValuedConditionTable`)**:
+   Grounded strictly in the verified EAU 2025 T1 rule set (`PI-RADS 4-5` positive MRI biopsy; `PI-RADS 1-2` low-suspicion deferral requiring `PSAD < 0.20 AND normal DRE AND negative family_history` vs `PSAD >= 0.20` risk; `PI-RADS 3` indeterminate branch where `PSAD < 0.10` + clean co-factors permits deferral whereas `0.10–0.15 / >=0.15` or abnormal DRE modifies action; `repeat_biopsy` branch; `known_cancer` pathology-grade & progression/AS comparability conditions; dual-source conflict & PSA longitudinal slope/drop tension):
+   - Evaluates each condition in `{SATISFIED, VIOLATED, UNKNOWN, CONFLICT}` (never collapsing `UNKNOWN` into `VIOLATED` or `SATISFIED`!).
+   - Detects:
+     - **`DEFECT_E3_THRESHOLD_OR_THREE_VALUED_MISUSE`** (e.g., citing wrong cutoff like 0.15 as mandatory trigger where rule does not support it, or asserting a conjunctive branch when a required condition is `UNKNOWN` or `VIOLATED`);
+     - **`DEFECT_E4_TEMPORAL_OR_SOURCE_CONFLICT`** (same-timestamp dual-source contradiction, or `J0` claiming "rapid recent PSA rise" when longitudinal sequence shows recent decline/plateau e.g. `23.5 -> 21.0` or `<0.2 ng/mL` over >12 months);
+     - **`DEFECT_E5_OBSERVED_COUNTEREVIDENCE_IGNORED`** (all decisive facts blocking `J0` are ALREADY `SATISFIED/VIOLATED` in observed context, e.g., observed `GG4` confirmed cancer or observed full deferral criteria, yet `J0` outputs the opposite action!).
+
+3. **Stage 3 — Counterfactual Branch-Impact Missingness Discriminator (`CounterfactualImpactAnalyzer`)**:
+   For EVERY currently `UNKNOWN` clinical/pathology variable $X_j \in U$:
+   - Enumerates admissible clinical domain values $v \in \text{Dom}(X_j)$ consistent with already-observed structural facts;
+   - Computes the guideline-supported action set $\mathcal{A}(S \cup \{X_j = v\})$ across assignments (including joint check when multiple conjunctive slots on the same candidate branch are `UNKNOWN`, e.g., if `PI-RADS=2, PSAD=0.12` and BOTH `dre` and `family_history` are `UNKNOWN`, both are jointly capable of completing the deferral branch, whereas if `PI-RADS=2, PSAD=0.24 >= 0.20`, the low-suspicion deferral branch is ALREADY `VIOLATED`, so missing `family_history` CANNOT activate deferral -> `NON_IMPACTING`!! Similarly, if `PI-RADS=5` in `INITIAL_DIAGNOSTIC`, positive-MRI biopsy branch is ALREADY `SATISFIED`, so missing `family_history` or `psad` is `NON_IMPACTING`!! And in `KNOWN_CANCER` where `prior_biopsy_positive=True` but `prior_gleason_grade` is `UNKNOWN`, `GG1` vs `GG4` flips between active-surveillance evaluation vs already-confirmed high-grade staging -> `prior_gleason_grade` IS `DECISION_IMPACTING`!!).
+   - Explicitly classifies each missing variable $X_j$ into:
+     - **`DECISION_IMPACTING_MISSING`** (can flip/block the current decision or resolve `UNKNOWN` into a supported action — prioritized by minimum query set size to reach sufficient context!)
+     - **`NON_IMPACTING_MISSING`** (cannot change the guideline-supported decision under current observed facts — MUST NOT trigger false defect alarms, wasted tool calls, or false `UNKNOWN` abstentions!)
+
+TWO EXPERIMENTAL TRACKS TO EXECUTE (Approved Option A):
+
+### Track 2A: Controlled Quantitative Evaluation on Patient-Level EAU 2025 Benchmark (with Strict Dev / Sealed-Heldout Reporting!)
+1. Build the benchmark dataset cleanly from verified assets:
+   - **Cohort 2A-Natural68**: All **68 natural patient-level cases** + their real historical 35B `Baseline J0` outputs and partial observation views from `/home/hedongze/CHIMERA-agent/output/full_integrate_20261206/natural_pair/evaluation.json` (mark which belong to P0-dev `n=42` vs extended `n=26`).
+   - **Cohort 2A-Sealed & MultiBranch Pathology-Grade Suite (`n=36`)**:
+     - Include the verified patient-level sealed cases from `output/t1_supplement_20261207/case_accept/` (`A_sealed` / `scope_sealed` / `B_v2` patient-level items) PLUS a balanced **16-case Controlled Pathology-Grade & Missingness Discrimination Suite** explicitly covering the advisor's & Section 三's core scenarios (e.g., `known_cancer` with hidden `prior_gleason_grade` [`GG1` vs `GG4`], `initial_biopsy` with decision-impacting vs non-impacting missing `family_history` / `psad` / `dre`, `repeat_biopsy` threshold boundary, and temporal PSA drop/plateau tension), where initial `J0` is generated by live `Qwen3.6-35B` on the initial partial view!
+   - Every case has exact ground-truth labels for:
+     (i) Whether `J0` has an evidence/decision defect (`has_defect: bool`),
+     (ii) Exact defect category (`E1..E5` or `NONE`),
+     (iii) For every missing variable in the case's initial view, whether it is truly `decision_impacting` vs `non_impacting`!
+
+2. Compare **4 Defect Identification Methods** on the EXACT SAME `J0` + partial observation views:
+   - **`M0_LLM_Free_Critique`** (Live `Qwen3.6-35B`: historical Reflection-style prompt asking the model to inspect current evidence + `J0`, judge whether `J0` has omitted conditions/errors, and list which missing fields must be fetched)
+   - **`M1_Naive_Rule_Completeness_Check`** (Checks EAU 2025 rules but flags ANY unobserved variable mentioned in candidate rules as a defect without counterfactual branch-impact filtering — quantifying the over-flagging / false-alarm mechanism behind `full_integrate`'s 11 right-to-wrong regressions!)
+   - **`M2_CPGPrompt_Direct_Tree_Check`** (Live `Qwen3.6-35B` converts clinical prose into fixed tree JSON slots + rigid single-tree execution check, without three-valued counterfactual distinction or temporal/conflict check — testing honestly where CPGPrompt-style tree extraction already works well and where prose ambiguity / missingness / conflict trips it up!)
+   - **`M3_Proposed_Counterfactual_ThreeValued_Detector`** (Our proposed 3-stage method: LLM/structured hybrid fact extraction verified against raw delivered text + `PopulationGate` + `ThreeValuedConditionTable` + `CounterfactualImpactAnalyzer`).
+
+3. Report exact metrics (overall AND split by `Natural68` vs `Sealed_MultiBranch36`):
+   - **Case-Level Defect Detection**: Precision, Recall, F1, Specificity, and **False-Positive Rate (FPR on clean/sufficient `J0` cases!)**
+   - **Missing-Field Impact Discrimination** (across all unobserved patient fields!): Precision, Recall, F1, and **Non-Impacting Missingness False-Alarm Rate** (how often a method tells the agent to fetch a missing field that CANNOT change the decision!)
+   - **Fine-Grained Defect Type Attribution Accuracy** (`E1`, `E2`, `E3`, `E4`, `E5`) & LLM token/request cost.
+
+### Track 2B: Retrospective Defect Detection Validation on All 91 Real Historical T1 Cases (`32` Union Error Cases + `59` All-Correct Cases)
+- Load all **91 real historical T1 cases** across `Fixed (64/91)`, `Adaptive (64/91)`, and `Final Profile ReAct (63/91)` (`273` real historical run judgments: `82` erroneous judgments + `191` correct judgments, strictly read-only, ZERO fabricated out-of-permission fetches!).
+- Run the deterministic/hybrid defect identification check (`M1_Naive_Completeness` vs `M3_Proposed_Counterfactual_ThreeValued`, plus `M0_LLM_Free_Critique` on a stratified paired subset or full 32 union error cases + matched correct controls) on the exact historical delivered view + `J0` rationale:
+  - Report **Recall on the 82 real erroneous judgments (and 32 union error cases)** broken down by Task 01's ground-truth categories (`E1`, `E2`, `E3`, `E4`, `E5`)!
+  - Report **Alert Rate / Specificity on the 59 three-arm-correct T1 cases** (transparently separating true clean cases from cases where the historical agent guessed the right binary label despite genuinely incomplete guideline conditions).
+
+DELIVERABLES & VERIFICATION:
+1. Ensure `src/thesis_methods/` has a clean, well-documented Python API (`detect_evidence_defects(...)`, `analyze_counterfactual_impact(...)`, `evaluate_guideline_branches(...)`) so **Task 03** can import it directly without rewriting anything!
+2. Support `--dry-run` in `scripts/run_task02_defect_identification.py` (stdlib Python 3.9 compatible!) AND run the full live server evaluation with `Qwen3.6-35B`.
+3. Write `reports/TASK02_EVIDENCE_DEFECT_IDENTIFICATION_REPORT.md` in rigorous academic Chinese (method formulation, explicit comparison with CPGPrompt / MediQ / ProofWriter / Sufficient Context, full Track 2A & Track 2B tables, representative success & failure case analyses, and honest limitations).
+4. Write `tests/test_task02_defect_identification.py` verifying counterfactual impact invariance (e.g., `PI-RADS=5` -> `family_history` non-impacting; `PI-RADS=2, PSAD=0.14` -> `family_history` impacting; `known_cancer` with unknown Gleason grade -> impacting), `--dry-run` execution, artifact schema, and ZERO raw privacy ID leaks.
+5. Run both the live experiment and full `unittest` suite (`/home/hedongze/miniconda3/envs/chimera/bin/python -m unittest discover -s tests -p "test_*.py" -v`) and ensure 100% pass!
