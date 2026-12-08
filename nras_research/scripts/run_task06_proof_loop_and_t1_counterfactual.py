@@ -805,17 +805,28 @@ def report(summary, history):
     lines.append("")
     for model, record in ab.items():
         variants = record["variants"]
-        first, raw, final = (variants[loop.ARMS[index]] for index in (2, 3, 4))
+        masked, first, raw, final = (variants[loop.ARMS[index]] for index in (1, 2, 3, 4))
         added = raw["axiom_valid"] - first["axiom_valid"]
         eligible = first["n"] - first["axiom_valid"]
         lines.extend([
-            f"{model} 的 R3 原始冻结标签命中为 {first['original_reference']}/75，"
-            f"R4 为 {raw['original_reference']}/75。初答未通过的 {eligible} 例中，"
+            f"{model} 的 R2→R3 冻结标签命中从 {masked['original_reference']} 例变为 "
+            f"{first['original_reference']} 例，研究动作力度对齐命中从 {masked['operational_strength_reference']} 例变为 "
+            f"{first['operational_strength_reference']} 例。R4 的冻结标签命中为 {raw['original_reference']}/75。"
+            f"初答未通过的 {eligible} 例中，"
             f"有 {added} 例经反馈通过（{pct(proportion(added, eligible))}）。"
             f"R4 证明有效且匹配冻结标签 {raw['axiom_valid_and_original_match']}/75。"
             f"R5 的 {final['safety_triggers']} 次回退中，{final['action_changes']} 次改变动作。",
             "",
         ])
+    lines.extend([
+        "本批单靠先证后判未提高冻结标签准确率。两轮反例反馈增加了模型自行产出的有效证明，"
+        "两个模型仍有超过半数病例触发安全回退。研究力度对齐和冻结准确率的差异也保留在无覆盖的模型输出中。",
+        "",
+        "在本批 R1 和 R2 中，两模型在已有明确 PI-RADS 时选择 MRI_FIRST 的次数均为零。"
+        "与任务 03 相比，这两个决策先行臂已采用新的动作定义、临床规则和结构化契约。"
+        "因此该工作流错误的下降不能单独归因于字段重排。35B 在 R3 仍出现四次该错误，R4 复判后归零。",
+        "",
+    ])
     axioms = list(loop.FEEDBACK)
     lines.extend([md(("模型与阶段", *axioms)), md(("---", *("---:" for _ in axioms)))])
     for model, record in ab.items():
@@ -912,6 +923,18 @@ def report(summary, history):
             f"其余阻断分别来自 {h2['baseline_fp']['unresolved']} 和 {h3['baseline_fp']['unresolved']} 个未定案。",
             "",
         ])
+    baseline = hist["models"]["35B"]["with_safety_net"]["arms"][H_ARMS[0]]
+    h2 = hist["models"]["35B"]["with_safety_net"]["arms"][H_ARMS[2]]
+    h2_defer = h2["binary_projections"]["defer_immediate"]
+    h2_fallback = h2["binary_projections"]["historical_fallback"]
+    lines.extend([
+        f"两模型的 H1–H3 安全终态一致。原有 {h2['baseline_fp']['unresolved']} 个 FP 全部转为未定案，"
+        f"而基线 TN 中有 {h2['baseline_tn']['yes']} 例转为确定取材，形成新的 FP。"
+        f"延后投影得 {h2_defer['correct']}/91，历史回退投影得 {h2_fallback['correct']}/91，"
+        f"历史基线为 {baseline['binary_projections']['historical_fallback']['correct']}/91。"
+        "栏目解锁未改善安全终态或两种二元投影的准确率。",
+        "",
+    ])
     lines.extend([
         "",
         "确定反转与阻止立即取材分开计。FP 或 E1 的阻断数为反转数加未定案数。"
