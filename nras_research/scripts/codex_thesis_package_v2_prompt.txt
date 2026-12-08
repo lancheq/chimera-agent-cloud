@@ -1,0 +1,42 @@
+You are executing the final Graduation Thesis Package Integration (`v2` — integrating Deepening Tasks 05, 06, 07, and 08 into `thesis_paper/`) using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/Users/lancheq/.gemini/antigravity/scratch/nras_data_project`
+
+HARD RULES:
+1. NEVER modify `data/processed/*`, `experiments/*`, `reports/*`, `src/*`, or `tests/*`.
+2. Update ONLY:
+   - `scripts/build_thesis_figures_and_tables.py`
+   - `thesis_paper/THESIS_FORMAL_TABLES_AND_FIGURES.md`
+   - `thesis_paper/THESIS_CHAPTER_OUTLINE_AND_FORMULATION.md`
+   - `thesis_paper/tables_latex/tab*.tex` (keep `tab1_1`..`tab5_6.tex` intact and add `tab5_7.tex`..`tab5_10.tex`)
+   - `thesis_paper/figures/fig*.{svg,png}` (keep `fig1_1`..`fig5_3` intact and add `fig5_4`, `fig5_5`, `fig5_6`)
+3. Load EVERY metric in `scripts/build_thesis_figures_and_tables.py` programmatically from `experiments/task01..08/*.{json,csv,jsonl}` (zero hardcoded/guessed numbers, zero raw `YYYY-NNNNN` patient IDs or `MRN` strings!).
+
+READ FIRST:
+- `scripts/build_thesis_figures_and_tables.py`
+- `thesis_paper/THESIS_CHAPTER_OUTLINE_AND_FORMULATION.md`
+- `thesis_paper/THESIS_FORMAL_TABLES_AND_FIGURES.md`
+- `reports/TASK05_UNSTRUCTURED_PROSE_AND_MODEL_SCALE_REPORT.md` & `experiments/task05_prose_and_scale/task05_summary.json`
+- `reports/TASK06_PROOF_SELF_CORRECTION_AND_REAL_T1_COUNTERFACTUAL_REPORT.md` & `experiments/task06_proof_and_t1_counterfactual/task06_summary.json`
+- `reports/TASK07_SEMANTIC_SPAN_GROUNDING_ABLATION_REPORT.md` & `experiments/task07_span_grounding/task07_summary.json`
+- `reports/TASK08_NRAS_COST_SENSITIVE_ACQUISITION_REPORT.md` & `experiments/task08_nras_cost_pareto/task08_summary.json`
+
+NEW FORMAL TABLES & FIGURES TO ADD TO `scripts/build_thesis_figures_and_tables.py` (using the exact same clean academic color palette & macOS Chinese font config):
+1. **Tables (`THESIS_FORMAL_TABLES_AND_FIGURES.md` + `thesis_paper/tables_latex/tab5_7..5_10.tex`, verifying column count matches `col_spec` 100%)**:
+   - `表 5-7` (`tab5_7.tex`): 纯非结构化临床文本基准 `TextOnly64`（零预解析标量）跨模型规模（35B/4B）与分句句窗引文核验消融对比（汇总纯符号正则、Plain ReAct、自由反思、`G0` 一次闭树、`G1` 刚性子串、`G2a` 零请求回放、`G2b` 在线分句句窗、`G3` 靶向补抽的严格准确率、槽位 F1、槽位幻觉率、“安全且准确”联合终点、合理/假 `UNKNOWN`、P3 关键报告召回及浪费调用，含 `4B G3 vs 35B Plain ReAct +21.9 pp, p=0.0288` 与 `35B G3 vs 纯正则 +43.8 pp` / `G1 vs 正则 p=4.17e-7` / `安全且准确 45/64 vs 0/64, p=5.68e-14` 注文）。
+   - `表 5-8` (`tab5_8.tex`): 75 例同取证账本五阶段神经符号推理消融（`R1–R5`，35B 与 4B）及 EAU 2025 推荐强度三口径（冻结原标签 / 研究动作强度对齐 `74/75` / EAU 字面强度对齐 `63/75`）与自主证明收敛率对比。
+   - `表 5-9` (`tab5_9.tex`): 91 例真实历史 T1 回顾性反事实闭环验证（`H0–H3`，35B 与 4B 安全网终态及 R4 原始证明对照：28 例假阳性阻断、9 例 E1 分级找回、确定穿刺精确率 `66.7% -> 90.5%`、31 例人群重路由及 `M3` 证书节省 `38.9%` 非空档案 / `55.7%` 策略请求）。
+   - `表 5-10` (`tab5_10.tex`): NRAS 结直肠癌队列非对称临床检查成本（常规病理 $c=1$, 分子检测 $c=\rho \in \{1, 5, 10\}$）冷启动 `AUCPC`、95% 改善达标成本与部分病历分子分流对比表。
+2. **Figures (`thesis_paper/figures/fig5_4..5_6.{svg,png}`, 300-DPI, visually inspected for zero overlap & zero tofu boxes)**:
+   - `图 5-4` (`fig5_4_task05_07_prose_and_scale.{svg,png}`): 纯文本病历 `TextOnly64` 跨规模（35B/4B）与分句锚点引文核验消融图（左图对比纯正则、无核验 ReAct/反思、一次闭树 `G0`、刚性核验 `G1`、分句句窗核验 `G3` 的严格准确率与槽位幻觉率；右图展示 `G0 -> G1 -> G2a -> G2b/G3` 在“安全且准确”联合终点 `0/64 -> 45/64` 及 4B 严格准确率 `39/64 -> 47/64, p=0.0078` 上的跃升）。
+   - `图 5-5` (`fig5_5_task06_neurosymbolic_and_real_t1.{svg,png}`): 75 例公理反例自修正消融与 91 例真实 T1 反事实解锁双联图（左图展示 `R1 -> R2 -> R3 -> R4 -> R5` 在 35B/4B 上的无覆盖力度对齐准确率 `16 -> 19 -> 39/75, p=3.59e-5`、自主证明收敛率 `36%` 与 `R5 74/75`；右图展示 91 例真实 T1 `H0 -> H1 -> H2 -> H3` 假阳性从 `28` 降至 `0`、穿刺精确率 `66.7% -> 90.5%` 及 `H2` 相对 `H3` 节省 `38.9%` 档案解锁）。
+   - `图 5-6` (`fig5_6_task08_nras_cost_pareto.{svg,png}`): NRAS 非对称临床成本（$\rho=5, 10$）实耗临床成本 vs 折外 AUROC Pareto 曲线与部分病历分子送检率对比图。
+
+3. **Update `thesis_paper/THESIS_CHAPTER_OUTLINE_AND_FORMULATION.md`**:
+   - Update Chinese & English Abstract Skeletons to incorporate the strengthened findings (`TextOnly64` `35B G3 53/64` tying `G0` while cutting hallucination `52.7% -> 2.5%` and `4B G3 47/64` beating unguarded `35B 33/64, p=0.0288`; `Task 06A` pure axiom counterexample self-correction `19/75 -> 39/75, p=3.59e-5` & strength-aligned `74/75`; `Task 06B` 91 real T1 cases `38.9%` archive savings, `28/28` FP blocked, precision `66.7% -> 90.5%`, disease-state vs visit-intent insight; `Task 08` cost-sensitive NRAS molecular triage).
+   - Expand Chapter 5 outline cleanly with subsections referencing `表 5-7..5-10` and `图 5-4..5-6`, add formal **定义 11（有序分句锚点与邻句指代蕴涵核验）** and **定义 12（零答案泄露的形式公理反例反馈自修正算子）**, and enrich Chapter 6 validity/future-work discussion.
+
+VERIFICATION BEFORE EXITING:
+1. Run `/usr/bin/python3 scripts/build_thesis_figures_and_tables.py` and confirm deterministic exit 0.
+2. Run `/usr/bin/python3 -m unittest discover -s tests -p "test_*.py"` and confirm ALL **119 tests** pass (`OK`).
+3. Verify zero raw privacy ID matches (`\b20\d{2}-\d{4,6}\b` or `\bMRN\b`) across `thesis_paper/` and `scripts/build_thesis_figures_and_tables.py`, and verify all 18 `tab*.tex` column specs match their row column counts.

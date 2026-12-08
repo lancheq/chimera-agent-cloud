@@ -1,6 +1,6 @@
 # 面向临床指南决策智能体的证据缺陷识别、定向恢复与三值门禁复判方法研究——毕业论文完整章节提纲、数学形式化与典型案例专栏
 
-> **文档定位与一致性契约：** 本文档为硕士/博士学位论文（或本科毕业设计/论文）可直接交付撰写的完整结构蓝图，覆盖题目与中英文摘要骨架、全书六章三级提纲（`1.1 / 1.1.1`）、与 [src/thesis_methods/](file:///Users/lancheq/.gemini/antigravity/scratch/nras_data_project/src/thesis_methods/guideline_engine.py) 源码逐行对齐的 LaTeX 数学形式化与算法伪代码草稿，以及五组经原文件核验的代表性定性剖析专栏。全文所有表号（`表 1-1`, `表 3-1..3-3`, `表 4-1..4-4`, `表 5-1..5-6`）与图号（`图 1-1`, `图 3-1`, `图 4-1..4-2`, `图 5-1..5-3`）均与形式化图表资产文档保持严格一一对应。
+> **文档定位与一致性契约：** 本文档为硕士/博士学位论文（或本科毕业设计/论文）可直接交付撰写的完整结构蓝图，覆盖题目与中英文摘要骨架、全书六章三级提纲（`1.1 / 1.1.1`）、与 [src/thesis_methods/](file:///Users/lancheq/.gemini/antigravity/scratch/nras_data_project/src/thesis_methods/guideline_engine.py) 源码逐行对齐的 LaTeX 数学形式化与算法伪代码草稿，以及五组经原文件核验的代表性定性剖析专栏。全文所有表号（`表 1-1`, `表 3-1..3-3`, `表 4-1..4-4`, `表 5-1..5-10`）与图号（`图 1-1`, `图 3-1`, `图 4-1..4-2`, `图 5-1..5-6`）均与形式化图表资产文档保持严格一一对应。
 
 ---
 
@@ -26,7 +26,8 @@
 - **【真实错例归因（Task 01）】** 为定位平台期根因，本文首先对 91 例真实 T1 三臂运行（`273` 次判断）中并集的 `32` 个错例（`82` 次错判）建立五类可核验错误归因体系（E1–E5），并逐项回查 `240` 个未送达栏目组合。实证表明：`97.56%`（`80/82`）的错误呈单向假阳性（过度建议穿刺），`27/32` 错例发生在已确诊后复评路径；主因为指南适用范围/人群错配（E2，`31.71%`）与条件/三值未知误用（E3，`29.27%`），两者合计 `60.98%`；另有 `18.29%`（`15/82`）为决定性事实已见仍误判（E5）、`15.85%`（`13/82`）为决策影响型证据缺失（E1）、`4.88%`（`4/82`）为时序或多源矛盾（E4）。关键发现是：在 `65` 次存在合法未取栏目的错判中，`0/65` 含足以阻断原分支的反例，而全部 `13/82` 关键缺失（`9/32` 例）均属于视图权限排除。
 - **【方法一：反事实三值证据缺陷识别（Task 02）】** 针对“自由反思乱报警（100% 干净误报）与朴素规则误杀非影响缺项”的矛盾，本文提出三阶段反事实三值缺陷识别方法（M3）：（1）人群与就诊意图路由门；（2）基于开放世界四态（`SATISFIED`、`VIOLATED`、`UNKNOWN`、`CONFLICT`）的 EAU 2025 谓词条件表；（3）局部反事实分支影响判别器与最小充分查询证书，严格区分决策影响型与非影响型缺项。在受控 `104` 例主基准（`2,054` 个缺项槽位）上，M3 实现病例级缺陷召回 `61/61`（`100.00%`）、干净病例误报 `0/43`（`0.00%` FPR）、决策影响型缺项检出 `93/93`（`F1=98.41%`，非影响型误报仅 `3/1,961=0.15%`），五类主码准确率达 `86.89%`（对比自由反思 M0 `22.95%`、朴素完整性 M1 `21.31%`、闭合树 M2 `22.95%`）；在历史 `91` 例（`273` 判断）上召回 `81/82`（`98.78%`）错判，并在已支持正确判断分层实现 `52/57`（`91.23%`）特异度（M0/M1 均为 `0%`）。
 - **【方法二：定向恢复、去锚定复判与三值证明门禁（Task 03）】** 进一步将纠错失败解耦为 F1（未发现缺陷）、F2（未恢复或提取失真）与 F3（证据齐备后仍误判/锚定），提出集成“充分上下文快速放行（Fast Path）—按步重算的最小反事实定向补证—屏蔽初判 `J0` 的双分支独立复判—程序化三值证明门禁（$\mathcal{G}_{\mathrm{3v}}$）”的完整框架（Arm 6）。在 `120` 例六臂受控消融（`720` 条轨迹，`691` 次本地 Qwen3.6-35B 生成）中，Arm 6 在主基准 `104` 例上将严格动作准确率由初判 `44/104`（`42.3%`）提升至 `85/104`（`81.7%`），临床方向一致率达 `100/104`（`96.2%`），净纠错 `+41`（McNemar $p=1.041\times 10^{-6}$），授权关键缺项补回 `20/20`（`100%`）、浪费工具调用 `0` 次、假 `UNKNOWN` `0` 次、F2 阶段失败降为 `0`，并通过快速路径节省 `27.9%` 模型调用（`75` vs `104`）；显著优于自由反思（`34/104`）、朴素完整性（`35/104`）和无门禁复判（`22/104`），且在病理多分支散文子组（`16/16` vs `11/16`）优于 CPGPrompt 式直接规则执行（合并 `85/104` vs `80/104`, $p=0.0625$）。内部 `75` 例同取证账本对照证实，仅屏蔽 `J0` 不足以解决 F3（门禁前 `3/75` vs 可见 `J0` `8/75`），接入三值证明门禁后跃升至 `59/75`（`+56` 错转对、`0` 对转错）。在历史 `13` 例固定证据审计中，Arm 6 达到 `13/13` 三值校准（`12` 例合理 `UNKNOWN`、`1` 例确定 `BIOPSY`）。
-- **【跨癌种适用边界验证（Task 04）】** 为界定方法适用边界，本文在结直肠癌队列（OS 60 月生存 `n=242`，NRAS 分子分类 `n=323`）上开展五折交叉验证与 Fold 0 本地 35B 实测（`184` 试次、`316` 请求）。结果表明，在低维无分支表格任务上，条件信息价值（VoI）与 35B 自主选择在 AUROC 上不显著优于训练折全局固定顺序（OS 配对 $\Delta\mathrm{AUAC}$ 95% CI 均包含 0），揭示了本文方法相对固定序列的适用边界；然而，显式 AJCC 结构去冗余将冗余查询从 `31.6%~41.9%`（35B 无约束 `27.9%`）降至 `0.0%`，VoI 早停节省约 `64%` 平均查询（`2.00 -> 0.715`），且缺失感知校准预测器将 35B 同一账本的 Brier 分数从 `0.291` 显著降至 `0.162~0.164`。
+- **【跨癌种适用边界与非对称检查成本分流（Task 04 & Task 08）】** 为界定方法适用边界，本文在结直肠癌队列（OS 60 月生存 `n=242`，NRAS 分子分类 `n=323`）上开展五折交叉验证与 Fold 0 本地实时实测。Task 04 结果表明，在低维无分支表格任务上，条件信息价值（VoI）与 35B 自主选择在 AUROC 上不显著优于训练折全局固定顺序（OS 配对 $\Delta\mathrm{AUAC}$ 95% CI 均包含 0）；然而，显式 AJCC 结构去冗余将冗余查询从 `31.6%~41.9%`（35B 无约束 `27.9%`）降至 `0.0%`，VoI 早停节省约 `64%` 平均查询（`2.00 -> 0.715`），且缺失感知校准预测器将 35B 同一账本的 Brier 分数从 `0.291` 降至 `0.162~0.164`。进一步在 Task 08 非对称检查成本框架（常规病理 $c=1$、分子检测 $c=\rho \in \{1, 5, 10\}$）下，虽然总体冷启动 `AUCPC` 差值区间仍含零，但 HGB 的 `VoI 早停 q75` 在 $\rho=5, 10$ 下均仅需 `2.558` 单位实耗即达 95% 完整 AUROC 改善（分子送检率仅 `2.9%` 与 `0.4%`）；在部分病历分子分流（$\rho=5, B=6$）中，`VoI 早停 q50` 将分子送检率由随机 `58.1%` 与去冗余便宜优先 `19.0%/18.6%` 压低至 `1.2%`（LR）/ `0.8%`（HGB）且保持 `0.000` AJCC 冗余成本，AUROC 与 Brier 未见显著退化。
+- **【深化验证：纯文本压力基准、形式公理自修正与 91 例真实反事实闭环（Task 05–07）】** （1）在零预解析标量的纯英文非结构化临床文本基准 `TextOnly64` 上，将刚性子串核验升级为“有序分句锚点—邻句指代蕴涵—元数据日期继承”后（Task 05/07），`35B G3` 达到 `53/64`（`82.8%`）严格准确率，追平无核验一次闭树 `G0`（`53/64`）同时将槽位幻觉率从 `52.7%` 压低至 `2.5%`（较纯符号正则 `25/64` 提升 `+43.8` 个百分点；联合终点“安全且准确”达 `45/64 vs 0/64`, $p=5.68\times 10^{-14}$），且小模型 `4B G3`（`47/64 = 73.4%`，较 `4B G1` `39/64` 提升 $p=0.0078$）显著超越无核验 `35B Plain ReAct`（`33/64 = 51.6%`, `+21.9 pp`, $p=0.0288$）。（2）在 `75` 例同账本五阶段神经符号消融（Task 06A）中，零答案泄露的形式公理反例反馈自修正（`R4`）将无覆盖动作力度对齐准确率从 `19/75` 跃升至 `39/75`（35B, $+26.7\text{ pp}$, $p=3.59\times 10^{-5}$）及 `25/75 -> 39/75`（4B），自主证明收敛率由 `12.0%` 升至 `36.0%`（`27/75`），叠加残余安全网（`R5`）后双模型均达 `74/75`（`98.7%`）。（3）在 `91` 例真实历史 T1 回顾性反事实闭环验证（Task 06B）中，安全网终态（`H1–H3`）将历史 `28` 例假阳性（含 `9` 例 `E1`）`100%` 阻断为未定案、确定穿刺精确率由 `66.7%` 升至 `90.5%`，且 `M3` 证书靶向解锁（`H2`）相对全量解锁（`H3`）节省 `38.9%` 非空档案（`121 vs 198`）与 `55.7%` 策略请求（`121 vs 273`），实现 `31/91` 例适用人群重路由与 `8/9` 例 `E1` 病理分级找回；同时揭示了“真实病历多记录疾病状态而非当次就诊管理改变意图”这一关键实证洞察。
 
 - **关键词：** 临床决策智能体；证据缺陷识别；反事实影响分析；三值逻辑门禁；主动信息获取；指南依从性
 
@@ -36,7 +37,8 @@
 - **Real-World Error Attribution (Task 01):** Auditing all `32` union error cases (`82` erroneous judgments across `273` historical runs on `91` encounters) reveals a `97.56%` (`80/82`) unidirectional false-positive biopsy bias, predominantly in prior-cancer re-evaluations (`27/32`). Primary causes are population/scope mismatch (`E2`, `31.71%`) and condition/three-valued misuse (`E3`, `29.27%`), totaling `60.98%`, alongside `E5` ignored visible counterevidence (`18.29%`), `E1` decision-impacting missing evidence (`15.85%`), and `E4` temporal/source contradictions (`4.88%`). Auditing `240` unretrieved section pairs shows `0/65` eligible unretrieved sections contained branch-blocking counterevidence, whereas all `13/82` critical omissions (`9/32` cases) stemmed from view-scope exclusions.
 - **Counterfactual Three-Valued Defect Detection (Task 02):** We formulate a three-stage counterfactual three-valued detector (`M3`) combining a population/intent gate, an open-world four-state predicate table (`SATISFIED`, `VIOLATED`, `UNKNOWN`, `CONFLICT`), and a local counterfactual branch-impact analyzer with minimal query certificates. On `104` controlled vignettes (`2,054` missing slots), `M3` achieves `61/61` (`100.00%`) case-level defect recall with `0/43` (`0.00%`) clean false positives, `93/93` (`F1 = 98.41%`, `0.15%` non-impacting FPR) missing-impact discrimination, and `86.89%` five-class primary-code accuracy (vs. `22.95%` free critique `M0`, `21.31%` naive completeness `M1`, and `22.95%` rigid tree `M2`). Retrospectively on `91` real T1 cases (`273` judgments), `M3` recalls `81/82` (`98.78%`) errors while achieving `52/57` (`91.23%`) specificity on supported correct judgments (vs. `0%` for `M0`/`M1`).
 - **Targeted Recovery & Three-Valued Proof-Gated Re-Decision (Task 03):** Decomposing failures into `F1` (undetected defect), `F2` (unrecovered/distorted evidence), and `F3` (post-evidence misjudgment), we design `Arm 6` integrating Sufficient-Context Fast Path, step-wise recomputed minimal recovery, `J0`-masked dual-branch re-decision, and a programmatic three-valued proof gate ($\mathcal{G}_{\mathrm{3v}}$). Across `120` cases × `6` arms (`720` trajectories, `691` metered Qwen3.6-35B calls), `Arm 6` improves strict accuracy on `104` benchmark cases from `44/104` (`42.3%`) to `85/104` (`81.7%`; clinical direction agreement `100/104 = 96.2%`; net gain `+41`, McNemar $p=1.041\times 10^{-6}$), recovers `20/20` (`100%`) authorized critical fields with `0` wasted calls, `0` false `UNKNOWN`s, `0` `F2` failures, and `27.9%` fewer LLM calls via fast path—outperforming free reflection (`34/104`), naive completeness (`35/104`), un-gated recovery (`22/104`), and CPGPrompt-style direct tree execution on complex pathology/multi-branch prose (`16/16` vs. `11/16`; overall `85/104` vs. `80/104`, $p=0.0625$). A controlled `75`-case identical-ledger ablation confirms that prompt de-anchoring alone fails (`3/75` vs. `8/75` with `J0` visible), whereas adding $\mathcal{G}_{\mathrm{3v}}$ elevates strict accuracy to `59/75` (`+56` wrong-to-right, `0` regressions).
-- **Cross-Cancer Applicability Boundary (Task 04):** Evaluated on colorectal cancer cohorts (`OS n=242`, `NRAS n=323`, 5-fold CV + Fold 0 live 35B over `184` trials), conditional VoI and 35B active selection do not significantly outperform a global fixed order in AUROC on low-dimensional non-branching tabular tasks (all paired $\Delta\mathrm{AUAC}$ 95% CIs include `0`). Nevertheless, structural entailment deduplication reduces redundant queries from `31.6%–41.9%` (`27.9%` for unconstrained 35B) to `0.0%`, VoI early stopping saves `~64%` queries (`2.00` to `0.715`), and missing-aware calibrated predictors cut Brier score on the identical 35B ledger from `0.291` to `0.162–0.164`.
+- **Cross-Cancer Applicability & Cost-Sensitive Triage (Task 04 & Task 08):** Evaluated on colorectal cancer cohorts (`OS n=242`, `NRAS n=323`, 5-fold CV + Fold 0 live 35B/4B), conditional VoI and live active selection do not significantly outperform a global fixed order in overall AUAC on low-dimensional non-branching tabular tasks (all paired 95% CIs include `0`). Nevertheless, structural entailment deduplication reduces redundant queries from `31.6%–41.9%` (`27.9%` for unconstrained 35B) to `0.0%`, VoI early stopping saves `~64%` queries (`2.00` to `0.715`), and missing-aware calibrated predictors cut Brier score on the identical 35B ledger from `0.291` to `0.162–0.164`. Under asymmetric testing costs (`routine=1`, `KRAS/NRAS=\rho \in \{1,5,10\}`), `HGB VoI q75` achieves 95% full-AUROC gain at `2.558` realized cost (`2.9%`/`0.4%` molecular ordering), and in partial-chart triage (`\rho=5, B=6`), `VoI q50` lowers molecular testing from `58.1%` (random) and `19.0%/18.6%` (cheap-first+dedup) to `1.2%` (`LR`) / `0.8%` (`HGB`) with `0.000` AJCC redundancy and no discrimination/calibration loss.
+- **Unstructured Prose Stress Test, Axiom Self-Correction & 91-Case Counterfactual Loop (Task 05–07):** (1) On the zero-preparsed-scalar pure-prose benchmark `TextOnly64`, upgrading rigid verbatim verification to ordered clause anchors, adjacent-sentence anaphora resolution, and metadata date inheritance enables `35B G3` to tie ungrounded `G0` (`53/64 = 82.8%`, `+43.8 pp` over pure regex `25/64`) while slashing slot hallucination from `52.7%` to `2.5%` and lifting the joint safe-and-accurate endpoint from `0/64` to `45/64` ($p=5.68\times 10^{-14}$); meanwhile, `4B G3` reaches `47/64` (`73.4%`, vs. `4B G1` `39/64`, $p=0.0078$), outperforming unguarded `35B Plain ReAct` (`33/64 = 51.6%`, `+21.9 pp`, $p=0.0288$). (2) On the 75-case identical-ledger ablation (`Task 06A`), answer-free formal axiom counterexample feedback (`R4`) lifts un-overridden strength-aligned accuracy from `19/75` to `39/75` (`35B`, $+26.7\text{ pp}$, $p=3.59\times 10^{-5}$) and autonomous proof convergence from `12.0%` to `36.0%` (`27/75`; `4B` `32.0%`), reaching `74/75` with the residual safety net (`R5`). (3) Retrospectively on all `91` real T1 encounters (`Task 06B`), the safety-net loop (`H1–H3`) blocks `28/28` historical false positives (`100%`, including `9/9` `E1`), raises determinate biopsy precision from `66.7%` to `90.5%`, and `M3`-targeted archive unlocking (`H2`) saves `38.9%` non-empty sections (`121 vs 198`) and `55.7%` policy slot requests (`121 vs 273`) over full unlocking (`H3`), re-routing `31/91` patient populations while exposing the clinical gap between documented disease state and explicit visit-level management intent.
 
 ---
 
@@ -139,20 +141,29 @@
   - 5.6.1 数据治理、严格零泄露切分与任务资格边界：`OS` 60 月地标二分类（`n=242`, `69` 死亡事件 `28.5%`；排除 2 例日历异常 `n=240`）、`NRAS` 分类（`n=323`, `165` 正类），隔离未确认极性字段（`BRAF=1` 占 `321/323`、`MMR=1` 占 `319/323`）及阻断任务（`guideline_decision` / `multimodal_wsi_agent` 均为 `BLOCKED`）
   - 5.6.2 简单基线、信息上界与冷启动取证实验 4A（引用 `表 5-5`、`图 5-3`）：`nras_clinicopathology` 无分子下近似随机（最高 AUROC `0.528`，全临床病理 LR `0.506` / HGB `0.472`），加入 `KRAS` 退化为单变量跳变（`+0.21~0.22`）；在 Task 04 全表 `720` 曲线点中的 `os_prognosis` 五折冷启动（`160` 曲线点）上，条件 VoI 相对全局固定顺序无显著 AUROC 优势（LR $\Delta\mathrm{AUAC}=0.003\;[-0.029, 0.038], p=0.836$；HGB $\Delta\mathrm{AUAC}=0.005\;[-0.030, 0.039], p=0.770$），确立“低维无分支单调表格任务上全局固定序已近最优”的方法适用边界
   - 5.6.3 异质部分病历补证实验 4B 与 Fold 0 本地 35B 实测（`184` 试次、`316` 请求，引用 `表 5-6`、`图 5-3`）：虽排序增益有限，本文结构化原理仍产生三项可迁移工程收益——（a）AJCC 结构蕴涵去冗余将 `B=2` 查询冗余率从全局固定的 `41.9%`（LR）/ `31.6%`（HGB）及 35B 无约束的 `27.9%`（`17/61` 次）彻底降至 **`0.0%`**；（b）VoI 早停将平均查询节省约 `64%`（LR `2.00 -> 0.715`，HGB `2.00 -> 0.880`）；（c）同一 35B 观测账本上缺失感知校准预测器将 Brier 从 35B 直接输出的 `0.291` 降至 `0.164`（LR, $\Delta=0.127\;[0.048, 0.212]$）与 `0.162`（HGB, $\Delta=0.129\;[0.049, 0.214]$）
-- **5.7 本章小结：方法适用域矩阵（临床多分支指南 vs 低维表格预后）**
+  - 5.6.4 非对称临床检查成本下的帕累托权衡与部分病历分子分流（对应 Task 08，引用 `表 5-10`、`图 5-6`）：设定常规病理成本 $c=1$ 与 KRAS/NRAS 单基因检测成本 $c=\rho \in \{1, 5, 10\}$，在实验 8A（`n=242`）上检验冷启动 `AUCPC` 与 `95%` 改善达标成本（$\rho=5$ 时 LR 不早停 VoI 相对随机 $\Delta\mathrm{AUCPC\_AUROC}=0.035\;[0.009, 0.059], p=0.0120$；HGB `VoI 早停 q75` 在 $\rho=5, 10$ 均仅以 `2.558` 实耗达标且分子送检率降至 `2.9%` 与 `0.4%`，但总体 `AUCPC` 相对成本盲 FI 或便宜优先+去冗余无显著优势）；在实验 8B 部分病历分子分流（$\rho=5, B=6$）中，`VoI 早停 q50` 将分子送检率由随机 `58.1%` 与便宜优先+去冗余 `19.0%/18.6%` 进一步压低至 `1.2%`（LR）/ `0.8%`（HGB）且保持 `0.000` AJCC 冗余（Fold 0 `35B/4B` 均在初始账本主动停答 `0.0%` 送检）
+- **5.7 纯非结构化临床文本压力基准、跨模型规模与分句句窗引文核验（对应 Task 05 + Task 07，引用 `表 5-7`、`图 5-4`）**
+  - 5.7.1 零预解析标量基准 `TextOnly64` 设计：四层压力集（P1 推导量与单位、P2 否定/限定与既往史、P3 已确诊癌/病理/主动监测、P4 跨报告冲突与不可恢复缺口，每层 `16` 例，共 `64` 例、`576`/`640` 次运行）与纯符号正则对照
+  - 5.7.2 跨规模神经符号对比与“严格准确率 vs 槽位幻觉”权衡（Task 05）：`35B G1`（`50/64`）较纯符号正则（`25/64`）提升 `+39.1 pp`（$p=4.17\times 10^{-7}$）且将一次闭树 `G0` 的 `52.7%` 槽位幻觉率压低至 `2.7%`，但刚性逐字引文在省略拼接、邻句指代与单次 PSA 缺日期上诱发 `35B 14/47`、`4B 25/47` 假 `UNKNOWN`
+  - 5.7.3 有序分句锚点、邻句指代蕴涵、报告日期继承与靶向补抽（Task 07）：零新请求离线回放 `G2a` 恢复 `35B 3/14` 与 `4B 7/25` 假 `UNKNOWN`；在线分句句窗 `G2b/G3` 使 `35B` 严格准确率升至 **`53/64 (82.8%)`**（较纯正则 `+43.8 pp`、幻觉率 `2.5%`、P3 关键报告召回 `5/11 -> 11/11`、联合终点“安全且准确”由 `G0` `0/64` 跃升至 **`45/64`**, $p=5.68\times 10^{-14}$），并使 **`4B G3` 达到 `47/64 (73.4%)`**（较 `4B G1` `39/64` 提升 `+12.5 pp`, $p=0.0078$），显著超越无核验 **`35B Plain ReAct`（`33/64 = 51.6%`, `+21.9 pp`, $p=0.0288$）**
+- **5.8 先证后判、形式公理反例自修正与 91 例真实 T1 回顾性反事实闭环验证（对应 Task 06，引用 `表 5-8`、`表 5-9`、`图 5-5`）**
+  - 5.8.1 EAU 2025 推荐强度三口径审计（Task 06A 前置）：剖析 Task 03 `19` 例剩余错误中 `15` 例初诊 `BIOPSY vs CONSIDER_BIOPSY` 粒度差异，并行报告冻结原标签、研究动作力度对齐（Weak/Strong 与行动强度投影）与 EAU 字面强度对齐三套基准
+  - 5.8.2 `75` 例同账本五阶段消融（`R1–R5`）：`R3` 单靠先证后判不提升收敛（35B `9/75`）；引入零答案泄露形式公理（`A0–A6`）反例反馈自修正（`R4`）后，35B 力度对齐准确率从 `19/75` 跃升至 **`39/75`**（`+26.7 pp`, $p=3.59\times 10^{-5}$）、4B 从 `25/75` 升至 **`39/75`**（`+18.7 pp`, $p=1.22\times 10^{-4}$），自主证明收敛率分别提升至 `36.0% (27/75)` 与 `32.0% (24/75)`，叠加残余安全网（`R5`）双模型均达 **`74/75`（`98.7%`；EAU 字面 `63/75`，冻结 `59/75`）**
+  - 5.8.3 `91` 例真实历史 T1 回顾性反事实验证（`H0–H3`，Task 06B）：安全网终态（`H1–H3`）将 `H0` 全部 **`28/28`** 例假阳性（含 `9/9` 例 `E1` 权限排除）`100%` 阻断为审慎 `UNKNOWN`，确定穿刺精确率由 **`66.7%` 升至 `90.5%`**（`19/21`）；`M3` 证书靶向解锁（`H2`）相对全量解锁（`H3`）节省 **`38.9%`** 新非空档案（`121 vs 198`）与 **`55.7%`** 策略请求（`121 vs 273`），完成 **`31/91`** 例适用人群重路由与 **`8/9`** 例 `E1` 组织学分级找回，并揭示“历史真实档案多记载疾病状态而未显式陈述当次就诊管理改变意图”的真实临床鸿沟
+- **5.9 本章小结：多维适用域矩阵（结构化槽位 vs 纯文本病历；多分支临床指南 vs 非对称成本表格预后）**
 
 ### 第 6 章 总结、有效性与局限性讨论及未来工作
 
 - **6.1 全文研究工作总结**
 - **6.2 有效性威胁与局限性讨论（诚实边界声明）**
   - 6.2.1 内部效度与标注局限：Task 01 真实错例归因与 Task 02/03 固定证据参考为单人已知标签回顾性编码；历史 `32` 并集错例中 **`24/32`** 存在就诊意图或临床参考边界不确定性（如旧片可比性、患者偏好、监测间期），独立临床专家盲审（A/B 审计）尚待完成
-  - 6.2.2 规则同源性与合成基准局限：Task 02 受控 `104` 例与 Task 03 的方法与参考共用同一 EAU 2025 条件投影（特别是 §6.3 已确诊再取材意图投影），`P0` 与封存多分支案例为患者级合成情境，部分案例分布与特征相关性在设计时已知，不代表真实医院人群患病率或误治率
-  - 6.2.3 模型与语义覆盖局限：实测集中于单模型单种子（`Qwen3.6-35B-A3B-UD-Q4_K_M`, `seed=319`）；M3 字面引句核验及门禁理由模式匹配覆盖英文固定句式集合，对跨语言/自由临床缩写提取泛化性尚需独立多中心验证
-  - 6.2.4 跨癌种表格任务的统计功效与时序缺口：Fold 0 仅 `46` 例（`10` 阳性事件），且 `NRAS` 数据集缺少书面确认的 $T_0$ 起点、死因口径与 `KRAS/NRAS` 是否同步 panel 检测时序
+  - 6.2.2 规则同源性与推荐强度粒度局限：Task 02–07 的方法与参考共用同一 EAU 2025 条件投影（特别是 §6.3 已确诊再取材意图投影）；Task 06 进一步揭示了冻结参考中 `15` 例 `BIOPSY vs CONSIDER_BIOPSY` 推荐强度粒度与 EAU §5.5.7 原文 `Weak/Strong` 分级之间的口径张力
+  - 6.2.3 模型、纯文本规则覆盖与真实病历状态—意图鸿沟：实测集中于单种子（`seed=319`）与 `Qwen3.6-35B` / `Qwen3.5-4B` 两档本地量化模型；Task 05/07 的分句句窗核验基于有限英文规则模式且 `G3` 补抽受限于低带值输出率，而 Task 06B 表明在真实 EHR 中补回历史分级（`8/9` 例）仍可能因缺乏显式当次管理改变意图（`management_changing_indication`）而稳健停留于 `UNKNOWN`
+  - 6.2.4 跨癌种非对称成本任务的统计功效与时序缺口：Fold 0 仅 `46` 例（`10` 阳性事件），Task 08 `35B/4B` 现场模型在当前提示下全部初始停答导致无法辨识分期特异送检策略；`NRAS` 数据集仍缺少书面确认的 $T_0$ 起点、死因口径及单基因按序计费 vs 同步 `KRAS/NRAS` panel 计费的真实临床时序
 - **6.3 未来研究展望**
-  - 6.3.1 联合泌尿外科/肿瘤科独立专家的双盲临床审查与真实电子病历（EHR）前瞻性影子部署
-  - 6.3.2 面向开放语义抽取的鲁棒神经符号对齐与多模型/多指南版本（如 NCCN/EAU 更新）自适应规则编译
-  - 6.3.3 面向多模态临床证据（影像/WSI 病理切片/纵向诊疗时间线）的可验证反事实问询与风险敏感校准融合
+  - 6.3.1 联合泌尿外科/肿瘤科独立专家的双盲临床审查与真实电子病历（EHR）前瞻性影子部署（着重解决“疾病状态 vs 当次就诊管理意图”的结构化采集）
+  - 6.3.2 面向开放语义抽取的鲁棒神经符号对齐（泛化分句指代与多轮公理自修正）及多模型/多指南版本自适应规则编译
+  - 6.3.3 面向多模态临床证据（影像/WSI 病理切片/panel 分子检测）的成本敏感可验证反事实问询与风险校准融合
 
 ---
 
@@ -265,6 +276,25 @@ $$
 \big(a^*(S_T),\; \mathrm{TemplateReason}(\Pi(S_T), \mathcal{I}_{\mathrm{blk}}(S_T)),\; \mathsf{proof\_fallback}\big), & \text{otherwise}.
 \end{cases}
 $$
+
+**定义 11（有序分句锚点与邻句指代蕴涵核验，入第 5 章 `5.7` 节，对应 `semantic_span_grounding.py`）**
+设空白规范化后的已交付临床文档正文为 $T \in \Sigma^*$，模型提交的带省略号引句按分隔符拆分为有序片段序列 $\mathbf{q} = (q_1, \dots, q_m)$，其中每段满足长度 $|q_k| \ge 12$ 或符合短临床实体-取值格式（`_SHORT_ENTITY_VALUE`）。定义**有序无反转分句对齐路径** $\pi = ([l_1, r_1], \dots, [l_m, r_m])$（对应 `_anchor_paths`）合法，当且仅当：
+1. 各段严格逐字出现：$T[l_k : r_k] = q_k$ 且前后呈单调不重叠序 $r_k \le l_{k+1}$；
+2. 省略号间隔无语义反转：对任意相邻锚点间隙 $T[r_k : l_{k+1}]$，不含否定、排除、更正、转折或撤销算子（`_REVERSAL`），否则记为 `ellipsis_scope_shift` 并拒绝。
+
+对通过对齐的路径 $\pi$，按句边界划分为语句集合 $\{s_i\}$，并在当前局部子句 $c$（及其紧邻前句 $s_{\mathrm{prev}}$ 与后句 $s_{\mathrm{next}}$）上执行**指代与局部极性绑定** `_binding(X_j, v, \pi, c, s_{\mathrm{prev}}, s_{\mathrm{next}})`：
+- **非空白间隙原则：** 待证谓词与数值必须由某一已锚定片段交集 $T[\max(l_k, a_c) : \min(r_k, b_c)]$ 及所在局部子句 $c$ 联合支撑，未被引用的省略间隔不得替代字段证据；
+- **受限邻句指代消解：** 当子句 $c$ 出现显式回指（如 `_RELATIVE_REFERENCE` 指代家族史、`_BIOPSY_REFERENCE` 指代活检、`_REPEAT_EXAM` 指代重复直肠指检）时，仅允许在紧邻前句 $s_{\mathrm{prev}}$ 中绑定唯一合格先行词且同时阻断非目标实体（如非前列腺活检 `_OTHER_BIOPSY`、远亲属 `_OTHER_RELATION`）与后句推翻（当次复查否定旧阳性 DRE）；
+- **单次测量报告日期继承（`_metadata_psa`）：** 当文档仅含单条总 PSA 测量且无正文日期时，继承合法 `observed_date` 作为标量 `psa_ng_ml` 来源日期而不生成倍增时间序列。
+
+**定义 12（零答案泄露的形式公理反例反馈自修正算子，入第 5 章 `5.8` 节，对应 `neurosymbolic_loop.py`）**
+在先证后判契约下，模型按固定字段顺序输出结构化证明—决策元组 $Z^{(r)} = (\hat{m}, \hat{p}, \hat{c}_{\mathrm{pro}}, \hat{\kappa}, \hat{c}_{\mathrm{om}}, \hat{b}_{\mathrm{blk}}, \hat{d}, \hat{a})$，分别表示账本 MRI 态、人群路径、促取材支路三值态、推荐强度、省略支路三值态、阻断标识、理由方向与候选动作。给定由已交付账本确定的期望证明对象 $E(S) = \mathrm{expectations}(V)$（不向模型暴露参考答案或最终标签），定义**公理违反判定集** $\mathcal{V}(Z^{(r)}, E(S)) \subseteq \{\mathsf{A0}, \mathsf{A1}, \mathsf{A2P}, \mathsf{A2N}, \mathsf{A2B}, \mathsf{A2D}, \mathsf{A3}, \mathsf{A4}, \mathsf{A5}, \mathsf{A6}\}$：
+- $\mathsf{A0}$：模式、枚举或字段输出顺序越界；
+- $\mathsf{A1}$：`mri_status_in_ledger` 错判或已有 PI-RADS 仍输出 $\mathsf{MRI\_FIRST}$；
+- $\mathsf{A2P}, \mathsf{A2N}, \mathsf{A2B}, \mathsf{A6}$：促取材态、省略态、阻断标识或人群路径与 $E(S)$ 不一致；
+- $\mathsf{A2D}, \mathsf{A3}, \mathsf{A4}, \mathsf{A5}$：动作不遵循已满足分支、确诊管理不重复取样前提不备、推荐强度不一致或理由方向与动作自相矛盾。
+
+迭代自修正算子 $\mathcal{F}_{\mathrm{ax}}$（最多 $R_{\max} = 2$ 轮）在第 $r$ 轮若 $\mathcal{V}(Z^{(r)}, E(S)) \neq \emptyset$，则仅将违反公理编号对应的固定自然语言反例提示 $\{\mathrm{FEEDBACK}[a] \mid a \in \mathcal{V}\}$ 回传模型生成 $Z^{(r+1)}$；当且仅当 $\mathcal{V}(Z^{(r)}, E(S)) = \emptyset$ 时计为**自主证明收敛**（`R4`），否则在 `R5` 启用与 $E(S)$ 共享同一规则闭包的确定性残余安全回退。
 
 ---
 
@@ -393,7 +423,7 @@ Output: Final decision a_final, final rationale r_final, audit trace
 
 ## 五、全书图表索引与核对清单（与形式化图表文档一致）
 
-### 5.1 正式表格索引（共 14 张）
+### 5.1 正式表格索引（共 18 张）
 
 | 表号 | 对应章节 | 表格标题 | 对应 LaTeX 文件 |
 |---|---|---|---|
@@ -411,8 +441,12 @@ Output: Final decision a_final, final rationale r_final, audit trace
 | **表 5-4** | 第 5 章 5.4 节 | 75 例同取证账本“J0 可见 vs 屏蔽 J0 门禁前 vs 三值证明门禁后”内部机制消融与历史 T1 固定证据 13 例复判表 | `tab5_4.tex` |
 | **表 5-5** | 第 5 章 5.6 节 | NRAS 结直肠癌新数据集简单预测基线、KRAS 单步效应与 OS 冷启动（k=0..9）AUAC 配对统计表 | `tab5_5.tex` |
 | **表 5-6** | 第 5 章 5.6 节 | NRAS OS 异质部分病历补证（五折 n=242 与 Fold 0 本地 35B n=46）策略性能、逻辑冗余率与缺失感知校准对比 | `tab5_6.tex` |
+| **表 5-7** | 第 5 章 5.7 节 | 纯非结构化临床文本基准 TextOnly64（零预解析标量）跨模型规模（35B/4B）与分句句窗引文核验消融对比 | `tab5_7.tex` |
+| **表 5-8** | 第 5 章 5.8 节 | 75 例同取证账本五阶段神经符号推理消融（R1–R5，35B 与 4B）及 EAU 2025 推荐强度三口径与自主证明收敛率对比 | `tab5_8.tex` |
+| **表 5-9** | 第 5 章 5.8 节 | 91 例真实历史 T1 回顾性反事实闭环验证（H0–H3，35B/4B 安全网终态、R4 原始证明与 M3 证书档案节省） | `tab5_9.tex` |
+| **表 5-10** | 第 5 章 5.6 节 | NRAS 结直肠癌队列非对称临床检查成本（ρ=1, 5, 10）冷启动 AUCPC、95% 改善成本与部分病历分子分流对比 | `tab5_10.tex` |
 
-### 5.2 正式插图索引（共 7 张）
+### 5.2 正式插图索引（共 10 张）
 
 | 图号 | 对应章节 | 插图标题 | 对应图像文件 |
 |---|---|---|---|
@@ -423,3 +457,6 @@ Output: Final decision a_final, final rationale r_final, audit trace
 | **图 5-1** | 第 5 章 5.3–5.4 节 | 任务 03 六臂严格准确率、临床方向一致率与净纠错增益（含病理多分支子组）对比图 | `fig5_1_task03_six_arm_comparison.{svg,png}` |
 | **图 5-2** | 第 5 章 5.3–5.4 节 | 各臂剩余错误 F1/F2/F3 阶段消解堆叠图与 75 例同账本三值证明门禁前后准确率跃迁图（`8/75 -> 3/75 -> 59/75`） | `fig5_2_task03_stage_and_gate_ablation.{svg,png}` |
 | **图 5-3** | 第 5 章 5.6 节 | NRAS 数据集 OS/NRAS 冷启动取证性能曲线（k=0..K）及部分病历补证冗余率/Brier 校准对比图 | `fig5_3_task04_nras_curves_and_boundary.{svg,png}` |
+| **图 5-4** | 第 5 章 5.7 节 | 纯文本病历 TextOnly64 跨规模（35B/4B）与分句锚点引文核验消融图 | `fig5_4_task05_07_prose_and_scale.{svg,png}` |
+| **图 5-5** | 第 5 章 5.8 节 | 75 例公理反例自修正消融与 91 例真实 T1 反事实解锁双联图 | `fig5_5_task06_neurosymbolic_and_real_t1.{svg,png}` |
+| **图 5-6** | 第 5 章 5.6 节 | NRAS 非对称临床成本（ρ=5, 10）实耗临床成本 vs 折外 AUROC Pareto 曲线与部分病历分子送检率对比图 | `fig5_6_task08_nras_cost_pareto.{svg,png}` |

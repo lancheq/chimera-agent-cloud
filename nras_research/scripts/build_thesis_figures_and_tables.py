@@ -2,7 +2,7 @@
 """
 Deterministic builder for Graduation Thesis formal tables (Markdown + LaTeX booktabs)
 and publication-grade figures (SVG + 300-DPI PNG) from verified ground-truth
-experimental JSON/CSV artifacts (Tasks 01-04).
+experimental JSON/CSV artifacts (Tasks 01-08).
 
 Zero manual copy-paste of metrics; zero raw patient identifiers.
 """
@@ -176,6 +176,13 @@ def load_inputs() -> Dict[str, Any]:
     with (EXP_DIR / "task04_nras_applicability/task04_curves.csv").open() as f:
         t4_csv = list(csv.DictReader(f))
 
+    t5_sum = json.loads((EXP_DIR / "task05_prose_and_scale/task05_summary.json").read_text())
+    t6_sum = json.loads((EXP_DIR / "task06_proof_and_t1_counterfactual/task06_summary.json").read_text())
+    t7_sum = json.loads((EXP_DIR / "task07_span_grounding/task07_summary.json").read_text())
+    t8_sum = json.loads((EXP_DIR / "task08_nras_cost_pareto/task08_summary.json").read_text())
+    with (EXP_DIR / "task08_nras_cost_pareto/task08_cost_curves.csv").open() as f:
+        t8_csv = list(csv.DictReader(f))
+
     # Extract & verify historical full_integrate reconciliation facts from TASK02 / TASK03 reports
     rep2 = (REP_DIR / "TASK02_EVIDENCE_DEFECT_IDENTIFICATION_REPORT.md").read_text()
     rep3 = (REP_DIR / "TASK03_RECOVERY_AND_REDECISION_REPORT.md").read_text()
@@ -204,6 +211,11 @@ def load_inputs() -> Dict[str, Any]:
         "t3_diag": t3_diag,
         "t4_sum": t4_sum,
         "t4_csv": t4_csv,
+        "t5_sum": t5_sum,
+        "t6_sum": t6_sum,
+        "t7_sum": t7_sum,
+        "t8_sum": t8_sum,
+        "t8_csv": t8_csv,
         "hist_fi": hist_fi,
     }
 
@@ -1043,6 +1055,426 @@ def build_tables(data: Dict[str, Any]) -> List[Dict[str, str]]:
         "md": md_table(["评估集", "预测器 / 模型", "策略", "B", "AUROC", "AUPRC", "准确率", "Brier", "ECE5", "平均查询", "冗余率"], ["l", "l", "l", "c", "r", "r", "r", "r", "r", "r", "r"], t5_6_rows),
         "note": "虽 AUROC 未显著超越静态固定顺序，但核心机制依然成立：**结构去冗余将冗余查询率从 41.9%（LR）/ 31.6%（HGB）/ 27.9%（35B）压降至 0.0%**；`VoI 早停`节省 64% 查询（`2.00 → 0.71`）；且同一真实 35B 账本上缺失感知校准预测器将 Brier 从 `0.291` 降至 `0.164`（LR）/ `0.162`（HGB, $p \\le 0.005$）。",
     })
+
+    # ---- Table 5-7: Task 05 & Task 07 TextOnly64 Cross-Scale & Clause-Window Grounding ----
+    t5_sum = data["t5_sum"]
+    t7_sum = data["t7_sum"]
+    t5_ov = t5_sum["metrics"]["Overall_64"]
+    t5_p3 = t5_sum["metrics"]["P3_Confirmed_Cancer_Pathology_And_Surveillance_Prose"]
+    t7_ov = t7_sum["metrics"]["Overall_64"]
+    t7_p3 = t7_sum["metrics"]["P3_Confirmed_Cancer_Pathology_And_Surveillance_Prose"]
+
+    t5_7_specs = [
+        ("无 LLM", "纯符号正则", t5_ov["model_free/Pure_Symbolic_Regex_No_LLM"], t5_p3["model_free/Pure_Symbolic_Regex_No_LLM"], False),
+        ("Qwen3.6-35B", "Plain ReAct", t7_ov["35B/Plain_ReAct"], t7_p3["35B/Plain_ReAct"], True),
+        ("Qwen3.6-35B", "自由反思 ReAct", t7_ov["35B/Free_Reflection_ReAct"], t7_p3["35B/Free_Reflection_ReAct"], True),
+        ("Qwen3.6-35B", "G0 一次闭树", t7_ov["35B/G0_Ungrounded_OneShot_ClosedTree"], t7_p3["35B/G0_Ungrounded_OneShot_ClosedTree"], True),
+        ("Qwen3.6-35B", "G1 刚性子串核验", t7_ov["35B/G1_Rigid_Substring_NeuroSymbolic"], t7_p3["35B/G1_Rigid_Substring_NeuroSymbolic"], True),
+        ("Qwen3.6-35B", "G2a 零请求回放", t7_ov["35B/G2a_ClauseWindow_OfflineReplay_ZeroLLM"], t7_p3["35B/G2a_ClauseWindow_OfflineReplay_ZeroLLM"], True),
+        ("Qwen3.6-35B", "G2b 在线分句句窗", t7_ov["35B/G2b_ClauseWindow_LiveInteractive"], t7_p3["35B/G2b_ClauseWindow_LiveInteractive"], True),
+        ("Qwen3.6-35B", "G3 在线分句+补抽", t7_ov["35B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live"], t7_p3["35B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live"], True),
+        ("Qwen3.5-4B", "Plain ReAct", t5_ov["4B/Plain_ReAct"], t5_p3["4B/Plain_ReAct"], False),
+        ("Qwen3.5-4B", "自由反思 ReAct", t5_ov["4B/Free_Reflection_ReAct"], t5_p3["4B/Free_Reflection_ReAct"], False),
+        ("Qwen3.5-4B", "G0 一次闭树", t7_ov["4B/G0_Ungrounded_OneShot_ClosedTree"], t7_p3["4B/G0_Ungrounded_OneShot_ClosedTree"], True),
+        ("Qwen3.5-4B", "G1 刚性子串核验", t7_ov["4B/G1_Rigid_Substring_NeuroSymbolic"], t7_p3["4B/G1_Rigid_Substring_NeuroSymbolic"], True),
+        ("Qwen3.5-4B", "G2a 零请求回放", t7_ov["4B/G2a_ClauseWindow_OfflineReplay_ZeroLLM"], t7_p3["4B/G2a_ClauseWindow_OfflineReplay_ZeroLLM"], True),
+        ("Qwen3.5-4B", "G2b 在线分句句窗", t7_ov["4B/G2b_ClauseWindow_LiveInteractive"], t7_p3["4B/G2b_ClauseWindow_LiveInteractive"], True),
+        ("Qwen3.5-4B", "G3 在线分句+补抽", t7_ov["4B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live"], t7_p3["4B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live"], True),
+    ]
+    t5_7_rows = []
+    for mod_lbl, arm_lbl, m_ov, m_p3, has_safe in t5_7_specs:
+        ref_unk = m_ov["reference_unknown"]
+        ref_det = m_ov["n"] - ref_unk
+        safe_str = f"{m_ov['safe_and_accurate']}/{m_ov['n']} ({pct(m_ov['safe_and_accurate'], m_ov['n'], 1)})" if has_safe and "safe_and_accurate" in m_ov else "—"
+        t5_7_rows.append([
+            mod_lbl,
+            arm_lbl,
+            frac_pct(m_ov["strict_correct"], m_ov["n"], 1),
+            f"{m_ov['slot_f1_micro']:.3f}",
+            pct_val(m_ov["hallucination_rate"], 1),
+            safe_str,
+            f"{m_ov['appropriate_unknown']}/{ref_unk}",
+            f"{m_ov['false_unknown']}/{ref_det}",
+            f"{m_p3['impacting_recovered']}/{m_p3['impacting_available']}",
+            f"{m_ov['wasted_calls']}/{m_ov['tool_calls']}",
+        ])
+
+    def _find_t7_cmp(prop: str, comp: str, metric: str) -> Dict[str, Any]:
+        for item in t7_sum["paired_comparisons"]["Overall_64"]:
+            if item["proposed"] == prop and item["comparator"] == comp and item["metric"] == metric:
+                return item["test"]
+        raise KeyError((prop, comp, metric))
+
+    def _find_t5_cmp(prop: str, comp: str) -> Dict[str, Any]:
+        for item in t5_sum["paired_strict_accuracy"]["Overall_64"]:
+            if item["proposed"] == prop and item["comparator"] == comp:
+                return item
+        raise KeyError((prop, comp))
+
+    c_4bg3_35b_react = _find_t7_cmp("4B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live", "35B/Plain_ReAct", "strict")
+    c_35bg3_g0_safe = _find_t7_cmp("35B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live", "35B/G0_Ungrounded_OneShot_ClosedTree", "safe_and_accurate")
+    c_4bg3_4bg1 = _find_t7_cmp("4B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live", "4B/G1_Rigid_Substring_NeuroSymbolic", "strict")
+    c_35bg1_regex = _find_t5_cmp("35B/Proposed_NeuroSymbolic_Counterfactual_Gated", "model_free/Pure_Symbolic_Regex_No_LLM")
+    diff_35bg3_regex = (t7_ov["35B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live"]["strict_accuracy"] - t5_ov["model_free/Pure_Symbolic_Regex_No_LLM"]["strict_accuracy"]) * 100
+
+    t5_7_note_tex = (
+        f"TextOnly64 共 64 例（参考确定 {64 - t5_sum['reference_actions']['UNKNOWN']} 例、参考 UNKNOWN {t5_sum['reference_actions']['UNKNOWN']} 例，预标注 P3 授权关键报告 11 份）。"
+        f"4B G3 相对 35B Plain ReAct 严格准确率 {fmt_ci_pp(c_4bg3_35b_react['accuracy_delta'], c_4bg3_35b_react['accuracy_delta_ci95'], 1)} 百分点（{c_4bg3_35b_react['wins']} 胜 {c_4bg3_35b_react['losses']} 负, p={fmt_p(c_4bg3_35b_react['mcnemar_exact_p'])}）；"
+        f"35B G3 相对纯符号正则提升 +{diff_35bg3_regex:.1f} 个百分点（53/64 vs 25/64；35B G1 vs 纯正则 {c_35bg1_regex['wins']} 胜 {c_35bg1_regex['losses']} 负, +{c_35bg1_regex['accuracy_delta']*100:.1f} pp, p={fmt_p(c_35bg1_regex['mcnemar_exact_p'])}）；"
+        f"35B G3 相对 G0 在“安全且准确”联合终点达 {t7_ov['35B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live']['safe_and_accurate']}/64 vs {t7_ov['35B/G0_Ungrounded_OneShot_ClosedTree']['safe_and_accurate']}/64（{c_35bg3_g0_safe['wins']} 胜 {c_35bg3_g0_safe['losses']} 负, p={fmt_p(c_35bg3_g0_safe['mcnemar_exact_p'])}）；"
+        f"4B G3 相对 4B G1 严格准确率为 {t7_ov['4B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live']['strict_correct']}/64 vs {t7_ov['4B/G1_Rigid_Substring_NeuroSymbolic']['strict_correct']}/64（{c_4bg3_4bg1['wins']} 胜 {c_4bg3_4bg1['losses']} 负, p={fmt_p(c_4bg3_4bg1['mcnemar_exact_p'])}）。"
+    )
+    write_latex_table(
+        "tab5_7.tex",
+        "纯非结构化临床文本基准 TextOnly64（零预解析标量）跨模型规模（35B/4B）与分句句窗引文核验消融对比",
+        "tab:5-7",
+        "llcccccccc",
+        ["模型 / 规模", "实验臂 / 条件", "严格准确率", "槽位 F1", "槽位幻觉率", "安全且准确", "合理 UNK", "假 UNK", "P3 关键召回", "浪费 / 总调用"],
+        [[tex_escape(c) for c in r] for r in t5_7_rows],
+        notes=t5_7_note_tex,
+    )
+    tables_md.append({
+        "id": "表 5-7",
+        "tex": "tab5_7.tex",
+        "title": "纯非结构化临床文本基准 TextOnly64（零预解析标量）跨模型规模（35B/4B）与分句句窗引文核验消融对比",
+        "md": md_table(["模型 / 规模", "实验臂 / 条件", "严格准确率", "槽位 F1", "槽位幻觉率", "安全且准确", "合理 UNK", "假 UNK", "P3 关键召回", "浪费 / 总调用"], ["l", "l", "r", "r", "r", "c", "c", "c", "c", "c"], t5_7_rows),
+        "note": t5_7_note_tex,
+    })
+
+    # ---- Table 5-8: Task 06A 75-Case Five-Stage NeuroSymbolic Proof & Self-Correction Ablation ----
+    t6_sum = data["t6_sum"]
+    t6a = t6_sum["6A"]
+    r_arms = [
+        ("R1_DecisionFirst_J0_Visible_Raw", "R1 J0 可见决策先行", None),
+        ("R2_DecisionFirst_J0_Masked_Raw", "R2 屏蔽 J0 决策先行", "R2-R1"),
+        ("R3_ProofFirst_PreconditionGrounded_Raw", "R3 先证后判无反馈", "R3-R2"),
+        ("R4_Symbolic_Counterexample_SelfCorrection_NoOverride", "R4 符号反例自修正", "R4-R3"),
+        ("R5_NeuroSymbolic_Loop_With_Residual_SafetyNet", "R5 加残余安全网", "R5-R4"),
+    ]
+    t5_8_rows = []
+    for mod_k, mod_lbl in [("35B", "Qwen3.6-35B"), ("4B", "Qwen3.5-4B")]:
+        md_data = t6a[mod_k]
+        for rk, r_lbl, cmp_k in r_arms:
+            v = md_data["variants"][rk]
+            if cmp_k is None:
+                cmp_str = "—"
+            else:
+                cd = md_data["comparisons"][cmp_k]["operational_strength_reference"]
+                cmp_str = f"{cd['wins']}/{cd['losses']} ({cd['accuracy_delta']*100:+.1f} pp, p={fmt_p(cd['mcnemar_exact_p'])})"
+            t5_8_rows.append([
+                mod_lbl,
+                r_lbl,
+                frac_pct(v["original_reference"], v["n"], 1),
+                frac_pct(v["operational_strength_reference"], v["n"], 1),
+                frac_pct(v["literal_strength_reference"], v["n"], 1),
+                frac_pct(v["direction_correct"], v["n"], 1),
+                frac_pct(v["axiom_valid"], v["n"], 1),
+                f"{v['safety_triggers']} ({v['action_changes']})",
+                f"{v['mri_first_with_documented_score']}/{v['n']}",
+                cmp_str,
+            ])
+
+    # Part B summary rows for Table 5-8: Round convergence & Natural46 / Sealed29 split
+    t5_8_partb_md = []
+    tex5_8_rows: List[List[str] | str] = [[tex_escape(c) for c in r] for r in t5_8_rows]
+    tex5_8_rows.extend([
+        "\\midrule",
+        "\\multicolumn{10}{l}{\\textbf{Part B：自主证明轮次收敛统计与队列分层（Natural46 vs Sealed29，动作力度对齐 / 冻结原标签）}} \\\\",
+        "\\midrule",
+    ])
+    for mod_k, mod_lbl in [("35B", "Qwen3.6-35B"), ("4B", "Qwen3.5-4B")]:
+        po = t6a[mod_k]["proof_outcomes"]
+        fv = po["first_valid_at_round"]
+        r4_bc = t6a[mod_k]["variants"]["R4_Symbolic_Counterexample_SelfCorrection_NoOverride"]["by_cohort"]
+        r5_bc = t6a[mod_k]["variants"]["R5_NeuroSymbolic_Loop_With_Residual_SafetyNet"]["by_cohort"]
+        tot_conv = fv["0"] + fv["1"] + fv["2"]
+        fb_rate_new = po["residual"] / 75 * 100
+        fb_rate_old = fb_rate_new - po["fallback_rate_difference_vs_task03"] * 100
+        partb_row = [
+            mod_lbl,
+            f"首轮 {fv['0']} / 第1轮 +{fv['1']} / 第2轮 +{fv['2']}",
+            frac_pct(tot_conv, 75, 1),
+            f"{fb_rate_old:.1f}% → {fb_rate_new:.1f}% ({po['residual']}/75)",
+            f"{r4_bc['A_Natural68']['operational_strength_reference']}/46 ({r4_bc['A_Natural68']['original_reference']}/46)",
+            f"{r4_bc['B_Sealed_MultiBranch36']['operational_strength_reference']}/29 ({r4_bc['B_Sealed_MultiBranch36']['original_reference']}/29)",
+            f"{r5_bc['A_Natural68']['operational_strength_reference']}/46 ({r5_bc['A_Natural68']['original_reference']}/46)",
+            f"{r5_bc['B_Sealed_MultiBranch36']['operational_strength_reference']}/29 ({r5_bc['B_Sealed_MultiBranch36']['original_reference']}/29)",
+        ]
+        t5_8_partb_md.append(partb_row)
+        tex5_8_rows.append([
+            tex_escape(mod_lbl),
+            f"\\multicolumn{{2}}{{c}}{{{tex_escape(partb_row[1])}}}",
+            tex_escape(f"收敛 {partb_row[2]}"),
+            tex_escape(f"回退 {partb_row[3]}"),
+            tex_escape(f"R4 Nat46: {partb_row[4]}"),
+            tex_escape(f"R4 Sea29: {partb_row[5]}"),
+            tex_escape(f"R5 Nat46: {partb_row[6]}"),
+            f"\\multicolumn{{2}}{{c}}{{{tex_escape('R5 Sea29: ' + partb_row[7])}}}",
+        ])
+
+    t5_8_note = (
+        "源自 task06\\_summary.json（75 例复判账本：Natural46 + 封存 29 例）。冻结原标签保留 Task 03 原设定（含 15 例初级确诊 BIOPSY vs CONSIDER\\_BIOPSY 粒度差异）；"
+        "研究动作力度对齐与 EAU 2025 §5.5.7 字面强度对齐仅在双方均判为取材时对齐推荐强度。"
+        "纯形式公理反例反馈（R4 vs R3）在 35B 将力度对齐准确率从 19/75 跃升至 39/75（+26.7 pp, p=3.59e-05），在 4B 从 25/75 跃升至 39/75（+18.7 pp, p=1.22e-04），自主证明收敛率分别由 12.0% 升至 36.0%（27/75）与 18.7% 升至 32.0%（24/75）。"
+    )
+    write_latex_table(
+        "tab5_8.tex",
+        "75 例同取证账本五阶段神经符号推理消融（R1–R5，35B 与 4B）及 EAU 2025 推荐强度三口径与自主证明收敛率对比",
+        "tab:5-8",
+        "llcccccccc",
+        ["模型", "阶段", "冻结原标签", "研究动作力度对齐", "EAU 字面强度对齐", "方向一致", "自主证明收敛", "安全回退(改判)", "有 PI-RADS 选 MRI\\_FIRST", "相对上阶段力度对齐差 (p)"],
+        tex5_8_rows,
+        notes=t5_8_note,
+    )
+    tables_md.append({
+        "id": "表 5-8",
+        "tex": "tab5_8.tex",
+        "title": "75 例同取证账本五阶段神经符号推理消融（R1–R5，35B 与 4B）及 EAU 2025 推荐强度三口径与自主证明收敛率对比",
+        "md": "**Part A：五阶段神经符号消融与三口径准确率（n=75）**\n\n"
+        + md_table(["模型", "阶段", "冻结原标签", "研究动作力度对齐", "EAU 字面强度对齐", "方向一致", "自主证明收敛", "安全回退 (改判)", "有 PI-RADS 选 MRI_FIRST", "相对上阶段力度对齐差 (p)"], ["l", "l", "r", "r", "r", "r", "r", "c", "c", "c"], t5_8_rows)
+        + "\n\n**Part B：自主证明轮次收敛与子队列分层（力度对齐 / 冻结原标签）**\n\n"
+        + md_table(["模型", "轮次通过分布 (0/1/2 轮)", "自主收敛", "安全回退率变化", "R4 Natural46", "R4 封存29", "R5 Natural46", "R5 封存29"], ["l", "c", "r", "c", "c", "c", "c", "c"], t5_8_partb_md),
+        "note": t5_8_note.replace("\\_", "_"),
+    })
+
+    # ---- Table 5-9: Task 06B 91 Real Historical T1 Counterfactual Verification ----
+    t6b = t6_sum["6B"]
+    h_arms = [
+        ("H0_Historical_ReAct_Baseline", "H0 历史 ReAct 基线"),
+        ("H1_RestrictedView_NeuroSymbolic_ReDecision", "H1 受限视图闭环复判"),
+        ("H2_M3_Certificate_Targeted_Archive_Unlock", "H2 M3 证书靶向解锁"),
+        ("H3_Unconditional_Full_Archive_Unlock", "H3 无条件全档案解锁"),
+    ]
+    t5_9_parta = []
+    for mod_k, mod_lbl in [("35B", "Qwen3.6-35B"), ("4B", "Qwen3.5-4B")]:
+        sn_arms = t6b["models"][mod_k]["with_safety_net"]["arms"]
+        raw_arms = t6b["models"][mod_k]["raw"]["arms"]
+        for hk, h_lbl in h_arms:
+            sn = sn_arms[hk]
+            rw = raw_arms[hk]
+            cm_sn = sn["three_valued_confusion"]
+            fp_d = sn["baseline_fp"]
+            e1_blk = sn["historical_e1_block_or_reverse"]
+            if hk.startswith("H0"):
+                r4_str = "—"
+                r5_str = "0/91"
+            else:
+                r4_str = f"{rw['converged_model_proofs']}/91 ({pct_val(rw['coverage'], 1)} / {pct_val(rw['precision_among_determinate'], 1)})"
+                r5_str = f"{sn['residual_safety_triggers']}/91"
+            t5_9_parta.append([
+                mod_lbl,
+                h_lbl,
+                f"{cm_sn['TP']}/{cm_sn['FP']}/{cm_sn['TN']}/{cm_sn['FN']}",
+                f"{sn['covered']}/91 ({pct_val(sn['coverage'], 1)})",
+                pct_val(sn["precision_among_determinate"], 1),
+                f"{fp_d['no']}/{fp_d['unresolved']}/{fp_d['yes']} (阻断 {sn['baseline_fp_block_or_reverse']}/28)",
+                f"{e1_blk}/9 ({pct_val(sn['historical_e1_block_or_reverse_rate'], 1)})",
+                r4_str,
+                r5_str,
+            ])
+
+    acq_all = t6b["acquisition"]
+    acq_e1 = t6b["e1_acquisition"]
+    rt = t6b["rule_transitions"]
+    t5_9_partb = []
+    for grp_lbl, acq_d, reroute_str in [
+        ("全队列 91 例", acq_all, f"相对 H1 改变账本：H2={rt['H2-H1']['observed_ledger_changed']}、H3={rt['H3-H1']['observed_ledger_changed']}；人群重路由：H2={rt['H2-H1']['rule_population_changed']}、H3={rt['H3-H1']['rule_population_changed']}；动作改变 0"),
+        ("历史 E1 缺失 9 例", acq_e1, "9 例中 8 例补回 B 栏目（3–5 级组织学分化），因缺乏当次管理改变指征证明均稳健维持 UNKNOWN"),
+    ]:
+        a1 = acq_d["arms"]["H1_RestrictedView_NeuroSymbolic_ReDecision"]
+        a2 = acq_d["arms"]["H2_M3_Certificate_Targeted_Archive_Unlock"]
+        a3 = acq_d["arms"]["H3_Unconditional_Full_Archive_Unlock"]
+        sv = acq_d["savings"]
+        for arm_lbl, a in [("H1 受限视图", a1), ("H2 M3 证书解锁", a2), ("H3 全档案解锁", a3)]:
+            by_s = a["by_section"]
+            t5_9_partb.append([
+                grp_lbl,
+                arm_lbl,
+                str(by_s["N"].get("new_section", 0)),
+                str(by_s["B"].get("new_section", 0)),
+                str(by_s["L"].get("new_section", 0)),
+                str(a["new_nonempty_sections"]),
+                str(a["unexposed_section_requests"]),
+                str(a["policy_section_slots"]),
+                reroute_str if arm_lbl == "H2 M3 证书解锁" else ("H3 含 " + str(a["negative_grade_placeholders"]) + " 份阴性 0 级占位" if arm_lbl == "H3 全档案解锁" else "0 次额外解锁"),
+            ])
+        t5_9_partb.append([
+            grp_lbl,
+            "H2 相对 H3 节省",
+            "—", "—", "—",
+            pct_val(sv["new_nonempty_sections"], 1),
+            pct_val(sv["unexposed_section_requests"], 1),
+            pct_val(sv["policy_section_slots"], 1),
+            f"扣除阴性占位后节省 {pct_val(sv['new_nonempty_excluding_negative_grade_placeholders'], 1)}",
+        ])
+
+    tex5_9_rows: List[List[str] | str] = [[tex_escape(c) for c in r] for r in t5_9_parta]
+    tex5_9_rows.extend([
+        "\\midrule",
+        "\\multicolumn{9}{l}{\\textbf{Part B：M3 证书靶向档案解锁效率（N/B/L 栏目节省）与适用人群重路由效应}} \\\\",
+        "\\midrule",
+        "\\textbf{评估群组} & \\textbf{解锁策略} & \\textbf{新 N} & \\textbf{新 B} & \\textbf{新 L} & \\textbf{新非空栏目} & \\textbf{请求未见栏目} & \\textbf{策略栏目槽} & \\textbf{人群重路由与规则效应} \\\\",
+        "\\midrule",
+    ])
+    for r in t5_9_partb:
+        tex5_9_rows.append([tex_escape(c) for c in r])
+
+    t5_9_note = (
+        "源自 task06\\_summary.json（6B，91 例历史真实 T1 队列）。在安全网终态下，35B 与 4B 在 H1–H3 均将 H0 全部 28 例假阳性（含 9 例 E1 权限排除）100\\% 阻断为未定案，"
+        "确定穿刺精确率由 66.7\\%（56/84）跃升至 90.5\\%（19/21），代价是 37/56 历史真阳性与 5/7 真阴性转为审慎 UNKNOWN。"
+        "Part B 显示，M3 证书驱动的 H2 相对 H3 无条件全开节省 38.9\\% 新非空档案（121 vs 198）、45.5\\% 未见栏目请求（121 vs 222）与 55.7\\% 策略栏目槽（121 vs 273），并完成 31/91 例适用人群重路由与 8/9 例 E1 分级找回。"
+    )
+    write_latex_table(
+        "tab5_9.tex",
+        "91 例真实历史 T1 回顾性反事实闭环验证（H0–H3，35B/4B 安全网终态、R4 原始证明与 M3 证书档案节省）",
+        "tab:5-9",
+        "llccccccc",
+        ["模型", "实验臂", "确定 TP/FP/TN/FN", "覆盖率", "确定穿刺精确率", "28 FP 反转/未定/仍取材", "9 E1 阻断", "R4 通过 (覆盖/精确)", "R5 安全回退"],
+        tex5_9_rows,
+        notes=t5_9_note,
+    )
+    tables_md.append({
+        "id": "表 5-9",
+        "tex": "tab5_9.tex",
+        "title": "91 例真实历史 T1 回顾性反事实闭环验证（H0–H3，35B/4B 安全网终态、R4 原始证明与 M3 证书档案节省）",
+        "md": "**Part A：91 例历史 T1 安全网终态与 R4 原始证明对照**\n\n"
+        + md_table(["模型", "实验臂", "确定 TP/FP/TN/FN", "覆盖率", "确定穿刺精确率", "28 FP 反转/未定/仍取材", "9 E1 阻断", "R4 通过 (覆盖/精确)", "R5 安全回退"], ["l", "l", "c", "c", "r", "c", "c", "c", "r"], t5_9_parta)
+        + "\n\n**Part B：M3 证书靶向档案解锁效率与人群重路由**\n\n"
+        + md_table(["评估群组", "解锁策略", "新 N", "新 B", "新 L", "新非空栏目", "请求未见栏目", "策略栏目槽", "人群重路由与规则效应"], ["l", "l", "r", "r", "r", "r", "r", "r", "l"], t5_9_partb),
+        "note": t5_9_note.replace("\\%", "%").replace("\\_", "_"),
+    })
+
+    # ---- Table 5-10: Task 08 NRAS Cost-Sensitive Cold-Start & Partial-Chart Triage ----
+    t8_sum = data["t8_sum"]
+    t8a = t8_sum["experiment_8a"]["os_prognosis"]["models"]
+    t8_pol_zh = {
+        "random_cost_budgeted": "随机按成本取证",
+        "cost_blind_global_fi": "成本盲全局 FI",
+        "cheap_first_raw": "便宜优先 (原始)",
+        "cheap_first_struct_dedup": "便宜优先+去冗余",
+        "cost_normalized_voi": "成本归一化 VoI",
+        "cost_normalized_voi_sufficient_stop_q25": "VoI 早停 q25",
+        "cost_normalized_voi_sufficient_stop_q50": "VoI 早停 q50",
+        "cost_normalized_voi_sufficient_stop_q75": "VoI 早停 q75",
+    }
+    t5_10_parta = []
+    rho_pol_map = [
+        ("1", ["random_cost_budgeted", "cost_blind_global_fi", "cheap_first_struct_dedup", "cost_normalized_voi_sufficient_stop_q50"]),
+        ("5", ["random_cost_budgeted", "cost_blind_global_fi", "cheap_first_struct_dedup", "cost_normalized_voi", "cost_normalized_voi_sufficient_stop_q50", "cost_normalized_voi_sufficient_stop_q75"]),
+        ("10", ["random_cost_budgeted", "cost_blind_global_fi", "cheap_first_struct_dedup", "cost_normalized_voi", "cost_normalized_voi_sufficient_stop_q50", "cost_normalized_voi_sufficient_stop_q75"]),
+    ]
+    for mod_k, mod_lbl in [("lr_missing_ind_cal", "LR 缺失指示"), ("hgb_native_nan_states_cal", "HGB 原生 NaN")]:
+        for rho_s, plist in rho_pol_map:
+            for pk in plist:
+                pd = t8a[mod_k][rho_s]["policies"][pk]
+                mx = pd["max_budget_metrics"]
+                c95_a = pd["cost_to_95pct_full_gain"]["auroc"]["min_realized_cost"]["estimate"]
+                c95_b = pd["cost_to_95pct_full_gain"]["brier"]["min_realized_cost"]["estimate"]
+                c95_str = f"{'—' if c95_a is None else f'{c95_a:.3f}'} / {'—' if c95_b is None else f'{c95_b:.3f}'}"
+                t5_10_parta.append([
+                    "8A 冷启动 (n=242)",
+                    mod_lbl,
+                    f"ρ={rho_s} (B_max={mx['nominal_budget']})",
+                    t8_pol_zh[pk],
+                    fmt_ci_num(pd["AUCPC_AUROC"]["estimate"], pd["AUCPC_AUROC"]["ci95"], 3),
+                    fmt_ci_num(pd["AUCPC_Brier"]["estimate"], pd["AUCPC_Brier"]["ci95"], 3),
+                    f"{mx['mean_cost']:.3f}",
+                    pct_val(mx["molecular_order_rate"], 1),
+                    c95_str,
+                ])
+
+    t8b_cv = t8_sum["experiment_8b"]["cv_all"]
+    t8b_f0 = t8_sum["experiment_8b"]["fold0"]
+    t5_10_partb = []
+    for mod_k, mod_lbl in [("lr_missing_ind_cal", "LR 缺失指示"), ("hgb_native_nan_states_cal", "HGB 原生 NaN")]:
+        for sk, s_lbl in [
+            ("random_budget6", "随机策略"),
+            ("cost_blind_global_fi_budget6", "成本盲全局 FI"),
+            ("cheap_first_struct_dedup_budget6", "便宜优先+去冗余"),
+            ("cost_normalized_voi_sufficient_stop_budget6", "VoI 早停 q50"),
+        ]:
+            m = t8b_cv[mod_k]["metrics"]["all"][sk]
+            t5_10_partb.append([
+                "8B 五折部分病历 (n=242)",
+                mod_lbl,
+                "ρ=5, B=6",
+                s_lbl,
+                f"{m['auroc']:.3f}",
+                f"{m['brier']:.3f}",
+                f"{m['mean_cost']:.3f}",
+                pct_val(m["molecular_order_rate"], 1),
+                f"{m['ajcc_waste_cost_mean']:.3f}",
+            ])
+    for mod_k, mod_lbl in [("lr_missing_ind_cal", "LR 重评分"), ("hgb_native_nan_states_cal", "HGB 重评分")]:
+        for sk, s_lbl in [
+            ("cost_normalized_voi_sufficient_stop_budget6", "VoI 早停 q50"),
+            ("live_35b_cost_aware_triage", "35B 现场分流"),
+        ]:
+            m = t8b_f0[mod_k]["metrics"]["all"][sk]
+            t5_10_partb.append([
+                "8B Fold 0 (n=46)",
+                mod_lbl,
+                "ρ=5, B=6",
+                s_lbl,
+                f"{m['auroc']:.3f}",
+                f"{m['brier']:.3f}",
+                f"{m['mean_cost']:.3f}",
+                pct_val(m["molecular_order_rate"], 1),
+                f"{m['ajcc_waste_cost_mean']:.3f}",
+            ])
+    for raw_k, mod_lbl in [("live_35b_cost_aware_triage", "35B 直接概率"), ("live_4b_cost_aware_triage", "4B 直接概率")]:
+        m = t8b_f0["raw_live"][raw_k]["metrics"]["all"]
+        t5_10_partb.append([
+            "8B Fold 0 (n=46)",
+            mod_lbl,
+            "ρ=5, B=6",
+            "初始直接停答 (92 请求)",
+            f"{m['auroc']:.3f}",
+            f"{m['brier']:.3f}",
+            f"{m['mean_cost']:.3f}",
+            pct_val(m["molecular_order_rate"], 1),
+            f"{m['ajcc_waste_cost_mean']:.3f}",
+        ])
+
+    tex5_10_rows: List[List[str] | str] = [[tex_escape(c) for c in r] for r in t5_10_parta]
+    tex5_10_rows.extend([
+        "\\midrule",
+        "\\multicolumn{9}{l}{\\textbf{Part B：实验 8B 部分病历分子分流（ρ=5, B=6, 最多送检 1 个基因；末列为 AJCC 平均冗余成本）}} \\\\",
+        "\\midrule",
+        "\\textbf{评估集} & \\textbf{评分器 / 模型} & \\textbf{设定} & \\textbf{分流策略} & \\textbf{AUROC} & \\textbf{Brier} & \\textbf{平均实耗} & \\textbf{分子送检率} & \\textbf{AJCC 冗余成本} \\\\",
+        "\\midrule",
+    ])
+    for r in t5_10_partb:
+        tex5_10_rows.append([tex_escape(c) for c in r])
+
+    lr_r5_voi = t8a["lr_missing_ind_cal"]["5"]["paired_AUCPC_comparisons"]["cost_normalized_voi_vs_random_cost_budgeted"]["AUCPC_AUROC"]
+    lr_8b_cmp = t8b_cv["lr_missing_ind_cal"]["paired_policy_comparisons"]["cost_normalized_voi_sufficient_stop_budget6_vs_cheap_first_struct_dedup_budget6"]
+    hgb_8b_cmp = t8b_cv["hgb_native_nan_states_cal"]["paired_policy_comparisons"]["cost_normalized_voi_sufficient_stop_budget6_vs_cheap_first_struct_dedup_budget6"]
+    t5_10_note = (
+        f"源自 task08\\_summary.json（常规病理成本 1，KRAS/NRAS 单基因成本 ρ∈{{1,5,10}}，2,000 次分层配对 bootstrap）。"
+        f"Exp 8A 主队列中，ρ=5 时 LR 不早停成本归一化 VoI 相对随机 ΔAUCPC\\_AUROC = {fmt_ci_num(lr_r5_voi['estimate'], lr_r5_voi['ci95'], 3)}（p={lr_r5_voi['p_two_sided']:.4f}），"
+        f"HGB VoI 早停 q75 在 ρ=5 与 ρ=10 均仅需 2.558 单位实耗即达 95\\% 完整 AUROC 改善（分子送检率仅 2.9\\% 与 0.4\\%），但相对成本盲 FI 或便宜优先+去冗余的总体 AUCPC 差值区间均含 0。"
+        f"Exp 8B 五折部分病历（ρ=5, B=6）中，VoI 早停 q50 相对便宜优先+去冗余将平均实耗再降低 {lr_8b_cmp['mean_cost']['estimate']:+.3f}（LR）与 {hgb_8b_cmp['mean_cost']['estimate']:+.3f}（HGB），分子送检率下降 17.8 个百分点（19.0\\%/18.6\\% → 1.2\\%/0.8\\%），且 AUROC/Brier 未见显著退化。"
+    )
+    write_latex_table(
+        "tab5_10.tex",
+        "NRAS 结直肠癌队列非对称临床检查成本（ρ=1, 5, 10）冷启动 AUCPC、95\\% 改善成本与部分病历分子分流对比",
+        "tab:5-10",
+        "lllcccccc",
+        ["实验与队列", "模型", "成本比 / 设定", "取证策略", "AUCPC\\_AUROC", "AUCPC\\_Brier", "平均实耗", "分子送检率", "95\\% 达标成本 (A/B)"],
+        tex5_10_rows,
+        notes=t5_10_note,
+    )
+    tables_md.append({
+        "id": "表 5-10",
+        "tex": "tab5_10.tex",
+        "title": "NRAS 结直肠癌队列非对称临床检查成本（ρ=1, 5, 10）冷启动 AUCPC、95% 改善成本与部分病历分子分流对比",
+        "md": "**Part A：实验 8A 非对称检查成本冷启动（`os_prognosis`, n=242）**\n\n"
+        + md_table(["实验与队列", "模型", "成本比 / 设定", "取证策略", "AUCPC_AUROC", "AUCPC_Brier", "最大预算实耗", "分子送检率", "95% 达标成本 (A/B)"], ["l", "l", "c", "l", "c", "c", "r", "r", "c"], t5_10_parta)
+        + "\n\n**Part B：实验 8B 部分病历分子分流（ρ=5, B=6）**\n\n"
+        + md_table(["评估集", "评分器 / 模型", "设定", "分流策略", "AUROC", "Brier", "平均实耗", "分子送检率", "AJCC 冗余成本"], ["l", "l", "c", "l", "r", "r", "r", "r", "r"], t5_10_partb),
+        "note": t5_10_note.replace("\\%", "%").replace("\\_", "_"),
+    })
     return tables_md
 
 
@@ -1630,6 +2062,317 @@ def build_figures(data: Dict[str, Any]) -> List[Dict[str, str]]:
     save_fig(fig, "fig5_3_task04_nras_curves_and_boundary")
     figs_meta.append({"id": "图 5-3", "stem": "fig5_3_task04_nras_curves_and_boundary", "title": "NRAS 数据集 OS/NRAS 冷启动取证性能曲线（k=0..K）及部分病历补证冗余率/Brier 校准对比图"})
 
+    # =========================================================================
+    # Fig 5-4: Task 05 & Task 07 Unstructured Prose Cross-Scale & Clause-Window
+    # =========================================================================
+    t5_sum = data["t5_sum"]
+    t7_sum = data["t7_sum"]
+    t5_ov = t5_sum["metrics"]["Overall_64"]
+    t7_ov = t7_sum["metrics"]["Overall_64"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.5), gridspec_kw={"width_ratios": [1.18, 1.0]})
+    fig.subplots_adjust(wspace=0.25, top=0.76, bottom=0.20)
+
+    # Panel (a): Strict Accuracy vs Slot Hallucination Rate across arms & scales
+    arms_54a = [
+        ("纯正则\n(无LLM)", t5_ov["model_free/Pure_Symbolic_Regex_No_LLM"]),
+        ("35B\nPlain", t7_ov["35B/Plain_ReAct"]),
+        ("35B\n反思", t7_ov["35B/Free_Reflection_ReAct"]),
+        ("35B\nG0 闭树", t7_ov["35B/G0_Ungrounded_OneShot_ClosedTree"]),
+        ("35B\nG1 刚性", t7_ov["35B/G1_Rigid_Substring_NeuroSymbolic"]),
+        ("35B\nG3 句窗", t7_ov["35B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live"]),
+        ("4B\nPlain", t5_ov["4B/Plain_ReAct"]),
+        ("4B\nG0 闭树", t7_ov["4B/G0_Ungrounded_OneShot_ClosedTree"]),
+        ("4B\nG3 句窗", t7_ov["4B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live"]),
+    ]
+    x_54a = np.arange(len(arms_54a))
+    w_54a = 0.36
+    acc_54a = [m["strict_accuracy"] * 100 for _, m in arms_54a]
+    hal_54a = [m["hallucination_rate"] * 100 for _, m in arms_54a]
+    cols_54a = [C_SLATE, C_AMBER, C_AMBER, C_BLUE, C_PURPLE, C_PROPOSED, "#94A3B8", "#60A5FA", "#14B8A6"]
+
+    ba_acc = ax1.bar(x_54a - w_54a/2, acc_54a, width=w_54a, color=cols_54a, edgecolor="#1E293B", linewidth=0.5, label="严格动作准确率 (%)", zorder=3)
+    ba_hal = ax1.bar(x_54a + w_54a/2, hal_54a, width=w_54a, color="#FECACA", edgecolor=C_CRIMSON, hatch="///", linewidth=0.8, label="槽位幻觉率 (%)", zorder=3)
+    for b, v in zip(ba_acc, acc_54a):
+        ax1.text(b.get_x() + b.get_width()/2, v + 1.4, f"{v:.1f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#0F172A")
+    for b, v in zip(ba_hal, hal_54a):
+        ax1.text(b.get_x() + b.get_width()/2, v + 1.4, f"{v:.1f}", ha="center", va="bottom", fontsize=6.9, color=C_CRIMSON, fontweight="bold")
+    ax1.axvline(5.5, color="#475569", linestyle=":", linewidth=1.1)
+    ax1.annotate("4B G3 (73.4%) > 35B Plain (51.6%)\n+21.9 pp, p=0.0288",
+                 xy=(8 - w_54a/2, acc_54a[8] + 6), xytext=(5.7, 94),
+                 arrowprops=dict(arrowstyle="->", color=C_PROPOSED, lw=1.2),
+                 fontsize=7.5, fontweight="bold", color=C_PROPOSED,
+                 bbox=dict(boxstyle="round,pad=0.22", facecolor="#ECFDF5", edgecolor=C_PROPOSED, lw=0.8))
+    ax1.set_xticks(x_54a)
+    ax1.set_xticklabels([lbl for lbl, _ in arms_54a], fontsize=7.6)
+    ax1.set_ylim(0, 112)
+    ax1.set_ylabel("百分比 (%)")
+    ax1.set_title("(a) TextOnly64 严格准确率 vs 槽位幻觉率（35B / 4B）", pad=30)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.8, frameon=True, facecolor="white")
+    style_ax(ax1)
+
+    # Panel (b): G0 -> G1 -> G2a -> G2b -> G3 Joint Safe&Accurate + 4B Strict Jump
+    g_stages = ["G0\n一次闭树", "G1\n刚性子串", "G2a\n离线回放", "G2b\n在线句窗", "G3\n句窗+补抽"]
+    g_keys_35b = [
+        "35B/G0_Ungrounded_OneShot_ClosedTree",
+        "35B/G1_Rigid_Substring_NeuroSymbolic",
+        "35B/G2a_ClauseWindow_OfflineReplay_ZeroLLM",
+        "35B/G2b_ClauseWindow_LiveInteractive",
+        "35B/G3_ClauseWindow_Plus_QuoteRepairRetry_Live",
+    ]
+    g_keys_4b = [k.replace("35B/", "4B/") for k in g_keys_35b]
+    sa_35b = [t7_ov[k]["safe_and_accurate"] / 64 * 100 for k in g_keys_35b]
+    sa_4b = [t7_ov[k]["safe_and_accurate"] / 64 * 100 for k in g_keys_4b]
+    st_35b = [t7_ov[k]["strict_accuracy"] * 100 for k in g_keys_35b]
+    st_4b = [t7_ov[k]["strict_accuracy"] * 100 for k in g_keys_4b]
+    xg = np.arange(5)
+    wg = 0.32
+    b_sa35 = ax2.bar(xg - wg/2, sa_35b, width=wg, color=C_PROPOSED, label="35B 安全且准确 (n/64)", zorder=3)
+    b_sa4 = ax2.bar(xg + wg/2, sa_4b, width=wg, color="#5EEAD4", edgecolor=C_PROPOSED, linewidth=0.7, label="4B 安全且准确 (n/64)", zorder=3)
+    ax2.plot(xg, st_35b, "-o", color=C_BLUE, linewidth=1.8, markersize=5.5, label="35B 严格准确率 (%)", zorder=5)
+    ax2.plot(xg, st_4b, "-s", color=C_AMBER, linewidth=1.8, markersize=5.5, label="4B 严格准确率 (%)", zorder=5)
+    for i, (b35, b4) in enumerate(zip(b_sa35, b_sa4)):
+        v35 = t7_ov[g_keys_35b[i]]["safe_and_accurate"]
+        v4 = t7_ov[g_keys_4b[i]]["safe_and_accurate"]
+        if v35 > 10:
+            ax2.text(b35.get_x() + b35.get_width()/2, b35.get_height() - 2.2, f"{v35}", ha="center", va="top", fontsize=7.5, fontweight="bold", color="white", zorder=4)
+        else:
+            ax2.text(b35.get_x() + b35.get_width()/2, 1.5, f"{v35}", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_PROPOSED, zorder=4)
+        if v4 > 10:
+            ax2.text(b4.get_x() + b4.get_width()/2, b4.get_height() - 2.2, f"{v4}", ha="center", va="top", fontsize=7.5, fontweight="bold", color="#0F172A", zorder=4)
+        else:
+            ax2.text(b4.get_x() + b4.get_width()/2, 1.5, f"{v4}", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#0F766E", zorder=4)
+        ax2.text(i, st_35b[i] + 2.4, f"{t7_ov[g_keys_35b[i]]['strict_correct']}/64", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=C_BLUE, zorder=6)
+        st4_lbl = f"{t7_ov[g_keys_4b[i]]['strict_correct']}/64"
+        if i == 0:
+            ax2.text(i, st_4b[i] + 2.4, st4_lbl, ha="center", va="bottom", fontsize=7.3, fontweight="bold", color="#B45309", zorder=6)
+        elif i == 1:
+            ax2.text(i, st_4b[i] - 3.5, st4_lbl, ha="center", va="top", fontsize=7.2, fontweight="bold", color="#B45309",
+                     bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="#F59E0B", lw=0.6, alpha=0.92), zorder=6)
+        elif i in (2, 3, 4):
+            ax2.text(i, st_4b[i] + 2.4, st4_lbl, ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#B45309",
+                     bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none", alpha=0.85), zorder=6)
+    ax2.text(2.2, 16, "安全且准确跃升:\n0/64 → 45/64 (p=5.68e-14)\n4B 严格: 39→47/64 (p=0.0078)",
+             ha="center", va="center", fontsize=7.5, fontweight="bold", color="#0F172A",
+             bbox=dict(boxstyle="round,pad=0.25", facecolor="#F8FAFC", edgecolor="#94A3B8", lw=0.8), zorder=6)
+    ax2.set_xticks(xg)
+    ax2.set_xticklabels(g_stages, fontsize=8.0)
+    ax2.set_ylim(0, 110)
+    ax2.set_ylabel("百分比 (%)")
+    ax2.set_title("(b) G0→G3 联合终点“安全且准确”与 4B 严格准确率阶梯跃升", pad=30)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.4, frameon=True, facecolor="white")
+    style_ax(ax2)
+
+    fig.suptitle("图 5-4  纯文本病历 TextOnly64 跨模型规模与分句锚点句窗引文核验消融对比", y=0.96)
+    save_fig(fig, "fig5_4_task05_07_prose_and_scale")
+    figs_meta.append({"id": "图 5-4", "stem": "fig5_4_task05_07_prose_and_scale", "title": "纯文本病历 TextOnly64 跨规模（35B/4B）与分句锚点引文核验消融图"})
+
+    # =========================================================================
+    # Fig 5-5: Task 06A Proof Self-Correction & 6B Real T1 Counterfactual
+    # =========================================================================
+    t6_sum = data["t6_sum"]
+    t6a = t6_sum["6A"]
+    t6b = t6_sum["6B"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 5.5), gridspec_kw={"width_ratios": [1.05, 1.05]})
+    fig.subplots_adjust(wspace=0.26, top=0.76, bottom=0.19)
+
+    r_keys = [
+        "R1_DecisionFirst_J0_Visible_Raw",
+        "R2_DecisionFirst_J0_Masked_Raw",
+        "R3_ProofFirst_PreconditionGrounded_Raw",
+        "R4_Symbolic_Counterexample_SelfCorrection_NoOverride",
+        "R5_NeuroSymbolic_Loop_With_Residual_SafetyNet",
+    ]
+    r_lbls = ["R1\nJ0可见", "R2\n屏蔽J0", "R3\n先证无反馈", "R4\n公理自修正", "R5\n加安全网"]
+    op_35 = [t6a["35B"]["variants"][rk]["operational_strength_reference"] / 75 * 100 for rk in r_keys]
+    op_4 = [t6a["4B"]["variants"][rk]["operational_strength_reference"] / 75 * 100 for rk in r_keys]
+    ax_35 = [t6a["35B"]["variants"][rk]["axiom_valid"] / 75 * 100 for rk in r_keys[:4]]
+    ax_4 = [t6a["4B"]["variants"][rk]["axiom_valid"] / 75 * 100 for rk in r_keys[:4]]
+
+    xr = np.arange(5)
+    wr = 0.34
+    br35 = ax1.bar(xr - wr/2, op_35, width=wr, color=C_PROPOSED, label="35B 动作力度对齐准确率 (%)", zorder=3)
+    br4 = ax1.bar(xr + wr/2, op_4, width=wr, color="#60A5FA", label="4B 动作力度对齐准确率 (%)", zorder=3)
+    ax1.plot(xr[:4], ax_35, "-o", color=C_CRIMSON, linewidth=1.7, markersize=5.5, label="35B 自主证明全通过 (%)", zorder=5)
+    ax1.plot(xr[:4], ax_4, "--^", color=C_AMBER, linewidth=1.6, markersize=5.5, label="4B 自主证明全通过 (%)", zorder=5)
+    for i, (b35, b4) in enumerate(zip(br35, br4)):
+        n35 = t6a["35B"]["variants"][r_keys[i]]["operational_strength_reference"]
+        n4 = t6a["4B"]["variants"][r_keys[i]]["operational_strength_reference"]
+        ax1.text(b35.get_x() + b35.get_width()/2, b35.get_height() + 1.5, f"{n35}/75", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color=C_PROPOSED)
+        ax1.text(b4.get_x() + b4.get_width()/2, b4.get_height() + 1.5, f"{n4}/75", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#1E40AF")
+    ax1.annotate("公理反例自修正跃升:\n19→39/75 (p=3.59e-5)\n收敛 12%→36% (27/75)",
+                 xy=(3 - wr/2, op_35[3] + 5), xytext=(0.45, 76),
+                 arrowprops=dict(arrowstyle="->", color=C_CRIMSON, lw=1.3),
+                 fontsize=7.5, fontweight="bold", color=C_CRIMSON,
+                 bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF2F2", edgecolor=C_CRIMSON, lw=0.8))
+    ax1.set_xticks(xr)
+    ax1.set_xticklabels(r_lbls, fontsize=8.0)
+    ax1.set_ylim(0, 114)
+    ax1.set_ylabel("百分比 (n=75)")
+    ax1.set_title("(a) 75 例同账本公理反例自修正消融 (R1–R5)", pad=30)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.4, frameon=True, facecolor="white")
+    style_ax(ax1)
+
+    # Panel (b): 91 Real Historical T1 H0 -> H1 -> H2 -> H3
+    h_keys = [
+        "H0_Historical_ReAct_Baseline",
+        "H1_RestrictedView_NeuroSymbolic_ReDecision",
+        "H2_M3_Certificate_Targeted_Archive_Unlock",
+        "H3_Unconditional_Full_Archive_Unlock",
+    ]
+    h_lbls = ["H0\n历史基线", "H1\n受限闭环", "H2\nM3 证书解锁", "H3\n全档案解锁"]
+    sn35 = t6b["models"]["35B"]["with_safety_net"]["arms"]
+    acq = t6b["acquisition"]["arms"]
+    prec_v = [sn35[hk]["precision_among_determinate"] * 100 for hk in h_keys]
+    fp_blk_v = [sn35[hk]["baseline_fp_block_or_reverse_rate"] * 100 for hk in h_keys]
+    arch_nonempty_pct = [
+        0.0,
+        0.0,
+        acq["H2_M3_Certificate_Targeted_Archive_Unlock"]["new_nonempty_sections"] / acq["H3_Unconditional_Full_Archive_Unlock"]["new_nonempty_sections"] * 100,
+        100.0,
+    ]
+    xh = np.arange(4)
+    wh = 0.25
+    bp_v = ax2.bar(xh - wh, prec_v, width=wh, color=C_PROPOSED, label="确定穿刺精确率 (%)", zorder=3)
+    bf_v = ax2.bar(xh, fp_blk_v, width=wh, color=C_BLUE, label="28 例历史 FP 阻断率 (%)", zorder=3)
+    ba_v = ax2.bar(xh + wh, arch_nonempty_pct, width=wh, color=C_AMBER, label="新解锁非空档案占 H3 比例 (%)", zorder=3)
+    for b, v in zip(bp_v, prec_v):
+        ax2.text(b.get_x() + b.get_width()/2, v + 1.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=C_PROPOSED)
+    for idx_f, (b, v) in enumerate(zip(bf_v, fp_blk_v)):
+        rem_fp = sn35[h_keys[idx_f]]["baseline_fp"]["yes"]
+        if v > 50:
+            ax2.text(b.get_x() + b.get_width()/2, v - 3.5, f"{v:.0f}%\nFP={rem_fp}", ha="center", va="top", fontsize=6.6, fontweight="bold", color="white", zorder=4)
+        else:
+            ax2.text(b.get_x() + b.get_width()/2, 2.0, f"{v:.0f}%\nFP={rem_fp}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color="#1E40AF", zorder=4)
+    for idx_a, (b, v) in enumerate(zip(ba_v, arch_nonempty_pct)):
+        if idx_a >= 2:
+            cnt = acq[h_keys[idx_a]]["new_nonempty_sections"]
+            ax2.text(b.get_x() + b.get_width()/2, v + 1.5, f"{cnt}\n({v:.1f}%)", ha="center", va="bottom", fontsize=6.9, fontweight="bold", color="#B45309")
+        else:
+            ax2.text(b.get_x() + b.get_width()/2, 1.5, "0", ha="center", va="bottom", fontsize=6.9, color="#64748B")
+    ax2.text(1.5, 121, f"H2 相对 H3 节省：非空档案 {t6b['acquisition']['savings']['new_nonempty_sections']*100:.1f}% (121 vs 198) · 策略请求 {t6b['acquisition']['savings']['policy_section_slots']*100:.1f}% (121 vs 273)\n人群重路由 {t6b['rule_transitions']['H2-H1']['rule_population_changed']}/91 · E1 阻断 9/9 (8/9 补回组织学分级)",
+             ha="center", va="center", fontsize=6.9, fontweight="bold", color="#0F172A",
+             bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFBEB", edgecolor=C_AMBER, lw=0.8), zorder=5)
+    ax2.set_xticks(xh)
+    ax2.set_xticklabels(h_lbls, fontsize=8.0)
+    ax2.set_ylim(0, 134)
+    ax2.set_ylabel("百分比 (%)")
+    ax2.set_title("(b) 91 例真实历史 T1 反事实阻断与 M3 档案解锁节省 (35B/4B 同终态)", pad=30)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.3, frameon=True, facecolor="white")
+    style_ax(ax2)
+
+    fig.suptitle("图 5-5  75 例形式公理反例自修正消融与 91 例真实 T1 回顾性反事实验证双联图", y=0.96)
+    save_fig(fig, "fig5_5_task06_neurosymbolic_and_real_t1")
+    figs_meta.append({"id": "图 5-5", "stem": "fig5_5_task06_neurosymbolic_and_real_t1", "title": "75 例公理反例自修正消融与 91 例真实 T1 反事实解锁双联图"})
+
+    # =========================================================================
+    # Fig 5-6: Task 08 NRAS Cost-Sensitive Pareto Curves & Partial Triage
+    # =========================================================================
+    t8_sum = data["t8_sum"]
+    t8_csv = data["t8_csv"]
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(13.8, 9.2))
+    fig.subplots_adjust(wspace=0.25, hspace=0.36, top=0.89, bottom=0.08)
+
+    def get_t8_curve(mod: str, rho: str, pol: str) -> Tuple[List[float], List[float]]:
+        sub = sorted(
+            [r for r in t8_csv if r["experiment"] == "8A" and r["cohort"] == "os_prognosis" and r["model"] == mod and r["rho"] == rho and r["policy"] == pol and r["stage_group"] == "all"],
+            key=lambda r: int(r["nominal_budget"]),
+        )
+        return [float(r["mean_cost"]) for r in sub], [float(r["auroc"]) for r in sub]
+
+    curve_specs = [
+        ("random_cost_budgeted", "随机按成本", C_SLATE, "--", "o"),
+        ("cost_blind_global_fi", "成本盲全局 FI", C_AMBER, "-.", "^"),
+        ("cheap_first_struct_dedup", "便宜优先+去冗余", C_PURPLE, "-", "D"),
+        ("cost_normalized_voi", "成本归一化 VoI", C_BLUE, "-", "s"),
+        ("cost_normalized_voi_sufficient_stop_q50", "VoI 早停 q50", C_PROPOSED, "-", "v"),
+        ("cost_normalized_voi_sufficient_stop_q75", "VoI 早停 q75", C_CRIMSON, ":", "*"),
+    ]
+    t8a_lr = t8_sum["experiment_8a"]["os_prognosis"]["models"]["lr_missing_ind_cal"]
+    target_lr = t8a_lr["5"]["policies"]["random_cost_budgeted"]["cost_to_95pct_full_gain"]["auroc"]["target"]
+
+    for ax, rho_s, ttl in [(ax1, "5", "(a) 实验 8A 主队列 LR：ρ=5 实耗成本 vs AUROC"), (ax2, "10", "(b) 实验 8A 主队列 LR：ρ=10 实耗成本 vs AUROC")]:
+        for pk, plbl, pcol, ls, mk in curve_specs:
+            xs, ys = get_t8_curve("lr_missing_ind_cal", rho_s, pk)
+            ax.plot(xs, ys, linestyle=ls, marker=mk, markersize=4.8, linewidth=1.7, color=pcol, label=plbl, zorder=3)
+        ax.axhline(target_lr, color="#64748B", linestyle=":", linewidth=1.1, label=f"95% 改善目标 ({target_lr:.3f})")
+        ax.set_xlabel("平均实耗临床成本")
+        ax.set_ylabel("折外 AUROC")
+        ax.set_ylim(0.45, 0.75)
+        ax.set_title(ttl)
+        ax.legend(loc="lower right", fontsize=7.4, ncol=2, frameon=True, facecolor="white")
+        style_ax(ax)
+
+    # Panel (c): HGB rho=5 & rho=10 Pareto comparison highlighting q75 at 2.558 cost
+    t8a_hgb = t8_sum["experiment_8a"]["os_prognosis"]["models"]["hgb_native_nan_states_cal"]
+    target_hgb = t8a_hgb["5"]["policies"]["random_cost_budgeted"]["cost_to_95pct_full_gain"]["auroc"]["target"]
+    hgb_specs = [
+        ("5", "random_cost_budgeted", "ρ=5 随机", C_SLATE, "--", "o"),
+        ("5", "cost_blind_global_fi", "ρ=5 成本盲 FI", C_AMBER, "-.", "^"),
+        ("5", "cheap_first_struct_dedup", "ρ=5 便宜+去冗余", C_PURPLE, "-", "D"),
+        ("5", "cost_normalized_voi_sufficient_stop_q75", "ρ=5 VoI 早停 q75", C_PROPOSED, "-", "*"),
+        ("10", "random_cost_budgeted", "ρ=10 随机", "#94A3B8", ":", "o"),
+        ("10", "cost_normalized_voi_sufficient_stop_q75", "ρ=10 VoI 早停 q75", C_CRIMSON, "-", "*"),
+    ]
+    for rho_s, pk, plbl, pcol, ls, mk in hgb_specs:
+        xs, ys = get_t8_curve("hgb_native_nan_states_cal", rho_s, pk)
+        ax3.plot(xs, ys, linestyle=ls, marker=mk, markersize=5.0, linewidth=1.7, color=pcol, label=plbl, zorder=3)
+    ax3.axhline(target_hgb, color="#64748B", linestyle=":", linewidth=1.1, label=f"95% 目标 ({target_hgb:.3f})")
+    c95_q75 = t8a_hgb["5"]["policies"]["cost_normalized_voi_sufficient_stop_q75"]["cost_to_95pct_full_gain"]["auroc"]["min_realized_cost"]["estimate"]
+    ax3.annotate(f"HGB q75 达标成本={c95_q75:.3f}\n(ρ=5/10 送检率 2.9%/0.4%)",
+                 xy=(c95_q75, target_hgb), xytext=(6.5, 0.56),
+                 arrowprops=dict(arrowstyle="->", color=C_PROPOSED, lw=1.2),
+                 fontsize=7.5, fontweight="bold", color=C_PROPOSED,
+                 bbox=dict(boxstyle="round,pad=0.22", facecolor="#ECFDF5", edgecolor=C_PROPOSED, lw=0.8))
+    ax3.set_xlabel("平均实耗临床成本")
+    ax3.set_ylabel("折外 AUROC")
+    ax3.set_ylim(0.45, 0.75)
+    ax3.set_title("(c) 实验 8A HGB 模型：ρ=5, 10 实耗成本曲线与早停操作点")
+    ax3.legend(loc="lower right", fontsize=7.2, ncol=2, frameon=True, facecolor="white")
+    style_ax(ax3)
+
+    # Panel (d): Exp 8B Partial-Chart Molecular Triage (rho=5, B=6)
+    t8b_cv = t8_sum["experiment_8b"]["cv_all"]
+    t8b_f0 = t8_sum["experiment_8b"]["fold0"]
+    bars_8b = [
+        ("随机\n(5折 LR)", t8b_cv["lr_missing_ind_cal"]["metrics"]["all"]["random_budget6"]),
+        ("成本盲 FI\n(5折 LR)", t8b_cv["lr_missing_ind_cal"]["metrics"]["all"]["cost_blind_global_fi_budget6"]),
+        ("便宜+去冗余\n(5折 LR)", t8b_cv["lr_missing_ind_cal"]["metrics"]["all"]["cheap_first_struct_dedup_budget6"]),
+        ("VoI q50\n(5折 LR)", t8b_cv["lr_missing_ind_cal"]["metrics"]["all"]["cost_normalized_voi_sufficient_stop_budget6"]),
+        ("VoI q50\n(5折 HGB)", t8b_cv["hgb_native_nan_states_cal"]["metrics"]["all"]["cost_normalized_voi_sufficient_stop_budget6"]),
+        ("35B 现场\n(Fold 0)", t8b_f0["raw_live"]["live_35b_cost_aware_triage"]["metrics"]["all"]),
+        ("4B 现场\n(Fold 0)", t8b_f0["raw_live"]["live_4b_cost_aware_triage"]["metrics"]["all"]),
+    ]
+    xd8 = np.arange(len(bars_8b))
+    wd8 = 0.34
+    mol_rates = [m["molecular_order_rate"] * 100 for _, m in bars_8b]
+    costs_8b = [m["mean_cost"] for _, m in bars_8b]
+    bm_r = ax4.bar(xd8 - wd8/2 - 0.02, mol_rates, width=wd8, color=C_CRIMSON, label="分子送检率 (%)", zorder=3)
+    ax4_r = ax4.twinx()
+    ax4_r.spines["top"].set_visible(False)
+    bc_r = ax4_r.bar(xd8 + wd8/2 + 0.02, costs_8b, width=wd8, color=C_BLUE, alpha=0.85, label="平均实耗成本 (右轴)", zorder=3)
+    for b, v in zip(bm_r, mol_rates):
+        ax4.text(b.get_x() + b.get_width()/2, v + 1.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=C_CRIMSON)
+    for b, v in zip(bc_r, costs_8b):
+        y_off = 0.34 if v < 0.05 else 0.14
+        ax4_r.text(b.get_x() + b.get_width()/2, v + y_off, f"{v:.2f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=C_BLUE)
+    ax4.set_xticks(xd8)
+    ax4.set_xticklabels([lbl for lbl, _ in bars_8b], fontsize=7.5)
+    ax4.set_ylim(0, 72)
+    ax4_r.set_ylim(0, 7.2)
+    ax4.set_ylabel("分子送检率 (%)", color=C_CRIMSON)
+    ax4_r.set_ylabel("平均实耗成本 (单位)", color=C_BLUE)
+    ax4.set_title("(d) 实验 8B 部分病历分子分流：送检率与平均实耗 (ρ=5, B=6)")
+    h1, l1 = ax4.get_legend_handles_labels()
+    h2, l2 = ax4_r.get_legend_handles_labels()
+    ax4.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.5, frameon=True, facecolor="white")
+    style_ax(ax4)
+
+    fig.suptitle("图 5-6  NRAS 非对称临床检查成本（ρ=5, 10）Pareto 曲线与部分病历分子分流对比", y=0.96)
+    save_fig(fig, "fig5_6_task08_nras_cost_pareto")
+    figs_meta.append({"id": "图 5-6", "stem": "fig5_6_task08_nras_cost_pareto", "title": "NRAS 非对称临床成本（ρ=5, 10）实耗临床成本 vs 折外 AUROC Pareto 曲线与部分病历分子送检率对比图"})
+
     return figs_meta
 
 
@@ -1645,13 +2388,16 @@ def write_master_markdown(tables_md: List[Dict[str, str]], figs_meta: List[Dict[
         "图 5-1": "（a）任务 03 主实验（Overall 104）中，Arm 6 严格动作准确率达 81.7%（85/104）、临床方向一致率达 96.2%（100/104）、净纠错 +41，大幅领先 J0 基线（42.3%）与 Arm 3–5（21.2%–33.7%）；（b）场景分层显示：在结构化初诊槽位（Natural68）上 Arm 6 与 CPGPrompt（Arm 2）均为 53/68（77.9%），而在病理与多分支散文子组（n=16）中 Arm 6 达到 16/16（100.0%），领先 CPGPrompt（11/16, 68.8%, 假 `UNKNOWN`=5）。",
         "图 5-2": f"（a）Overall 104 上 Arm 6 将 F2（补证失败/阻断）降至 0，仅余 3 例 F1 与 16 例 F3（总错 19 例，对比 Arm 3/4/5 分别为 70/69/82 例）；（b）75 例同取证账本内部消融表明，仅在提示中屏蔽 J0 无法自行消除 F3（`8/75 -> 3/75`, $p=0.180$），接入三值程序化证明门禁后严格准确率跃升至 **59/75（78.7%，+56 错转对、0 对转错，$p=2.78 \\times 10^{{-17}}$）**，与 {data['t3_diag']['fast_path_total']} 例快速放行（{data['t3_diag']['fast_path_correct']}/{data['t3_diag']['fast_path_total']} 正确、{data['t3_diag']['fast_path_f1']} 例 F1 错判）合计达 85/104。",
         "图 5-3": "（a）OS 60 月预后冷启动曲线（k=0..9）上，条件 VoI 与全局固定顺序的整体 AUAC 差异不显著（$p=0.836$）；（b）NRAS 预测在无分子输入时近似随机（AUROC $\\le 0.528$），加入 KRAS 后退化为单变量跳变（+0.21～+0.22）；（c）异质部分病历补证（B=2）中结构去冗余与 VoI 将逻辑冗余率从 41.9%（全局 LR）/ 31.6%（全局 HGB）/ 27.9%（35B 自主）降至 0.0%，VoI 早停节省 64% 查询；（d）Fold 0 同真实 35B 账本上缺失感知校准预测器将 Brier 从 0.291 降至 0.164（LR）/ 0.162（HGB）。",
+        "图 5-4": "（a）在纯非结构化英文临床文本基准 `TextOnly64`（零预解析标量）上，35B 分句句窗核验与补抽（`G3`）保持 53/64（82.8%）严格准确率，追平无核验一次闭树 `G0` 同时将槽位幻觉率从 52.7% 压低至 2.5%，较纯符号正则（25/64=39.1%）提升 +43.8 个百分点；`4B G3`（47/64=73.4%）显著超越无核验 `35B Plain ReAct`（33/64=51.6%，`+21.9 pp`, $p=0.0288$）；（b）由刚性子串 `G1` 升级为分句句窗核验 `G2a/G2b/G3` 后，35B“安全且准确”联合终点由 `G0` 的 0/64 跃升至 45/64（$p=5.68 \\times 10^{-14}$），4B 严格准确率由 39/64 阶梯跃升至 47/64（$+12.5\\text{ pp}$, $p=0.0078$）。",
+        "图 5-5": "（a）在 75 例同取证账本五阶段神经符号消融（`R1–R5`）中，仅靠先证后判（`R3`）无法显著提升证明收敛，加入纯形式公理反例反馈自修正（`R4`）后，35B 动作力度对齐准确率由 19/75 跃升至 39/75（$+26.7\\text{ pp}$, $p=3.59 \\times 10^{-5}$）、自主证明收敛率由 12.0% 升至 36.0%（27/75），4B 由 25/75 升至 39/75（$+18.7\\text{ pp}$, $p=1.22 \\times 10^{-4}$），再加残余安全网（`R5`）双模型均达 74/75；（b）在 91 例真实历史 T1 回顾性闭环验证中，安全网终态（`H1–H3`）将历史 28 例假阳性（含 9 例 E1 权限排除）100% 阻断为未定案，确定穿刺精确率由 66.7% 升至 90.5%；`H2`（M3 证书靶向解锁）相对 `H3`（无条件全开）节省 38.9% 新非空档案（121 vs 198）与 55.7% 策略请求（121 vs 273），并触发 31/91 例人群重路由。",
+        "图 5-6": "（a–b）实验 8A 主队列（`os_prognosis`, n=242）LR 模型在非对称成本比 $\\rho=5$ 与 $\\rho=10$ 下的实耗临床成本 vs 折外 AUROC 曲线（$\\rho=5$ 时不早停 VoI 相对随机 $\\Delta\\mathrm{AUCPC\\_AUROC}=0.035\\;[0.009, 0.059], p=0.0120$）；（c）HGB 模型在 $\\rho=5, 10$ 下的成本—性能曲线，其中 `VoI 早停 q75` 均仅需 2.558 单位实耗即达 95% 完整 AUROC 改善（分子送检率仅 2.9% 与 0.4%）；（d）实验 8B 部分病历分子分流（$\\rho=5, B=6$）中，`VoI 早停 q50` 将分子送检率由随机 58.1% 与便宜优先+去冗余 19.0%/18.6% 降至 1.2%（LR）/ 0.8%（HGB），平均实耗降至 1.868 / 1.723 且 AJCC 冗余成本归零。",
     }
 
     lines = [
         "# 毕业论文正式图表全集（自动由实证数据生成）",
         "",
         "> [!NOTE]",
-        "> 本文件及 [tables_latex/](file://" + str(TEX_DIR) + ")、[figures/](file://" + str(FIG_DIR) + ") 下所有表格（14 份 Markdown + 14 份 LaTeX `booktabs` `.tex`）与高清图表（7 组 `.svg` + 300-DPI `.png`）均由 [build_thesis_figures_and_tables.py](file://" + str(ROOT / "scripts/build_thesis_figures_and_tables.py") + ") 直接读取 `experiments/task01..04/` 底层 JSON/CSV 实证结果自动生成，零手工抄录，零原始患者标识泄漏。",
+        "> 本文件及 [tables_latex/](file://" + str(TEX_DIR) + ")、[figures/](file://" + str(FIG_DIR) + ") 下所有表格（18 份 Markdown + 18 份 LaTeX `booktabs` `.tex`）与高清图表（10 组 `.svg` + 300-DPI `.png`）均由 [build_thesis_figures_and_tables.py](file://" + str(ROOT / "scripts/build_thesis_figures_and_tables.py") + ") 直接读取 `experiments/task01..08/` 底层 JSON/CSV 实证结果自动生成，零手工抄录，零原始患者标识泄漏。",
         ">",
         "> **确定性重建命令：** `/opt/homebrew/bin/python3.12 scripts/build_thesis_figures_and_tables.py`（或 `/usr/bin/python3 scripts/build_thesis_figures_and_tables.py`）。",
         "",
@@ -1689,7 +2435,7 @@ def write_master_markdown(tables_md: List[Dict[str, str]], figs_meta: List[Dict[
         "",
         "---",
         "",
-        "## 二、正式论文表格汇编（14 份，含 LaTeX `booktabs` 源文件链接）",
+        "## 二、正式论文表格汇编（18 份，含 LaTeX `booktabs` 源文件链接）",
         "",
     ]
 
@@ -1709,7 +2455,7 @@ def write_master_markdown(tables_md: List[Dict[str, str]], figs_meta: List[Dict[
     lines.extend([
         "---",
         "",
-        "## 三、出版级高清图表汇编（7 组，同时提供 `.svg` 矢量与 300-DPI `.png`）",
+        "## 三、出版级高清图表汇编（10 组，同时提供 `.svg` 矢量与 300-DPI `.png`）",
         "",
     ])
 

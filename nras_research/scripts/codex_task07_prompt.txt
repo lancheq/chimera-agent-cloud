@@ -1,0 +1,56 @@
+You are executing Graduation Thesis Deepening Task 07 ("分句锚点与语义蕴涵引文核验 vs 刚性子串核验消融研究" / Multi-Clause & Sentence-Window Span Grounding vs Rigid Substring Grounding on Pure Clinical Prose across 35B & 4B) as an academic researcher using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/home/hedongze/nras_research`
+
+HARD SAFETY & ISOLATION RULES:
+1. `/home/hedongze/CHIMERA-agent`, `data/processed/*`, `src/thesis_methods/prose_benchmark.py`, and ALL existing `task01..06` files are STRICTLY READ-ONLY. Do NOT modify `TextOnly64` cases or ground-truth labels in `prose_benchmark.py` (keeping the benchmark 100% frozen prevents any benchmark-overfitting accusation!).
+2. Write ONLY your assigned disjoint Task 07 files inside `/home/hedongze/nras_research` (another parallel worker is running Task 08 on `task08*`):
+   - `src/thesis_methods/semantic_span_grounding.py`
+   - `scripts/run_task07_span_grounding_ablation.py`
+   - `experiments/task07_span_grounding/task07_traces.jsonl`
+   - `experiments/task07_span_grounding/task07_summary.json`
+   - `reports/TASK07_SEMANTIC_SPAN_GROUNDING_ABLATION_REPORT.md`
+   - `tests/test_task07_span_grounding.py`
+3. Shared GPU Request Serialization Lock:
+   - Wrap EVERY individual HTTP request to `http://127.0.0.1:8765` (`model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf`) or `http://127.0.0.1:8766` (`qwen3.5-4b`) inside an `fcntl.flock` exclusive lock on `/tmp/thesis_gpu_infer.lock` (release immediately after each single HTTP call!). Use `temperature=0`, `seed=319`, `chat_template_kwargs={"enable_thinking": False}`, `response_format={"type": "json_schema", ...}`.
+4. Anonymization & privacy guard: Zero raw `YYYY-NNNNN` or `MRN` strings anywhere.
+
+FIRST READ TASK 05 CODE & FAILURE TRACES:
+- `reports/TASK05_UNSTRUCTURED_PROSE_AND_MODEL_SCALE_REPORT.md`
+- `src/thesis_methods/prose_benchmark.py` (especially `_supports`, `_supports_in_context`, `verify_quotes`, `grounded_facts`, `eligible_tools`)
+- `scripts/run_task05_prose_and_scale_study.py`
+- `experiments/task05_prose_and_scale/task05_traces.jsonl` (inspect the exact rejected quotes & missed slots on `35B` [`14` false `UNKNOWN`s, especially `P3: 6/16`] and `4B` [`25` false `UNKNOWN`s]!)
+
+SCIENTIFIC PROBLEM MOTIVATED BY TASK 05:
+In Task 05 (`TextOnly64`), `35B Proposed (Rigid Substring Grounding)` cut slot hallucination from `52.7%` (One-Shot Closed Tree) down to `2.7%`, achieved `17/17` on reference-`UNKNOWN` cases, and reduced wasted tool calls from `13/45` to `0/25`.
+**HOWEVER**, Rigid Substring Grounding (`50/64` on 35B, `39/64` on 4B) lost `14` decidable cases to conservative `false UNKNOWN` (`6/16` in `P3` confirmed-cancer/surveillance prose vs `14/16` in Free Reflection and `53/64` overall in ungrounded One-Shot Closed Tree!) due to three documented syntactic-friction bottlenecks:
+1. **Multi-clause ellipsis splicing (`...` / `…`)**: In long `P3` pathology/clinic prose (e.g., `PROSE-P3-02`, `PROSE-P3-06`), the LLM quoted two true clauses from the same report joined by `...`, which exact contiguous substring matching rejected — causing `known_cancer` scope to fail AND preventing counterfactual tool selection from even querying `get_pathology_archive` (`5/11` key reports fetched in `P3`)!
+2. **Adjacent-sentence anaphora & local context window**: In `P2` (e.g., `PROSE-P2-11`), the quoted clause referred to `"these relatives"` from the immediately preceding sentence, so single-quote lexical checking rejected a clinically valid negative family history.
+3. **Report-level observation date binding & single-pass extraction omission**: In `P1`, `4B` extracted a valid single total PSA reading without an inline date inside the sentence (even though `report["observed_date"]` was explicitly attached to the document!), blocking `PSA / volume -> PSAD` calculation; and in multi-fact prose, a single extraction pass occasionally omitted a clearly present co-factor (`dre` / `family_history` / `confirmatory_biopsy_due` / `management_changing_indication`) without getting a targeted quote-grounding retry.
+
+DESIGN & IMPLEMENT `src/thesis_methods/semantic_span_grounding.py` (GENERAL, PRINCIPLED, NON-CHEATING VERIFIER):
+Design a general, domain-principled **Multi-Clause & Sentence-Window Entailment Span Verifier** (NO case-ID hardcoding, NO benchmark-specific string hacks — every rule must be a clean general linguistic/document principle, and MUST still pass all adversarial hallucination, negation, cross-report mismatch, and PRECISE-vs-PI-RADS confusion traps!):
+1. **Ordered Multi-Segment Ellipsis Grounding**: When a quote contains `...` or `…` (or whitespace-normalized punctuation), split into non-trivial segments ($\ge 12$ chars or key clinical entity+value), verify that **every segment occurs verbatim in order within the SAME delivered report**, and verify that **no intervening text between the matched segments contains a negation/reversal scope shift**!
+2. **Two-Sentence Anaphora Context Window**: When verifying entity/subject scope for a verbatim matched span (e.g., `family_history` male first-degree relatives, `prior_biopsy` prostate vs cystoscopy, `dre` attending repeat exam override), resolve pronouns/anaphora (`these relatives`, `that biopsy`, `repeat exam today`) within the `[immediately_preceding_sentence, matched_sentence]` window of that report while strictly preserving negation & confusion guards (e.g., `PRECISE 2` must STILL never be accepted as `PI-RADS 2`; brother *treated for* prostate cancer must STILL never be accepted as negative family history!).
+3. **Document Metadata Date Inheritance**: When a report contains a verified single total `PSA` reading and no inline date string inside the quote, inherit `report["observed_date"]` cleanly so scalar `psa` is available for `PSA / volume -> PSAD` derivation without fabricating longitudinal slope!
+4. **Targeted Unsupplied-Slot Grounding Retry (`G3` only, zero label leakage!)**: When active counterfactual branch analysis shows that an *already-delivered* report type (e.g., initial clinic note or newly fetched pathology/surveillance note) has unextracted candidate slots or had a quote rejected for paraphrase/non-verbatim wording, issue **at most 1 compact focused re-extraction prompt** listing ONLY the rejected quote error (e.g., `"QUOTE_NOT_VERBATIM_IN_REPORT"`) and remaining unextracted schema fields from already-delivered documents — never leaking reference values or actions!
+
+FOUR-REGIME CONTROLLED ABLATION ON FROZEN `TextOnly64` (`Qwen3.6-35B` `:8765` AND `Qwen3.5-4B` `:8766`):
+Compare all 4 regimes side-by-side on the exact 64 pure-prose cases for BOTH `35B` and `4B`:
+- **`G0_Ungrounded_OneShot_ClosedTree`** (Load frozen Task 05 `CPGPrompt_OneShot_ClosedTree` traces directly from `experiments/task05_prose_and_scale/task05_traces.jsonl` — verifying hash match, 0 redundant GPU re-runs!)
+- **`G1_Rigid_Substring_NeuroSymbolic`** (Load frozen Task 05 `Proposed_NeuroSymbolic_Counterfactual_Gated` traces directly from `task05_traces.jsonl`!)
+- **`G2a_ClauseWindow_OfflineReplay_ZeroLLM`** (Zero new LLM calls! Replay Task 05's exact frozen raw LLM extraction outputs from `G1` through the upgraded `Multi-Clause + Sentence-Window + Metadata-Date` verifier — isolating purely what % of false `UNKNOWN`s were caused by verifier syntactic rigidity on already-generated quotes!)
+- **`G2b_ClauseWindow_LiveInteractive`** (Live `35B` & `4B`: same prompt & budget as `G1`, using the upgraded `Multi-Clause + Sentence-Window` verifier live in the loop — measuring how rescuing initial scope quotes unlocks downstream counterfactual tool calls like `get_pathology_archive` in `P3`!)
+- **`G3_ClauseWindow_Plus_QuoteRepairRetry_Live`** (Live `35B` & `4B`: `G2b` + at most 1 quote-repair/focused-extraction retry on already-delivered prose when a quote fails verbatim check or leaves active branch fields unextracted).
+
+METRICS, STATISTICAL TESTS & DELIVERABLES:
+1. For `G0`, `G1`, `G2a`, `G2b`, `G3` on both `35B` and `4B` (overall `n=64` and per stratum `P1, P2, P3, P4`):
+   - **Strict Action Accuracy**, **Clinical Direction Accuracy**, **Slot Extraction F1**, **Slot Hallucination Rate (%)** (crucial check: verify whether `G2b/G3` keeps slot hallucination `< 5%` vs `G0`'s `52.7%`!), **Appropriate `UNKNOWN` (`/17`)**, **False `UNKNOWN` (`/47`)**, **Decision-Impacting Report Recall (`/32`)**, **Wasted Non-Impacting Tool Calls**, and **LLM Requests / Tokens / Seconds**.
+   - **Paired Bootstrap 95% CIs (10,000 resamples) & Exact McNemar $p$-values**:
+     - `G2b` & `G3` vs `G1` (quantifying false-`UNKNOWN` rescue and `P3` recovery gain!),
+     - `G3` vs `G0` (`Ungrounded One-Shot Closed Tree`: comparing BOTH strict accuracy AND joint **"Safe & Accurate" / Hallucination-Free Decision Accuracy** + Appropriate `UNKNOWN` `17/17` vs `11/17` & `7/17`!),
+     - `4B G3` vs `35B Plain_ReAct (33/64)` & `35B Free_Reflection (36/64)` (checking if `4B + G3` now achieves an even stronger lead over unguarded `35B`!).
+2. Support `--dry-run` (stdlib Python 3.9 compatible!) in `scripts/run_task07_span_grounding_ablation.py` AND run the full live server experiment on `:8765` and `:8766`.
+3. Write `reports/TASK07_SEMANTIC_SPAN_GROUNDING_ABLATION_REPORT.md` in rigorous, completely honest academic Chinese (retaining all trade-offs and negative/neutral observations!).
+4. Write `tests/test_task07_span_grounding.py` including **hard adversarial negative tests** proving `semantic_span_grounding.py` STILL rejects: (i) fabricated quotes not in report, (ii) ellipsis `...` hiding an intervening `"not"` / `"ruled out"` negation between two true substrings, (iii) `PRECISE 2` claimed as `PI-RADS 2`, (iv) brother *with* PCa claimed as negative family history, (v) cross-report stitched quotes from two different documents, plus `--dry-run` & privacy scan!
+5. Run the live experiment and `/home/hedongze/miniconda3/envs/chimera/bin/python -m unittest tests/test_task07_span_grounding.py -v` and confirm 100% pass!

@@ -1,0 +1,64 @@
+You are executing Graduation Thesis Deepening Task 08 ("探索点 E：NRAS 新数据非对称临床检查成本下的按需分子送检 Pareto 研究" / Cost-Sensitive Active Evidence Acquisition & Selective Molecular Testing Pareto Study on NRAS Colorectal Cancer Cohort) as an academic researcher using `gpt-6.2-sol` (`high` reasoning effort).
+
+Working root: `/home/hedongze/nras_research`
+
+HARD SAFETY & ISOLATION RULES:
+1. `/home/hedongze/CHIMERA-agent`, `data/processed/*`, and all existing `task01..06` files are STRICTLY READ-ONLY.
+2. Write ONLY your assigned disjoint Task 08 files inside `/home/hedongze/nras_research` (another parallel worker is running Task 07 on `task07*`):
+   - `scripts/run_task08_nras_cost_sensitive_pareto.py`
+   - `experiments/task08_nras_cost_pareto/task08_cost_curves.csv`
+   - `experiments/task08_nras_cost_pareto/task08_live_traces.jsonl`
+   - `experiments/task08_nras_cost_pareto/task08_summary.json`
+   - `reports/TASK08_NRAS_COST_SENSITIVE_ACQUISITION_REPORT.md`
+   - `tests/test_task08_nras_cost_pareto.py`
+3. Privacy & leakage guard:
+   - NEVER use `patient_id`, `slide_id`, `liver_meta_raw`, `lung_meta_raw`, `bone_meta_raw`, `brain_meta_raw`, `os_*`, or `dfs_*` as input features.
+   - NEVER print or write raw `patient_id` strings (`YYYY-NNNNN`) anywhere in JSON, CSV, JSONL, logs, or Markdown reports. Use deterministic anonymized IDs (`os_cv_001`..`os_cv_242`, `os_f0_01`..`os_f0_46`).
+   - Keep `guideline_decision` and `multimodal_wsi_agent` explicitly `BLOCKED`.
+   - ALL imputers, encoders, feature-importance rankings, conditional VoI estimators, stopping thresholds, and inner 3-fold patient-grouped Platt calibrators MUST be fit STRICTLY on the training folds (`set(train_ids).isdisjoint(set(eval_ids))`).
+4. Shared GPU Request Serialization Lock:
+   - Wrap EVERY individual HTTP request to `http://127.0.0.1:8765` (`model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf`) or `http://127.0.0.1:8766` (`qwen3.5-4b`) inside an `fcntl.flock` exclusive lock on `/tmp/thesis_gpu_infer.lock` (releasing right after each single HTTP call!). Use `temperature=0`, `seed=319`, `chat_template_kwargs={"enable_thinking": False}`, `response_format={"type": "json_schema", ...}`.
+
+FIRST READ TASK 04 CONTEXT & CODE:
+- `reports/TASK04_NRAS_SELECTIVE_ACQUISITION_REPORT.md`
+- `scripts/run_task04_nras_selective_acquisition.py`
+- `reports/EXPERIMENT_APPLICABILITY_REPORT.md` (Line 78 noting that previous uniform-cost assumption $c=1$ ignored real clinical economic/turnaround cost asymmetry!)
+
+SCIENTIFIC QUESTION & MOTIVATION:
+In Task 04, under a **uniform cost assumption ($c_j = 1$ for every field)**, querying `KRAS` or `NRAS` molecular sequencing cost the exact same `1` unit as reading routine H&E surgical staging (`TNM`, `pN`, `pM`), so conditional VoI did not outperform a train-fold global fixed order in raw AUROC.
+**In real clinical oncology, diagnostic modalities have strong cost & turnaround-time asymmetry:**
+- Baseline demographics/site (`age_ge_50_flag_raw`, `gender_raw`, `tumor_location_code_raw`, `emr_flag_raw`): already known at consultation ($c = 0$).
+- Routine H&E surgical pathology & staging fields (`tnm_stage_raw`, `pn_stage_raw`, `pm_stage_raw`, `lymph_node_positive_raw`, `tumor_deposits_count_raw`, `perineural_invasion_raw`) and slide index metadata (`slide_count`): low incremental extraction/chart-review cost ($c_{\text{routine}} = 1.0$).
+- Targeted Molecular Sequencing (`kras_status_raw`, `nras_status_raw`): specialized PCR/NGS assay requiring tissue block sectioning, DNA extraction, and days of turnaround ($c_{\text{mol}} = \rho$, tested across $\rho \in \{5.0, 10.0\}$, with $\rho = 1.0$ retained as uniform-cost control!).
+
+We test a sharp, falsifiable clinical decision-economics hypothesis (do NOT presuppose positive results — report exact empirical truth!):
+> **Under realistic asymmetric clinical costs ($c_{\text{routine}} = 1, c_{\text{mol}} \in \{5, 10\}$), does Cost-Normalized Conditional VoI (`VoI / cost`) + `Sufficient Context` early stopping achieve a superior Cost–Performance Pareto Frontier (higher Area Under Cost–AUROC / lower Area Under Cost–Brier curve, or dramatically lower total clinical cost & molecular assay rate at equivalent risk discrimination/calibration) compared to (a) Cost-Blind Global Importance Fixed Order, (b) Rigid Cheap-First Fixed Order, and (c) Random Budgeted Acquisition — and can `Qwen3.6-35B` / `Qwen3.5-4B` execute cost-aware selective molecular ordering on heterogeneous partial records?**
+
+EXPERIMENTAL DESIGN TO IMPLEMENT IN `scripts/run_task08_nras_cost_sensitive_pareto.py`:
+
+### Experiment 8A: 5-Fold Cross-Validated Cost-Budgeted Pareto Frontier (`os_prognosis` 60m landmark, `n=242` all eligible + `n=240` excl. 2 calendar outliers)
+Reuse Task 04's leak-free 5-fold out-of-fold missingness-aware calibrated predictors (`lr_missing_ind_cal` AND `hgb_native_nan_states_cal`, fit strictly on each outer training fold!).
+For molecular cost multipliers $\rho \in \{5, 10\}$ (where total full-information cost is $C_{\max} = 7 \times 1 + 2 \times \rho = 17$ for $\rho=5$, and $27$ for $\rho=10$), sweep total clinical cost budget $C$ across fine steps from $0$ to $C_{\max}$ (e.g., $C \in \{0, 1, 2, 3, 4, 5, 6, 7, 9, 12, 17\}$ for $\rho=5$; and corresponding grid up to $27$ for $\rho=10$), comparing 6 policies:
+1. **`random_cost_budgeted`** (20 deterministic seeds: uniformly samples affordable unacquired fields until remaining budget $< \min c_j$).
+2. **`cost_blind_global_fi`** (Walks train-fold global feature-importance ranking, acquiring each field if $c_j \le C_{\text{rem}}$ and skipping to next affordable field if $c_j > C_{\text{rem}}$ — without AJCC structural deduplication).
+3. **`cheap_first_global_fi`** (Acquires routine $c=1$ fields in train-fold importance order first, then molecular $c=\rho$ fields — WITH and WITHOUT AJCC structural deduplication: `cheap_first_raw` vs `cheap_first_struct_dedup`!).
+4. **`cost_normalized_voi`** (At each step, filters out AJCC logically implied fields and selects affordable field $j$ maximizing $\text{Utility}(j \mid x_O) / c_j$, where $\text{Utility}$ is Task 04's train-fold conditional expected $|\Delta p| + 0.20 \cdot P(\text{cross } 0.5)$).
+5. **`cost_normalized_voi_sufficient_stop`** (Stops acquiring — especially refusing expensive $c=\rho$ molecular assays! — whenever $\max_{j} [\text{Utility}(j \mid x_O) / c_j] < \tau_{\text{cost}}$, sweeping train-fold-calibrated percentiles $q \in \{25, 50, 75\}$ to trace the exact **Realized Mean Clinical Cost vs Out-of-Fold AUROC / Brier Pareto Frontier**!).
+
+### Experiment 8B: Heterogeneous Partial Pathology Chart — "Selective Molecular Triage" (`n=242` 5-Fold CV + Fold 0 `n=46` Live `Qwen3.6-35B` & `Qwen3.5-4B`)
+Model the most realistic clinical colorectal oncology triage scenario:
+- Every patient arrives post-surgery with a **partial routine pathology chart** (the 4 deterministic partial-record templates from Task 04 where 2–3 routine staging/pathology fields are known and remaining routine fields + `KRAS`/`NRAS` molecular panel are unacquired; ensure all 4 templates start with `KRAS` and `NRAS` **unacquired** so molecular triage is tested cleanly across all 242 / 46 patients!).
+- Set $\rho = 5$ ($c_{\text{routine}} = 1$, $c_{\text{mol}} = 5$) and clinical budget $C = 6$ (enough to either buy **1 molecular gene + 1 missing routine pathology field**, OR **up to 6 routine pathology fields**, OR **stop early saving cost $\Delta C$**!).
+- Compare on **5-Fold CV (`n=242`)** AND paired **Fold 0 (`n=46` eligible OS cases, predictors strictly trained on Folds 1–4)**:
+  1. `random_budget6`
+  2. `cost_blind_global_fi_budget6`
+  3. `cheap_first_struct_dedup_budget6`
+  4. `cost_normalized_voi_sufficient_stop_budget6`
+  5. **`live_35b_cost_aware_triage`** (`Qwen3.6-35B` `:8765`, scored both by 35B raw probability AND by Folds 1–4 calibrated predictors `lr_missing_ind_cal` / `hgb_native_nan_states_cal` on 35B's acquired ledger!)
+  6. **`live_4b_cost_aware_triage`** (`Qwen3.5-4B` `:8766`, same protocol — testing `35B` vs `4B` cost-aware reasoning & AJCC redundancy avoidance!).
+
+KEY METRICS & SUBGROUP ANALYSES TO REPORT HONESTLY:
+1. **Normalized Area Under Cost-Performance Curve (`AUCPC_AUROC` & `AUCPC_Brier`)** across $C \in [0, C_{\max}]$ for $\rho=5$ and $\rho=10$, with 2,000-resample stratified paired bootstrap 95% CIs & $p$-values!
+2. **Realized Mean Clinical Cost ($\bar{C}$)**, **Molecular Assay Ordering Rate (% of patients ordering `KRAS` or `NRAS`)**, **AJCC Logical Redundancy Cost Waste**, and **Cost Required to Reach 95% of Full-Information AUROC / Brier Improvement**!
+3. **Subgroup Molecular Triage Analysis by AJCC Stage (`Stage I/II` vs `Stage III` vs `Stage IV / M1`)**: Check empirically which clinical subgroups trigger molecular ordering under `cost_normalized_voi_sufficient_stop` and `live_35b` / `live_4b`, and whether skipping molecular assays on certain subgroups saves substantial clinical cost with ~0 loss in Brier/AUROC!
+4. Support `--dry-run` (stdlib Python 3.9 compatible!), write `reports/TASK08_NRAS_COST_SENSITIVE_ACQUISITION_REPORT.md` in rigorous, objective academic Chinese (reporting both positive cost-efficiency/Pareto findings AND any cases where cheap routine staging dominates molecular features!), write `tests/test_task08_nras_cost_pareto.py` (testing cost budget invariants $\sum c_j \le C$, fold isolation, `--dry-run`, and zero raw `YYYY-NNNNN` privacy IDs), and confirm 100% test pass!
