@@ -1,10 +1,29 @@
 # 当前任务与验收状态（2026-12-07）
 
-## 2026-12-07 T1 结项后四项补充研究
+本页登记当前任务和历史验收。规划维护范围并独立验收，执行会话在原任务内连续完成实现、基础检查、获准实验和复验。耗时、调用与 GPU 作为实验成本记录。数据使用、独立审阅、对照公平性和生产写入按实际授权执行。统一 GPT-6.2 Sol High。[派发与回传入口](codex-dispatch-return.py) · [研究探索与交付顺序](LINE_TASK_RULES.md#研究探索与交付顺序) · [服务器私有旧队列](../output/planning_line_handoff_20261122/CURRENT_HISTORY_20261122.md)
 
-四项补充研究完成工程和回顾开发范围的验收。限定 EAU 2025 候选及已验合成数据可用于毕设对照。B 层保留原结果和更正版本。Predictor 与 CASE-RAG 保留研究对照。严格历史时点评价、临床专家参考及 AUA 原件坐标待补。 [结果](../round2/reports/T1_SUPPLEMENT_ACCEPTANCE_20261207.md) · [毕设规划](../round2/docs/SYSTEM_AND_THESIS_PLAN_20261206.md)
+## 2026-12-07 T1 补充交付复核与原会话接续
 
-[公开版省略逐例记录；汇总与机制结论保留。]
+独立对账通过 225/225 次真实请求及返回。指南 55 次限前轮候选，CASE-RAG 合成 111 次、历史 59 次，历史患者观察沿既有回执。病例工程盲审与 Predictor 五折回顾性结果照用。原 C1 与病例会话的接续已回收，验收范围见下表。[接管复核](../output/t1_supplement_resume_20261207/report.md) · [外层派发与回传入口](../output/t1_supplement_resume_20261207/dispatch.md)
+
+| 剩余工作与顺序 | 原接收会话 | 唯一接续入口与私有交付 |
+| --- | --- | --- |
+| P0 · GUIDE 覆盖与质量 · EAU 限定工程范围已验收 | 《定位 C01 检索损失》 `01a1edb8-cde8-70f0-9696-0111d85a1cc6` | 接续 `d20261207153259-ce7c01` 完成 42 个旧缺口的裁定。32 个 T1 直接项中完整 10、部分 2、EAU 待审 2、AUA 缺原件 18。本地工程消费限明示白名单的 23 个 EAU 行动。新增 35B 冻结 13 个视图，连接在生成前被拒，实跑 0。[固定范围](../output/t1_supplement_resume_20261207/guide/eligible_scope.json) · [独立验收](../output/t1_supplement_resume_20261207/guide/planning_acceptance_d20261207153259-ce7c01.json) |
+| P0 · 病例最终质量 · 工程范围已验收 | 《接通核验反馈并构建病例数据》 `01a24ae7-28d0-73c2-963f-a70bb0d60d9e` | 接续 `d20261207153259-8ef087` 已完成。9 条新合成病例覆盖 5 类缺陷，177 条按已知重复归到最多 140 组。A/B 原评分及 B-v2 保留。B 两个复查情境的条款适用性和独立临床审阅待证。[执行入口](../output/t1_supplement_resume_20261207/case_quality.md) · [独立验收](../output/t1_supplement_resume_20261207/case/planning_acceptance_d20261207153259-8ef087.json) |
+| Predictor 动态取证、CASE-RAG 有限补充与集成 | 原《主执行会话》 `01a1c5dc-e5e9-7730-8606-7bd7a57a98e2`，沿既有 Predictor 接续 | 五折已验，优先真实比较工具选择。CASE-RAG 补获取事实后的跨类别与场景对照。同一执行者负责集成。[执行入口](../output/t1_supplement_resume_20261207/main_predictor_case_rag.md) · `output/t1_supplement_resume_20261207/main/handoff.json` |
+
+## 2026-12-07 T1 结项后补充任务（已验范围）
+
+用户授权接续四项研究。[范围与验收](../docs/SYSTEM_AND_THESIS_PLAN_20261206.md#2026-12-07--t1-结项后补充验收与开发)。本协调会话是四份共享登记的唯一写入者，35B 使用现行共同资源锁。
+
+| 任务 | 接收与唯一入口 | 私有交付 |
+| --- | --- | --- |
+| GUIDE-ACCEPT | 原 C 线 `01a1edb8-cde8-70f0-9696-0111d85a1cc6`，[执行卡](../output/t1_supplement_20261207/guide_accept/task.md) | 首轮 `d20261207092411-93d70c` 完成。69 项分母及 32 条原目录已审，55 次 35B 合计完成。续派 `d20261207093907-6cceaa` 因额度中断，本会话完成修复与新措辞复验。限定 EAU 工程候选 18 个来源单元、19 个行动，AUA PDF 坐标待补。[原件与覆盖](../output/t1_supplement_20261207/guide_accept/report.md) · [修复复验](../output/t1_supplement_20261207/guide_accept/followup_v2/report.md) |
+| CASE-ACCEPT | 原病例执行 `01a24ae7-28d0-73c2-963f-a70bb0d60d9e`，[执行卡](../output/t1_supplement_20261207/case_accept/task.md) | `d20261207092412-ddb8ed` 完成。177 条版本记录工程盲审与患者工具核查，40 条封存逐例复核；B 层参照另存 v2 和原锁定输出重评分。[报告](../output/t1_supplement_20261207/case_accept/report.md) |
+| PREDICTOR-V2 | 原 Predictor 聊天无法由服务器派发通道续写，由原 T1 Predictor 集成主会话 `01a1c5dc-e5e9-7730-8606-7bd7a57a98e2` 接续。[执行卡](../output/t1_supplement_20261207/predictor_v2/task.md) | 首轮 `d20261207092430-414a34` 完成。91 人五折回顾性开发。续派 `d20261207093943-4a297b` 因额度中断，本会话复跑核对 326 个前缀的同家族五臂。缺失感知模型和重要性回放未达到决策晋级。[总报告](../output/t1_supplement_20261207/predictor_v2/report.md) · [同家族结果](../output/t1_supplement_20261207/predictor_v2/same_family/report.md) |
+| CASE-RAG | 本协调会话，沿既有 `knn_features.py` 和 ReAct | 合成 12 例与时点未知真实历史 6 例均完成四臂，共 72 槽、170 次请求。普通 ReAct 继续作为主参照。[报告](../output/t1_supplement_20261207/case_rag/report.md) |
+
+四项补充任务的可授权范围已验收，未通过项目已登记。限定指南候选和已验合成案例进入下一阶段工程比较，病例 B 保留更正版本。严格临床时点评价待相应资格；无后台运行。[总报告](../reports/T1_SUPPLEMENT_ACCEPTANCE_20261207.md) · [总回执](../output/t1_supplement_20261207/handoff.json) · [公开回读](../output/t1_supplement_20261207/public_stage/published_receipt.json)
 
 ## 2026-12-07 T1 开发性研究结项
 
