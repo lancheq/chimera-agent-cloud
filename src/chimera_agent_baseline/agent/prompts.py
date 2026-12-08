@@ -1,6 +1,7 @@
 """System prompts for the CHIMERA agent."""
 
 import json
+import os
 import re
 from typing import Any
 
@@ -395,6 +396,17 @@ def build_rag_injection(search_result: str | dict | list, max_chars: int = 2400)
     return injection
 
 
+# A-5（2026-10-28）：T1 system prompt 版本开关。
+#   baseline = exp-006 基线（在 `## Mandatory guideline check` 处截断，4262 字符）——
+#              当前生产默认，为保 T1 的 0.794 F1。
+#   full     = 完整 SYSTEM_PROMPT（10161 字符，含强制灰区检索段）——供消融用。
+#   背景：p3_B 批次 T1 的 search_guidelines 调用 0/197，根因是这一截断，
+#   而非「模型不知道工具」（工具名在截断点之前仍出现 3 次）。
+_T1_PROMPT_MODE = os.environ.get("CHIMERA_T1_PROMPT", "baseline").strip().lower()
+if _T1_PROMPT_MODE not in ("baseline", "full"):
+    _T1_PROMPT_MODE = "baseline"
+
+
 def build_system_prompt(task: int | None = None) -> str:
     """Return the full system prompt, or a per-task variant.
 
@@ -403,6 +415,8 @@ def build_system_prompt(task: int | None = None) -> str:
     * ``task=1`` — returns the exp-006 baseline prompt (pre-guardrails),
       reverting T1 to its 0.794 F1 baseline. Does NOT include the balance
       clause, few-shot examples, or clinical decision thresholds.
+      ``CHIMERA_T1_PROMPT=full`` switches T1 to the complete prompt
+      (needed for the forced gray-zone retrieval ablation).
     * ``task=2/3`` — keeps the base sections unchanged, and narrows the
       ``## Clinical decision thresholds`` block to the requested task's own
       subsection.
@@ -410,7 +424,7 @@ def build_system_prompt(task: int | None = None) -> str:
     if task is None:
         return SYSTEM_PROMPT
     if task == 1:
-        return _T1_BASELINE_PROMPT
+        return SYSTEM_PROMPT if _T1_PROMPT_MODE == "full" else _T1_BASELINE_PROMPT
     intro, subsections = _threshold_subsections()
     block = intro + subsections.get(task, "")
     if task == 1:

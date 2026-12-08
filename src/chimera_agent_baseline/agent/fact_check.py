@@ -28,7 +28,6 @@ from typing import Any
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
-from chimera_agent_baseline.agent.trace_ids import trace_case_id as _trace_case_id
 
 log = logging.getLogger(__name__)
 
@@ -459,8 +458,8 @@ def _check_threshold_claims(claim: Claim, transcript_lower: str) -> Claim:
 
         # Skip non-numeric thresholds (reference tables, criteria strings)
         if not isinstance(threshold_val, (int, float)):
-            # For criteria-type thresholds (e.g., "ISUP GG1 + PSA < 10 + cT1-2"),
-            # just verify the claim mentions the correct concepts
+            # Private run notes omitted.
+
             continue
 
         # Extract cited value from the claim text
@@ -674,20 +673,38 @@ def atomic_fact_check(
             if c.status == "FALSE"
         ]
 
-    log.info("fact_check: %s %s", case_id, result.summary())
+    log.info("fact_check: %s %s | unsupported=%d/%d",
+             case_id, result.summary(),
+             result.n_false + result.n_unverified, len(result.claims))
 
     # === TRACE DUMP（不影响主流程，失败不报错）===
     try:
         import os as _os, json as _json, time as _time
-        _trace_dir = _os.path.join(_os.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", _trace_case_id(case_id))
+        _trace_dir = _os.path.join(_os.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", str(case_id))
         _os.makedirs(_trace_dir, exist_ok=True)
         with open(_os.path.join(_trace_dir, "fact_check.json"), "w") as f:
+            # P0（2026-11-05）：量具二值化。RP 的主指标把 claim 分成
+            # supported / unsupported 两类，UNVERIFIED 归入 unsupported
+            # （"没有证据支持"就是 unsupported），不再作为第三种状态。
+            # 只写进 trace，不改 _fact_check_flags，对生产输出零影响。
+            _n_sup = result.n_true
+            _n_uns = result.n_false + result.n_unverified
+            _n_all = len(result.claims) or 1
+            _by_cat: dict = {}
+            for _c in result.claims:
+                _b = _by_cat.setdefault(_c.category, {"supported": 0, "unsupported": 0})
+                _b["supported" if _c.status == "TRUE" else "unsupported"] += 1
             _json.dump({"ts": _time.time(),
                         "n_claims": len(result.claims),
                         "claims": [{"text": c.text[:150], "category": c.category,
                                     "status": c.status, "evidence": c.evidence[:100],
-                                    "issue": c.issue[:200]} for c in result.claims],
+                                    "issue": c.issue[:200],
+                                    "supported": c.status == "TRUE"} for c in result.claims],
                         "summary": result.summary(),
+                        "n_supported": _n_sup,
+                        "n_unsupported": _n_uns,
+                        "unsupported_rate": round(_n_uns / _n_all, 4),
+                        "by_category": _by_cat,
                         "warnings": result.warnings,
                         "confidence_final": judgment.get("confidence")}, f, ensure_ascii=False)
     except Exception:

@@ -1,0 +1,905 @@
+{
+  "branch": "dev-public",
+  "files": {
+    "Dockerfile_Baseline": {
+      "action": "copy",
+      "mode": "100755",
+      "sha256": "7e11203b7d17e8d1c30e6c8911c0dfbb72a64a9496577bd3df101b785c06ab3c",
+      "source_blob": "4b02c6550d04420b685077d11ea5d2e5659af224",
+      "source_path": "Dockerfile_Baseline",
+      "source_ref": "main",
+      "source_sha256": "7e11203b7d17e8d1c30e6c8911c0dfbb72a64a9496577bd3df101b785c06ab3c"
+    },
+    "Makefile": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "6d06cba5797c98135d6489dcc8ca850430d945be12890eb9a148f0d6ce7d9c25",
+      "source_blob": "9fb9e2ccb65c02f0a3b472f9f8b156b2b585398f",
+      "source_path": "Makefile",
+      "source_ref": "main",
+      "source_sha256": "6d06cba5797c98135d6489dcc8ca850430d945be12890eb9a148f0d6ce7d9c25"
+    },
+    "README.md": {
+      "action": "redact-report",
+      "mode": "100644",
+      "sha256": "f8babb49ed95be3a9f63a1628d8e0547c58680de69e003cb1c560a6b1300dbfa",
+      "source_blob": "94bbbf7552c8ff21930fbb1761c62a7440fd298d",
+      "source_path": "docs/DEV_PUBLIC_README.md",
+      "source_ref": "main",
+      "source_sha256": "f8babb49ed95be3a9f63a1628d8e0547c58680de69e003cb1c560a6b1300dbfa"
+    },
+    "configs/config.yaml": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "fd372111531f20183fadc7288527f7616338d069c60a806f2110bfbe8c01b692",
+      "source_blob": "5998715b095477f975b57433f721b4dd13023771",
+      "source_path": "configs/config.yaml",
+      "source_ref": "main",
+      "source_sha256": "fd372111531f20183fadc7288527f7616338d069c60a806f2110bfbe8c01b692"
+    },
+    "configs/experiment/qwen_api.yaml": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "181fa51eaf3466dd705ec4a7e816a164ce0b3b5e072a62be48e939d72fb898dd",
+      "source_blob": "35b62802e3ce8f70f05e89e3a3ed4b6df49a538f",
+      "source_path": "configs/experiment/qwen_api.yaml",
+      "source_ref": "main",
+      "source_sha256": "181fa51eaf3466dd705ec4a7e816a164ce0b3b5e072a62be48e939d72fb898dd"
+    },
+    "configs/experiment/qwen_local.yaml": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "edcad09b51ec8946b311e1faad1c8a35d6abc114b0bf4374452052b8e7ce9dfe",
+      "source_blob": "d5a33b2ee634dd6703a988e350738d853050bce6",
+      "source_path": "configs/experiment/qwen_local.yaml",
+      "source_ref": "main",
+      "source_sha256": "edcad09b51ec8946b311e1faad1c8a35d6abc114b0bf4374452052b8e7ce9dfe"
+    },
+    "configs/experiment/round2_react.yaml": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "8238738e84ce30710906c3f41d81a78071842cd8e9c95e902c50b396b1f5b7c5",
+      "source_blob": "03727b18d61ca279b7ba44bcd3b0a06785f11d20",
+      "source_path": "configs/experiment/round2_react.yaml",
+      "source_ref": "main",
+      "source_sha256": "8238738e84ce30710906c3f41d81a78071842cd8e9c95e902c50b396b1f5b7c5"
+    },
+    "docs/DEV_PUBLIC_STATUS.md": {
+      "action": "redact-report",
+      "mode": "100644",
+      "sha256": "76b9be5a9afaa1006cd98fd1148c1e012df7c81ab32dee9b45584697bf5dbbfd",
+      "source_blob": "9ec547afd0ace6ec0137519421ef185225b25a68",
+      "source_path": "docs/DEV_PUBLIC_STATUS.md",
+      "source_ref": "main",
+      "source_sha256": "76b9be5a9afaa1006cd98fd1148c1e012df7c81ab32dee9b45584697bf5dbbfd"
+    },
+    "docs/EXECUTION_CHAIN.md": {
+      "action": "redact-report",
+      "mode": "100644",
+      "sha256": "7711cb46f90cc0519a81761a2e6e4846d97a5ee1012d65229f47480759c34880",
+      "source_blob": "02fbaf557b567de94d77790449e3156f2cccda9a",
+      "source_path": "docs/EXECUTION_CHAIN.md",
+      "source_ref": "main",
+      "source_sha256": "7711cb46f90cc0519a81761a2e6e4846d97a5ee1012d65229f47480759c34880"
+    },
+    "experiments/thesis/README.md": {
+      "action": "redact-report",
+      "mode": "100644",
+      "sha256": "8ddf071ae26032264a3a815c896dc2e04355c6cb3849e2710bb41703d9d281e3",
+      "source_blob": "8eceed446e4d4b96314745c9987687daa2002179",
+      "source_path": "experiments/thesis/README.md",
+      "source_ref": "thesis",
+      "source_sha256": "8ddf071ae26032264a3a815c896dc2e04355c6cb3849e2710bb41703d9d281e3"
+    },
+    "experiments/thesis/compat.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "9e51e98c348c15a41a7adcd933e206af9bb175267d58f3ba2e1bc81ca5884611",
+      "source_blob": "561dbaf94c09dc393859dac3e2c5fd69fca6d009",
+      "source_path": "experiments/thesis/compat.py",
+      "source_ref": "thesis",
+      "source_sha256": "9e51e98c348c15a41a7adcd933e206af9bb175267d58f3ba2e1bc81ca5884611"
+    },
+    "experiments/thesis/contracts.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "cf135bae9f69930c1de15b468b8981f8be8cdf7020e883c2025a74ae13fccc0b",
+      "source_blob": "cd71be3029cd896d1e2fb5f2890f41606573f089",
+      "source_path": "experiments/thesis/contracts.py",
+      "source_ref": "thesis",
+      "source_sha256": "cf135bae9f69930c1de15b468b8981f8be8cdf7020e883c2025a74ae13fccc0b"
+    },
+    "experiments/thesis/development.yaml": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "56a9f73aabddbabfcf26b3a8bf5f34f63beb991fbd301e903845755b0cd19c1f",
+      "source_blob": "cd12cbd1a47afe0844edb5d3c959eedf57aae3ac",
+      "source_path": "experiments/thesis/development.yaml",
+      "source_ref": "thesis",
+      "source_sha256": "56a9f73aabddbabfcf26b3a8bf5f34f63beb991fbd301e903845755b0cd19c1f"
+    },
+    "experiments/thesis/engine.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "f2d99ec758b9f344d9f537c5447ad170a6678f913470a36fd5289ba38bfbd298",
+      "source_blob": "948dfcb1e169cbdf4f7ca813838ba398523200d0",
+      "source_path": "experiments/thesis/engine.py",
+      "source_ref": "thesis",
+      "source_sha256": "f2d99ec758b9f344d9f537c5447ad170a6678f913470a36fd5289ba38bfbd298"
+    },
+    "experiments/thesis/evaluate.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "9301eda6037028e50cb4a235525bc2c6919b80b0a9d9f9d53bcca441f0d86c00",
+      "source_blob": "a9e595658504b8f83d6de32731dc7069756c6c06",
+      "source_path": "experiments/thesis/evaluate.py",
+      "source_ref": "thesis",
+      "source_sha256": "9301eda6037028e50cb4a235525bc2c6919b80b0a9d9f9d53bcca441f0d86c00"
+    },
+    "experiments/thesis/formal_comparisons.yaml": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "67940ad6ec9453a011abbd5d1b9f377b1ff32734b1388f9618f9ed0a13466314",
+      "source_blob": "c0a3ba6111c8ddf211935f2381aa7564d0672637",
+      "source_path": "experiments/thesis/formal_comparisons.yaml",
+      "source_ref": "thesis",
+      "source_sha256": "67940ad6ec9453a011abbd5d1b9f377b1ff32734b1388f9618f9ed0a13466314"
+    },
+    "experiments/thesis/library.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "0f2db835c2863262df7e023466401c48d56c444a0a418f354e4954fb31e3deb8",
+      "source_blob": "a2e5b00b9be85e483746ed6c71ec36bff8bbc65c",
+      "source_path": "experiments/thesis/library.py",
+      "source_ref": "thesis",
+      "source_sha256": "0f2db835c2863262df7e023466401c48d56c444a0a418f354e4954fb31e3deb8"
+    },
+    "experiments/thesis/policy.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "d90f1e0f2bcffbb2ce09509f3ac93da07ab7a25a8f2b87c4d688e295739c5f8f",
+      "source_blob": "3bc8d75ead1cb32b2889dd9a0afc2646b086aa1e",
+      "source_path": "experiments/thesis/policy.py",
+      "source_ref": "thesis",
+      "source_sha256": "d90f1e0f2bcffbb2ce09509f3ac93da07ab7a25a8f2b87c4d688e295739c5f8f"
+    },
+    "experiments/thesis/prompt.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "26d482c54572a8a0d8cc174125c8093cf25427bbbb7c876dadfc9112256af567",
+      "source_blob": "ea3f0c5fef96b2a6a727c60e2b2674f16bc07136",
+      "source_path": "experiments/thesis/prompt.py",
+      "source_ref": "thesis",
+      "source_sha256": "26d482c54572a8a0d8cc174125c8093cf25427bbbb7c876dadfc9112256af567"
+    },
+    "experiments/thesis/requirements.txt": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "3fb699026c735c20464eac1d76fa38a26e5c39d085acdba6881e5bfaf42a0df8",
+      "source_blob": "a8e50405e8905b3f985323861c97c6c0bf52a1de",
+      "source_path": "experiments/thesis/requirements.txt",
+      "source_ref": "thesis",
+      "source_sha256": "3fb699026c735c20464eac1d76fa38a26e5c39d085acdba6881e5bfaf42a0df8"
+    },
+    "experiments/thesis/run.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "635c4f69dc0c5d3c7d2d18f4759fe7d1f01680fa7cc3cbed3f6a691d594400be",
+      "source_blob": "1a7813858e2d46b33582f741cf74cb8bccb1d47c",
+      "source_path": "experiments/thesis/run.py",
+      "source_ref": "thesis",
+      "source_sha256": "635c4f69dc0c5d3c7d2d18f4759fe7d1f01680fa7cc3cbed3f6a691d594400be"
+    },
+    "experiments/thesis/semantics.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "78b5f700cdc5003a1c7ea51766b82dc86607d3a2d3d5acc78bdd0f665ba187f4",
+      "source_blob": "c4237a908a2425a512d1ab93442316f3f57aa1e0",
+      "source_path": "experiments/thesis/semantics.py",
+      "source_ref": "thesis",
+      "source_sha256": "78b5f700cdc5003a1c7ea51766b82dc86607d3a2d3d5acc78bdd0f665ba187f4"
+    },
+    "experiments/thesis/source.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "19957a380164407ac2ea4ae2c709c290b6428b7792d281cad825120692845e50",
+      "source_blob": "21513e9edc0b83f51c67e12c4e4913464ed60eb3",
+      "source_path": "experiments/thesis/source.py",
+      "source_ref": "thesis",
+      "source_sha256": "19957a380164407ac2ea4ae2c709c290b6428b7792d281cad825120692845e50"
+    },
+    "experiments/thesis/support.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "658b92549433059d68b16134e0b147767f516e94162ebe34c88b079b3bfabdd1",
+      "source_blob": "f673eee14523697f36de6a48f8d565006ee517dd",
+      "source_path": "experiments/thesis/support.py",
+      "source_ref": "thesis",
+      "source_sha256": "658b92549433059d68b16134e0b147767f516e94162ebe34c88b079b3bfabdd1"
+    },
+    "experiments/thesis/tests/test_recovery.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "266afc1c7b7ed3172597af202318d5147ec1bd6e99736bf1d388e1645d56eb69",
+      "source_blob": "b27e40f5fb64f989299cd9cea530025b04f6c904",
+      "source_path": "experiments/thesis/tests/test_recovery.py",
+      "source_ref": "thesis",
+      "source_sha256": "266afc1c7b7ed3172597af202318d5147ec1bd6e99736bf1d388e1645d56eb69"
+    },
+    "experiments/thesis/transport.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "a2ead6d32c0555e0b80849305a34fb99d5d0562b546d54ce900f1d2a21709596",
+      "source_blob": "3bb30ff1e53755b9bd358f50d4c9fcdb50df1e8a",
+      "source_path": "experiments/thesis/transport.py",
+      "source_ref": "thesis",
+      "source_sha256": "a2ead6d32c0555e0b80849305a34fb99d5d0562b546d54ce900f1d2a21709596"
+    },
+    "inference.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "d7afd779bfd4cceecd587533d61a96ee067be86bb38bbcff46ccc5387a6ba482",
+      "source_blob": "53043356b226c096bb9ca09245dca179f494d6f8",
+      "source_path": "inference.py",
+      "source_ref": "main",
+      "source_sha256": "d7afd779bfd4cceecd587533d61a96ee067be86bb38bbcff46ccc5387a6ba482"
+    },
+    "pyproject.toml": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "ae71dbc79d96b5258531abcd4592911cb6807d44225f0488a372f335ddcb46b3",
+      "source_blob": "fc8ee139ee19c1aadc1ae82aed58a02b501acd77",
+      "source_path": "pyproject.toml",
+      "source_ref": "main",
+      "source_sha256": "ae71dbc79d96b5258531abcd4592911cb6807d44225f0488a372f335ddcb46b3"
+    },
+    "reasoning_align.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "bc2c84835e22da6a12bf5afb84f24e3395b9e6881789c430a86cf52fc46cf024",
+      "source_blob": "7777cc1a3b4a3f018b365cc7de0503795f5f50ee",
+      "source_path": "reasoning_align.py",
+      "source_ref": "main",
+      "source_sha256": "bc2c84835e22da6a12bf5afb84f24e3395b9e6881789c430a86cf52fc46cf024"
+    },
+    "requirements.txt": {
+      "action": "copy",
+      "mode": "100755",
+      "sha256": "45c01c5f3b0b2d9f87b913a8b788772d014954d7e1a72cb03f8abbbcde9e0e0c",
+      "source_blob": "b3aabba912a3a2981a253ed10983777965460e64",
+      "source_path": "requirements.txt",
+      "source_ref": "main",
+      "source_sha256": "45c01c5f3b0b2d9f87b913a8b788772d014954d7e1a72cb03f8abbbcde9e0e0c"
+    },
+    "research/nras/src/nras_adapter/__init__.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "99748402f7f5fead54f794907ca125c3739fe14ed90248b6222f5b5befa2d8a7",
+      "source_blob": "a8991d3099df289387522f618a525f7f30752ef7",
+      "source_path": "nras_research/src/nras_adapter/__init__.py",
+      "source_ref": "nras",
+      "source_sha256": "99748402f7f5fead54f794907ca125c3739fe14ed90248b6222f5b5befa2d8a7"
+    },
+    "research/nras/src/nras_adapter/chimera_compat.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "b4a5e1f51715bb571dc7610d1fc0fbd1281bb99c8649a7949c0aff414a19f7c4",
+      "source_blob": "9d8bb38a42ec834b2f237749c879889c2398adfd",
+      "source_path": "nras_research/src/nras_adapter/chimera_compat.py",
+      "source_ref": "nras",
+      "source_sha256": "b4a5e1f51715bb571dc7610d1fc0fbd1281bb99c8649a7949c0aff414a19f7c4"
+    },
+    "research/nras/src/nras_adapter/datastore.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "ec3210b16fb1b7ddf463732b748fbf89f170e6567dd204ae7260798806f38bda",
+      "source_blob": "6896429028ea9f2f0b0612a80a5824da59352855",
+      "source_path": "nras_research/src/nras_adapter/datastore.py",
+      "source_ref": "nras",
+      "source_sha256": "ec3210b16fb1b7ddf463732b748fbf89f170e6567dd204ae7260798806f38bda"
+    },
+    "research/nras/src/nras_adapter/mcp_tools.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "8b116a825144f32f9b26c98312b3a2e906a74a37bd122a3c50cc4010d2869fd7",
+      "source_blob": "c3829f306525568d0ea55fcabd5523117687559c",
+      "source_path": "nras_research/src/nras_adapter/mcp_tools.py",
+      "source_ref": "nras",
+      "source_sha256": "8b116a825144f32f9b26c98312b3a2e906a74a37bd122a3c50cc4010d2869fd7"
+    },
+    "research/nras/src/nras_adapter/predictor_bridge.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "90d92571c2121210c564a7e540ed377f5136dba4b2acf0e2759536faeb701c71",
+      "source_blob": "74059cbd0f4af34ca78f669a6ddac47a340695ab",
+      "source_path": "nras_research/src/nras_adapter/predictor_bridge.py",
+      "source_ref": "nras",
+      "source_sha256": "90d92571c2121210c564a7e540ed377f5136dba4b2acf0e2759536faeb701c71"
+    },
+    "research/nras/src/nras_adapter/similarity.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "3b5f359517ed95a9581dc3d89a6682456523832531af91ac07674f004295537b",
+      "source_blob": "c946e21f846aebc4125b8343739852d14760de10",
+      "source_path": "nras_research/src/nras_adapter/similarity.py",
+      "source_ref": "nras",
+      "source_sha256": "3b5f359517ed95a9581dc3d89a6682456523832531af91ac07674f004295537b"
+    },
+    "research/nras/src/thesis_methods/__init__.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "e52646b4ecee61e57b40610e3828bd9e614a5cdea8b6bcbca930809bbc8306c0",
+      "source_blob": "3e0d620d1900958d5fbd3b5716a15cc30f5a135a",
+      "source_path": "nras_research/src/thesis_methods/__init__.py",
+      "source_ref": "nras",
+      "source_sha256": "e52646b4ecee61e57b40610e3828bd9e614a5cdea8b6bcbca930809bbc8306c0"
+    },
+    "research/nras/src/thesis_methods/prose_benchmark.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "077d9a37c0900bc42f596f3f3941a2c2ce6aa36c96cba291ca17e2571814d9e4",
+      "source_blob": "d709ee08445a82c95abab337301bc1bf127527c8",
+      "source_path": "nras_research/src/thesis_methods/prose_benchmark.py",
+      "source_ref": "nras",
+      "source_sha256": "077d9a37c0900bc42f596f3f3941a2c2ce6aa36c96cba291ca17e2571814d9e4"
+    },
+    "research/nras/src/thesis_methods/recovery_redecision.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "98cc8a8c4b54a9c0955edf99d3dc3e3d25d3f41ed2ea9f81100b8110dd50a943",
+      "source_blob": "7672138adc3de02a2f746845ceea12072f95a61e",
+      "source_path": "nras_research/src/thesis_methods/recovery_redecision.py",
+      "source_ref": "nras",
+      "source_sha256": "98cc8a8c4b54a9c0955edf99d3dc3e3d25d3f41ed2ea9f81100b8110dd50a943"
+    },
+    "research/nras/src/thesis_methods/semantic_span_grounding.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "65c5452ad4289817ba51757e97c592ed3bdb9be03363f1735b8deee0be5262d2",
+      "source_blob": "7226a3b2bbfd5a98e2559c2966a70dd0135b053c",
+      "source_path": "nras_research/src/thesis_methods/semantic_span_grounding.py",
+      "source_ref": "nras",
+      "source_sha256": "65c5452ad4289817ba51757e97c592ed3bdb9be03363f1735b8deee0be5262d2"
+    },
+    "src/chimera_agent_baseline/__init__.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "1403c07ce71b160be7edbfbc6d7047f654ab228244524547d6d1123050dc9f88",
+      "source_blob": "e78bbcf60399cd98a0bd303549ea58da36d6c8a1",
+      "source_path": "src/chimera_agent_baseline/__init__.py",
+      "source_ref": "main",
+      "source_sha256": "1403c07ce71b160be7edbfbc6d7047f654ab228244524547d6d1123050dc9f88"
+    },
+    "src/chimera_agent_baseline/agent/__init__.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "b9d4390a7b62cc6d1b7e8bd2e0686e145b04279f3b75bafe7eaa7ebbc312f55b",
+      "source_blob": "2d1b58e823ba3b2be357b3337f76b042356522ad",
+      "source_path": "src/chimera_agent_baseline/agent/__init__.py",
+      "source_ref": "main",
+      "source_sha256": "b9d4390a7b62cc6d1b7e8bd2e0686e145b04279f3b75bafe7eaa7ebbc312f55b"
+    },
+    "src/chimera_agent_baseline/agent/assertion_card.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "1b03964e8d3cf4abfd294bd26ca7bcd78c16fd0439052930a2f0918079fcfd38",
+      "source_blob": "1fe0ec2f1324b700990c5a77005a31733383c852",
+      "source_path": "src/chimera_agent_baseline/agent/assertion_card.py",
+      "source_ref": "main",
+      "source_sha256": "1b03964e8d3cf4abfd294bd26ca7bcd78c16fd0439052930a2f0918079fcfd38"
+    },
+    "src/chimera_agent_baseline/agent/b12_evidence_state.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "b7cec70a391cd545d8f00fab1d7a677f3f41526fc7c13b13bab753c40d0c4c57",
+      "source_blob": "07e7b337208256a9ab7c94352ab13932d07128ff",
+      "source_path": "src/chimera_agent_baseline/agent/b12_evidence_state.py",
+      "source_ref": "main",
+      "source_sha256": "b7cec70a391cd545d8f00fab1d7a677f3f41526fc7c13b13bab753c40d0c4c57"
+    },
+    "src/chimera_agent_baseline/agent/decision_gate.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "daf95ff10ded0450f7dad1e5cb43ff2c1c77f4ca095256cf762ced74bdd6f467",
+      "source_blob": "9112817dbafba2e7e0ea5827fb706346f8048d93",
+      "source_path": "src/chimera_agent_baseline/agent/decision_gate.py",
+      "source_ref": "main",
+      "source_sha256": "daf95ff10ded0450f7dad1e5cb43ff2c1c77f4ca095256cf762ced74bdd6f467"
+    },
+    "src/chimera_agent_baseline/agent/decision_question.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "af4bf2184419e49235ac97f4669397f84ce8fd457ec41d51bdd914758296ee52",
+      "source_blob": "2681a10b7d480af4fb2dcb6841d9e62c6dc9b7d6",
+      "source_path": "src/chimera_agent_baseline/agent/decision_question.py",
+      "source_ref": "main",
+      "source_sha256": "af4bf2184419e49235ac97f4669397f84ce8fd457ec41d51bdd914758296ee52"
+    },
+    "src/chimera_agent_baseline/agent/evidence_features.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "54942759c4ec682240697b710a7f790030ef086a3910f37e732d2fcdb0267376",
+      "source_blob": "08b257adea7838f6665db43c88664b9ed6335993",
+      "source_path": "src/chimera_agent_baseline/agent/evidence_features.py",
+      "source_ref": "main",
+      "source_sha256": "54942759c4ec682240697b710a7f790030ef086a3910f37e732d2fcdb0267376"
+    },
+    "src/chimera_agent_baseline/agent/evidence_reconciliation.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "c7e4485f5390d9fed01a1e8df2c2b5d173703d2a80ed465ed5de16aa6db2124f",
+      "source_blob": "54e7cf5b6adda0d89bfccb668d2c2ab756c058da",
+      "source_path": "src/chimera_agent_baseline/agent/evidence_reconciliation.py",
+      "source_ref": "main",
+      "source_sha256": "c7e4485f5390d9fed01a1e8df2c2b5d173703d2a80ed465ed5de16aa6db2124f"
+    },
+    "src/chimera_agent_baseline/agent/evidence_review.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "3d45424f89e6280ef61ee451fcad8c502495c18ae8a88370bb93e73ba3252f97",
+      "source_blob": "ae1b9f6dffa0d65c6ae4dcbd3713919234e7baec",
+      "source_path": "src/chimera_agent_baseline/agent/evidence_review.py",
+      "source_ref": "main",
+      "source_sha256": "3d45424f89e6280ef61ee451fcad8c502495c18ae8a88370bb93e73ba3252f97"
+    },
+    "src/chimera_agent_baseline/agent/fact_check.py": {
+      "action": "redact-source-notes",
+      "mode": "100644",
+      "sha256": "3854818e7d35a73fbcb5b1866dc559e8d1f6cf1e0fa2fae4b6ba2a514e7ebcd8",
+      "source_blob": "d3038ed69113caf9bbda323448fd781651325804",
+      "source_path": "src/chimera_agent_baseline/agent/fact_check.py",
+      "source_ref": "main",
+      "source_sha256": "4fe9e0b732b1105410132072eecd86049faae586ceef31315c79fbf2f0f3fc90"
+    },
+    "src/chimera_agent_baseline/agent/form_fill.py": {
+      "action": "redact-source-notes",
+      "mode": "100644",
+      "sha256": "ec1e51b2fc27296a72f7f9b163570cb58b0bb78f1e94023801e66eb2db31787b",
+      "source_blob": "64bc553b71a17090c010014c87548825d9084276",
+      "source_path": "src/chimera_agent_baseline/agent/form_fill.py",
+      "source_ref": "main",
+      "source_sha256": "a8fc998ba8c036426b68a478e3924e60e90bb5925b10188530e02c7b7ee346ba"
+    },
+    "src/chimera_agent_baseline/agent/form_parsing.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "257c9d9c1c8bb8408953059c8a095a06c9eb14e07343759dc70c3c02b44a9317",
+      "source_blob": "027e843cc6ad7db753edb967169b51241f746e93",
+      "source_path": "src/chimera_agent_baseline/agent/form_parsing.py",
+      "source_ref": "main",
+      "source_sha256": "257c9d9c1c8bb8408953059c8a095a06c9eb14e07343759dc70c3c02b44a9317"
+    },
+    "src/chimera_agent_baseline/agent/graph.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "dcbe033519547b87762cd98ffa880420f5debbc4b50098143e3c0e5bca269b31",
+      "source_blob": "42a8a911eea3aa851915701333e54db2770623a5",
+      "source_path": "src/chimera_agent_baseline/agent/graph.py",
+      "source_ref": "main",
+      "source_sha256": "dcbe033519547b87762cd98ffa880420f5debbc4b50098143e3c0e5bca269b31"
+    },
+    "src/chimera_agent_baseline/agent/longitudinal/__init__.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "82a078f6e3eba67dd342c890f699c2944e5ab0f8290e6ee7582857c1f12f25ba",
+      "source_blob": "8cfc001c743e7895c27a5eb86ac0f16593b201a1",
+      "source_path": "src/chimera_agent_baseline/agent/longitudinal/__init__.py",
+      "source_ref": "main",
+      "source_sha256": "82a078f6e3eba67dd342c890f699c2944e5ab0f8290e6ee7582857c1f12f25ba"
+    },
+    "src/chimera_agent_baseline/agent/longitudinal/estimate.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "2fbe5996e60169bd216dd41778aebc8e7aba3347963443b208bce455aef83ab1",
+      "source_blob": "4265f7dc49d401f6e97e352facc6a5dd107e47fe",
+      "source_path": "src/chimera_agent_baseline/agent/longitudinal/estimate.py",
+      "source_ref": "main",
+      "source_sha256": "2fbe5996e60169bd216dd41778aebc8e7aba3347963443b208bce455aef83ab1"
+    },
+    "src/chimera_agent_baseline/agent/longitudinal/extract.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "131bf647bc785c05a3fc9c31e2f3171acdcfe1b453ffec5a15c9a45a6eaba754",
+      "source_blob": "75fc88f70413fc4d36ba5b5e0f285625a84d6174",
+      "source_path": "src/chimera_agent_baseline/agent/longitudinal/extract.py",
+      "source_ref": "main",
+      "source_sha256": "131bf647bc785c05a3fc9c31e2f3171acdcfe1b453ffec5a15c9a45a6eaba754"
+    },
+    "src/chimera_agent_baseline/agent/longitudinal/inject.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "cd34da7c42a23ab9a05dbfeac18c59df3bbca6185c2daa082cbce9ed0e9e89aa",
+      "source_blob": "232b7104d1431a083a92cedce2ce38ecf1cd92e7",
+      "source_path": "src/chimera_agent_baseline/agent/longitudinal/inject.py",
+      "source_ref": "main",
+      "source_sha256": "cd34da7c42a23ab9a05dbfeac18c59df3bbca6185c2daa082cbce9ed0e9e89aa"
+    },
+    "src/chimera_agent_baseline/agent/longitudinal/isolate.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "14920136e4657181eb5a56e09843d77ef63e1d55cc5ac5c52dfc830321b60359",
+      "source_blob": "d39eb6c72567a3e000a78ec3e9b2a4e676ed0f51",
+      "source_path": "src/chimera_agent_baseline/agent/longitudinal/isolate.py",
+      "source_ref": "main",
+      "source_sha256": "14920136e4657181eb5a56e09843d77ef63e1d55cc5ac5c52dfc830321b60359"
+    },
+    "src/chimera_agent_baseline/agent/longitudinal/reconcile.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "939b5081fbd0d183a8f71d9a25c5e5656b2a598bb398dc6fd65a509878825eb9",
+      "source_blob": "0a5bce3e721ecadaa357404c3371ab728f42532e",
+      "source_path": "src/chimera_agent_baseline/agent/longitudinal/reconcile.py",
+      "source_ref": "main",
+      "source_sha256": "939b5081fbd0d183a8f71d9a25c5e5656b2a598bb398dc6fd65a509878825eb9"
+    },
+    "src/chimera_agent_baseline/agent/longitudinal/render.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "c68ba5ff3bc4ab5ed74cd122da8db2e60215f0e265bf58bd5a0cec6895b25727",
+      "source_blob": "813aa2d2c91cd94655cec6917dba6874cb42ce65",
+      "source_path": "src/chimera_agent_baseline/agent/longitudinal/render.py",
+      "source_ref": "main",
+      "source_sha256": "c68ba5ff3bc4ab5ed74cd122da8db2e60215f0e265bf58bd5a0cec6895b25727"
+    },
+    "src/chimera_agent_baseline/agent/longitudinal/schema.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "ba2e5fb9e4d64793c9274d3da2a53344267cfc2243ad2d60bb2d0e79de5f68ff",
+      "source_blob": "7aacf1cc1e0dcfc799fa606d2e2bc6f209404e48",
+      "source_path": "src/chimera_agent_baseline/agent/longitudinal/schema.py",
+      "source_ref": "main",
+      "source_sha256": "ba2e5fb9e4d64793c9274d3da2a53344267cfc2243ad2d60bb2d0e79de5f68ff"
+    },
+    "src/chimera_agent_baseline/agent/policy.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "cdbf09c5cf43fa163e44222371b4011783decea8fd8bdda119049bef59b95224",
+      "source_blob": "58a4379082088d3253f66b179ec024ca624cb757",
+      "source_path": "src/chimera_agent_baseline/agent/policy.py",
+      "source_ref": "main",
+      "source_sha256": "cdbf09c5cf43fa163e44222371b4011783decea8fd8bdda119049bef59b95224"
+    },
+    "src/chimera_agent_baseline/agent/postprocess.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "a781a91a533ba9c2ecd4b06b8db295e99bc4be0f097034c73eb8ab427a6ee0c5",
+      "source_blob": "c29a0eba349ca4ae4977049083a795c2a6860dfe",
+      "source_path": "src/chimera_agent_baseline/agent/postprocess.py",
+      "source_ref": "main",
+      "source_sha256": "a781a91a533ba9c2ecd4b06b8db295e99bc4be0f097034c73eb8ab427a6ee0c5"
+    },
+    "src/chimera_agent_baseline/agent/predictor_node.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "d114c2e5e1b30a847a72e2aab4621e1b573ae8ed5f2cce04d4af2f88f8c21dbb",
+      "source_blob": "5a0eb5d7ada22533681f80702420b013f380d5e4",
+      "source_path": "src/chimera_agent_baseline/agent/predictor_node.py",
+      "source_ref": "main",
+      "source_sha256": "d114c2e5e1b30a847a72e2aab4621e1b573ae8ed5f2cce04d4af2f88f8c21dbb"
+    },
+    "src/chimera_agent_baseline/agent/prompts.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "e00c8b828958a2e00046cf9203081612744edb9229d16c05052f98c63b903978",
+      "source_blob": "b9149bcc0c3313a0f51d117d96aa832ee9480284",
+      "source_path": "src/chimera_agent_baseline/agent/prompts.py",
+      "source_ref": "main",
+      "source_sha256": "e00c8b828958a2e00046cf9203081612744edb9229d16c05052f98c63b903978"
+    },
+    "src/chimera_agent_baseline/agent/reflection_contract.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "823f4effedb7e2b834fc41efbed02fdb7f10f8e8b4d8151fe498582a4780a204",
+      "source_blob": "6fbb791f13cc4cbf306c938fcbfa81342fff0672",
+      "source_path": "src/chimera_agent_baseline/agent/reflection_contract.py",
+      "source_ref": "main",
+      "source_sha256": "823f4effedb7e2b834fc41efbed02fdb7f10f8e8b4d8151fe498582a4780a204"
+    },
+    "src/chimera_agent_baseline/agent/self_refine.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "4c95820d87aca7da2762bdca7719cfca66febf58459b8eaaeaf483fe2faaa999",
+      "source_blob": "3d3d95abb5dec6ed6694df4b6eaa3812b255274c",
+      "source_path": "src/chimera_agent_baseline/agent/self_refine.py",
+      "source_ref": "main",
+      "source_sha256": "4c95820d87aca7da2762bdca7719cfca66febf58459b8eaaeaf483fe2faaa999"
+    },
+    "src/chimera_agent_baseline/case_loader.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "badf40f48037c7ef9b0c470aaf27f4baf34c318bb6f22dc6e9fba52f08f7df09",
+      "source_blob": "3be413facff46493422c17dc1516f8d6fe79a8dd",
+      "source_path": "src/chimera_agent_baseline/case_loader.py",
+      "source_ref": "main",
+      "source_sha256": "badf40f48037c7ef9b0c470aaf27f4baf34c318bb6f22dc6e9fba52f08f7df09"
+    },
+    "src/chimera_agent_baseline/control_schema.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "435192575ea4664e8c8b8f5ac9461a72b390c175fb1c9ebd94e04e7bbad2da1c",
+      "source_blob": "f866111301d34044f62edd734f46265458da639c",
+      "source_path": "src/chimera_agent_baseline/control_schema.py",
+      "source_ref": "main",
+      "source_sha256": "435192575ea4664e8c8b8f5ac9461a72b390c175fb1c9ebd94e04e7bbad2da1c"
+    },
+    "src/chimera_agent_baseline/entry_profile.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "c4715941ca1b886a8716d9f08293506dcb37a558237e083ecde319d5b7869c43",
+      "source_blob": "fe4a7389338df54d0c942905b407ec10fa9732ec",
+      "source_path": "src/chimera_agent_baseline/entry_profile.py",
+      "source_ref": "main",
+      "source_sha256": "c4715941ca1b886a8716d9f08293506dcb37a558237e083ecde319d5b7869c43"
+    },
+    "src/chimera_agent_baseline/evidence_package.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "97974ac056b24505221ae6dfdaac67d1af763df5a6a3b5844c8150bc1222aaab",
+      "source_blob": "cd161e22a2ee26fef84fd68b71bafcac24d0bb91",
+      "source_path": "src/chimera_agent_baseline/evidence_package.py",
+      "source_ref": "main",
+      "source_sha256": "97974ac056b24505221ae6dfdaac67d1af763df5a6a3b5844c8150bc1222aaab"
+    },
+    "src/chimera_agent_baseline/features.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "13282a751d7b00dfd8ede1ccfaf3872bb2278119aa210f50c3c81d03e6b684af",
+      "source_blob": "a4d561f6d3659b0bfa7a0cac54fd60bec3e1df29",
+      "source_path": "src/chimera_agent_baseline/features.py",
+      "source_ref": "main",
+      "source_sha256": "13282a751d7b00dfd8ede1ccfaf3872bb2278119aa210f50c3c81d03e6b684af"
+    },
+    "src/chimera_agent_baseline/guarded_runtime.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "19b456831cec92847781ac43a6f6246baab65438f92c7321f1cbf8ab3e211935",
+      "source_blob": "3f60a64de6029c473d1646707f6a73218bd543b2",
+      "source_path": "src/chimera_agent_baseline/guarded_runtime.py",
+      "source_ref": "main",
+      "source_sha256": "19b456831cec92847781ac43a6f6246baab65438f92c7321f1cbf8ab3e211935"
+    },
+    "src/chimera_agent_baseline/information_access.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "ccf849c0d3387c452c3db106fc081f0cc513fac3bbb0fbf52f10975f0e38cda4",
+      "source_blob": "dfc7ee0f0e12cdc589f8503f83adfd84d15377fa",
+      "source_path": "src/chimera_agent_baseline/information_access.py",
+      "source_ref": "main",
+      "source_sha256": "ccf849c0d3387c452c3db106fc081f0cc513fac3bbb0fbf52f10975f0e38cda4"
+    },
+    "src/chimera_agent_baseline/knn_features.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "89c4774db93429cb54968b6394d3639056af72ae4dc147ab70fa88478582096f",
+      "source_blob": "8ff7942a6276d54865a449172a6af26d25acd3e9",
+      "source_path": "src/chimera_agent_baseline/knn_features.py",
+      "source_ref": "main",
+      "source_sha256": "89c4774db93429cb54968b6394d3639056af72ae4dc147ab70fa88478582096f"
+    },
+    "src/chimera_agent_baseline/knowledge_access.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "94956dbaec387da132b59200542608cb0b66ce37344c3d97fcd649e211d502f9",
+      "source_blob": "07bd12ac3ccacaf7804020474e7fa17b39932dc2",
+      "source_path": "src/chimera_agent_baseline/knowledge_access.py",
+      "source_ref": "main",
+      "source_sha256": "94956dbaec387da132b59200542608cb0b66ce37344c3d97fcd649e211d502f9"
+    },
+    "src/chimera_agent_baseline/mcp_server.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "8d9e20f1bbd4eb9d799faa9a1ea631c3658357cab17843548f44287c2e3644db",
+      "source_blob": "1ac2920409f7633165c425cb512dd3031169531c",
+      "source_path": "src/chimera_agent_baseline/mcp_server.py",
+      "source_ref": "main",
+      "source_sha256": "8d9e20f1bbd4eb9d799faa9a1ea631c3658357cab17843548f44287c2e3644db"
+    },
+    "src/chimera_agent_baseline/model_context.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "069811f4c2e96001785c0b1a318837b0294c65d0bd2e951717079796318994b4",
+      "source_blob": "b176bd2289ed37db570223ff2bf2f6346f841cd3",
+      "source_path": "src/chimera_agent_baseline/model_context.py",
+      "source_ref": "main",
+      "source_sha256": "069811f4c2e96001785c0b1a318837b0294c65d0bd2e951717079796318994b4"
+    },
+    "src/chimera_agent_baseline/models/__init__.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "70ac2af2d0ffdaaba77b242ab60f071b82a55c8167b87b1278e1ee8894b01b00",
+      "source_blob": "f516675fe8e6804d13c2df0fae98bb348580e416",
+      "source_path": "src/chimera_agent_baseline/models/__init__.py",
+      "source_ref": "main",
+      "source_sha256": "70ac2af2d0ffdaaba77b242ab60f071b82a55c8167b87b1278e1ee8894b01b00"
+    },
+    "src/chimera_agent_baseline/models/openai_compat.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "bddce54d7a7af6c74d824685ed9c8784e0adf0f6a8915324a73c207f1dfc064f",
+      "source_blob": "3c5542e62c07695408468be580fe388354118962",
+      "source_path": "src/chimera_agent_baseline/models/openai_compat.py",
+      "source_ref": "main",
+      "source_sha256": "bddce54d7a7af6c74d824685ed9c8784e0adf0f6a8915324a73c207f1dfc064f"
+    },
+    "src/chimera_agent_baseline/models/request_meter.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "233110ce3e1ad5aeb4e4ec7a4abef8fc769723674ccde94a1db8a962665ed16b",
+      "source_blob": "9d20b21ef00d9f86db151bb5f272a23217804bff",
+      "source_path": "src/chimera_agent_baseline/models/request_meter.py",
+      "source_ref": "main",
+      "source_sha256": "233110ce3e1ad5aeb4e4ec7a4abef8fc769723674ccde94a1db8a962665ed16b"
+    },
+    "src/chimera_agent_baseline/models/vllm_offline.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "bd3afd9061ba6e57441bb4247ec37efe049e49629328eda17f97c25733f878c8",
+      "source_blob": "34b0418e5f9eeabbf9a8a917a0434013e216e935",
+      "source_path": "src/chimera_agent_baseline/models/vllm_offline.py",
+      "source_ref": "main",
+      "source_sha256": "bd3afd9061ba6e57441bb4247ec37efe049e49629328eda17f97c25733f878c8"
+    },
+    "src/chimera_agent_baseline/output/__init__.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "source_blob": "d3f5a12faa99758192ecc4ed3fc22c9249232e86",
+      "source_path": "src/chimera_agent_baseline/output/__init__.py",
+      "source_ref": "main",
+      "source_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    "src/chimera_agent_baseline/output/schema.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "9c5b1bf7aa908fe16f938cf69323db8abab3f7bfac97b98503fe441df344a7ee",
+      "source_blob": "89b059d7aa739530ded6fd0730754b93cd157c6c",
+      "source_path": "src/chimera_agent_baseline/output/schema.py",
+      "source_ref": "main",
+      "source_sha256": "9c5b1bf7aa908fe16f938cf69323db8abab3f7bfac97b98503fe441df344a7ee"
+    },
+    "src/chimera_agent_baseline/predictor.py": {
+      "action": "redact-source-notes",
+      "mode": "100644",
+      "sha256": "a6b184a70994d0b561709f05834e38d9d200fed9b420dfc885309250ed87dd86",
+      "source_blob": "bbbe4f74ab325dc843670173f012d919b74407e6",
+      "source_path": "src/chimera_agent_baseline/predictor.py",
+      "source_ref": "main",
+      "source_sha256": "f221445da1a9b18175dccfcbbfca2e7f0406325662fd4371c4b9876cba32736e"
+    },
+    "src/chimera_agent_baseline/rag.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "7a19c9a7354385d3e68e1ec717dd1680fc8cdf58037453233680e697a4d773a7",
+      "source_blob": "93f3075c0d6173ff3e2b89c4091005b0c4806539",
+      "source_path": "src/chimera_agent_baseline/rag.py",
+      "source_ref": "main",
+      "source_sha256": "7a19c9a7354385d3e68e1ec717dd1680fc8cdf58037453233680e697a4d773a7"
+    },
+    "src/chimera_agent_baseline/run.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "cc1aae6a5b9b5c58809933fecec95355e27bdf87d29abe9aad97e0c86568cf6a",
+      "source_blob": "f938c147bfeb7e92bb4ef4635878e10503de5f07",
+      "source_path": "src/chimera_agent_baseline/run.py",
+      "source_ref": "main",
+      "source_sha256": "cc1aae6a5b9b5c58809933fecec95355e27bdf87d29abe9aad97e0c86568cf6a"
+    },
+    "src/chimera_agent_baseline/runtime_audit.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "cc6057c5038c710a973608c0dbd2bcd8277a7f286c607a3a8836d543e3c8bf55",
+      "source_blob": "08ab1d34ee7423b101d7e97700f5a436dcf8685e",
+      "source_path": "src/chimera_agent_baseline/runtime_audit.py",
+      "source_ref": "main",
+      "source_sha256": "cc6057c5038c710a973608c0dbd2bcd8277a7f286c607a3a8836d543e3c8bf55"
+    },
+    "src/chimera_agent_baseline/shared_plan.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "1c85e28ac7c033a207be23786ea8beb87ce6ce3aa6312daf001c5b984ca37600",
+      "source_blob": "db35ac1cb32f4d33d1d4384bd6202a0514af6455",
+      "source_path": "src/chimera_agent_baseline/shared_plan.py",
+      "source_ref": "main",
+      "source_sha256": "1c85e28ac7c033a207be23786ea8beb87ce6ce3aa6312daf001c5b984ca37600"
+    },
+    "src/chimera_agent_baseline/tools/__init__.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "c4efd5220499ff7ba1bf072708fcb22b09056421eeac4ae6b2d72480419281ae",
+      "source_blob": "c8a887fdbc9cfc982ae6240ae388afd273a5e098",
+      "source_path": "src/chimera_agent_baseline/tools/__init__.py",
+      "source_ref": "main",
+      "source_sha256": "c4efd5220499ff7ba1bf072708fcb22b09056421eeac4ae6b2d72480419281ae"
+    },
+    "src/chimera_agent_baseline/tools/base.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "4bd13deff86d4d6dedea16f1246ba91ad73d44cd70aca27f33a0f2b8632081bd",
+      "source_blob": "58de45a3da93c97c9d90e0aeee55607c21054b77",
+      "source_path": "src/chimera_agent_baseline/tools/base.py",
+      "source_ref": "main",
+      "source_sha256": "4bd13deff86d4d6dedea16f1246ba91ad73d44cd70aca27f33a0f2b8632081bd"
+    },
+    "src/chimera_agent_baseline/tools/definitions.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "e1d6ab3485c42a12afa8786c59ccd1859fcef1bcd0be1496968e98c31cfe525d",
+      "source_blob": "5e3bbc7741cf6c2e98b923484f57bf83edc68c51",
+      "source_path": "src/chimera_agent_baseline/tools/definitions.py",
+      "source_ref": "main",
+      "source_sha256": "e1d6ab3485c42a12afa8786c59ccd1859fcef1bcd0be1496968e98c31cfe525d"
+    },
+    "src/chimera_agent_baseline/tools/predictor.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "605f057eb03840eb5b727597faaab8a3126bf6e7d8c892126a66d6f4a3bfe240",
+      "source_blob": "8e19d2695da0829b9aac0cfca6c1ab1c20080f70",
+      "source_path": "src/chimera_agent_baseline/tools/predictor.py",
+      "source_ref": "main",
+      "source_sha256": "605f057eb03840eb5b727597faaab8a3126bf6e7d8c892126a66d6f4a3bfe240"
+    },
+    "src/chimera_agent_baseline/utils.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "3018cde7ed5e802eb59b1b5ffc23c92c2606aa728e76e04d83dfc16b66797e7c",
+      "source_blob": "762d99a303f0840c0215c1c7004393c30dff8147",
+      "source_path": "src/chimera_agent_baseline/utils.py",
+      "source_ref": "main",
+      "source_sha256": "3018cde7ed5e802eb59b1b5ffc23c92c2606aa728e76e04d83dfc16b66797e7c"
+    },
+    "templates/prompts/agent_prompt.j2": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "179dadbe987421d65d8ed856e66ec72cf0eb398d62e3939b845a072ce492b7a4",
+      "source_blob": "74658633d965484ff4cc99213fc3095638869337",
+      "source_path": "templates/prompts/agent_prompt.j2",
+      "source_ref": "main",
+      "source_sha256": "179dadbe987421d65d8ed856e66ec72cf0eb398d62e3939b845a072ce492b7a4"
+    },
+    "tests/test_mcp_environment.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "715a919f4ff6e81071a73ddbeb23e4d4cf1b622b3510067e9a7584e5842888a0",
+      "source_blob": "a5799644dd73e6935aea1fca55c41b932b687813",
+      "source_path": "tests/test_mcp_environment.py",
+      "source_ref": "main",
+      "source_sha256": "715a919f4ff6e81071a73ddbeb23e4d4cf1b622b3510067e9a7584e5842888a0"
+    },
+    "tests/test_p01_g1r_reflection.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "589bac15b36a3eee159f14ee8f1e540042d59d91067470ca2b7e1cd33ec7d370",
+      "source_blob": "1af9e1b8a071c1bc29e1820067df886d2e0e1a03",
+      "source_path": "tests/test_p01_g1r_reflection.py",
+      "source_ref": "main",
+      "source_sha256": "589bac15b36a3eee159f14ee8f1e540042d59d91067470ca2b7e1cd33ec7d370"
+    },
+    "tests/test_run_completion.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "5e7e020869510579f0a18be08d0e70f0e7329293d56acbe875cd01c391269789",
+      "source_blob": "0321a7551b0c83e182dd0709a9b8313e8f374236",
+      "source_path": "tests/test_run_completion.py",
+      "source_ref": "main",
+      "source_sha256": "5e7e020869510579f0a18be08d0e70f0e7329293d56acbe875cd01c391269789"
+    },
+    "tests/test_t1_decision_gate.py": {
+      "action": "copy",
+      "mode": "100644",
+      "sha256": "4e640a75f209d706cf029d76bb1cd82e6f20ef99101f5a1b777d289b49c65e2f",
+      "source_blob": "73f1dc94c11b67dcc91408c8359836faab9c0ad3",
+      "source_path": "tests/test_t1_decision_gate.py",
+      "source_ref": "main",
+      "source_sha256": "4e640a75f209d706cf029d76bb1cd82e6f20ef99101f5a1b777d289b49c65e2f"
+    }
+  },
+  "policy_sha256": "5e86e1f76a202d333ee2595279a7d59b6344c997caa4c86aa5e8f689757cd5e8",
+  "repository": "lancheq/chimera-agent-cloud",
+  "source_commits": {
+    "main": "e6da7015a5af69134ade49c89bd745876b69b228",
+    "nras": "5d8b421f9dee7d1d41e22de4cebd4bd082d434f9",
+    "thesis": "a3e6464b6f643919d585287157deba2e9960a7c4"
+  },
+  "staged_at": "2026-12-08T23:43:29+08:00",
+  "timezone": "Asia/Shanghai"
+}

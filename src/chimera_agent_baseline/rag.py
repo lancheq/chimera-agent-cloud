@@ -28,6 +28,8 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
+from chimera_agent_baseline.runtime_audit import component_event
+
 COLLECTION_NAME = "guidelines"
 DEFAULT_TOP_K = 5
 SOCKET_PATH = Path(os.environ.get("CHIMERA_EMBED_SOCKET", "/tmp/chimera_embed.sock"))
@@ -75,10 +77,16 @@ class EmbeddingService:
         log.info("Starting embedding service (model: %s)", model_path)
         if SOCKET_PATH.exists():
             SOCKET_PATH.unlink()
+        env = dict(os.environ)
+        # Local snapshot only: hub probes hang for minutes on network-blackholed
+        # hosts (d208 2026-10-26: 15s offline vs >400s hang). GC container is offline too.
+        env.setdefault("HF_HUB_OFFLINE", "1")
+        env.setdefault("TRANSFORMERS_OFFLINE", "1")
         self._proc = subprocess.Popen(
             [sys.executable, "-u", "-c", _EMBED_SERVER_CODE, model_path, str(SOCKET_PATH)],
             stdout=subprocess.PIPE,
             text=True,
+            env=env,
         )
         line = self._proc.stdout.readline().strip()
         if line != "ready":
@@ -204,6 +212,12 @@ class GuidelinesSearch:
     """
 
     RRF_K = 60  # Reciprocal Rank Fusion constant
+    # QA dense relevance floor: gemma-300m cosines have a high baseline; hits below
+    # this are treated as no-match (calibrated on qa_channel_eval 2026-10-26).
+    QA_DENSE_FLOOR = 0.30
+    # Rerank cost is linear in candidate count; top-30 of RRF covers >95% of gold
+    # sections (eval 2026-10-25: rr_fixed on top-30 matched or beat full-list rerank).
+    RERANK_CANDIDATES = 30
     DENSE_WEIGHT = 0.8  # Dense retriever weight in RRF
     BM25_WEIGHT = 0.2  # BM25 retriever weight in RRF
 
@@ -211,7 +225,18 @@ class GuidelinesSearch:
         resource_dir = Path(resource_dir)
         # Reranker may be provided independently (e.g. under /opt/ml/model),
         # separate from the image's resource_dir (guidelines DB).
-        reranker_dir = Path(reranker_dir) if reranker_dir is not None else resource_dir
+        reranker_dir = Path(reranker_dir) if reranker_dir is not None else None
+        if reranker_dir is not None and not reranker_dir.exists():
+            _fallback = resource_dir / "reranker_model"
+            if _fallback.exists():
+                log.warning(
+                    "reranker_dir %s not found - falling back to %s "
+                    "(run.py passes model_dir/reranker_model; model ships under resources/)",
+                    reranker_dir, _fallback,
+                )
+                reranker_dir = _fallback
+        if reranker_dir is None:
+            reranker_dir = resource_dir
         db_path = resource_dir / "guidelines_db"
 
         if not db_path.exists():
@@ -230,9 +255,14 @@ class GuidelinesSearch:
         self._bm25 = _build_bm25([c["tokens"] for c in self._chunks])
         log.info("Built BM25 index over %d chunks", len(self._chunks))
 
-        # Load QA library
+        # Load QA library (normalised) + dense vectors if precomputed, else BM25 once
         self._qa = self._load_guideline_qa(resource_dir)
         log.info("Loaded %d QA pairs", len(self._qa))
+        self._qa_vecs = self._load_qa_embeddings(resource_dir)
+        if self._qa_vecs is None and self._qa:
+            self._qa_bm25 = _build_bm25([_tokenize(q["question"]) for q in self._qa])
+        else:
+            self._qa_bm25 = None
 
         # Load reranker (optional, CPU-only)
         self._reranker = self._load_reranker(reranker_dir)
@@ -258,7 +288,7 @@ class GuidelinesSearch:
         return chunks
 
     def _load_guideline_qa(self, resource_dir: Path) -> list[dict]:
-        """Load section-grounded QA pairs from JSONL."""
+        """Load section-grounded QA pairs from JSONL (normalises old and new formats)."""
         for path in [
             resource_dir / "guideline_qa.jsonl",
             resource_dir / "guideline_dataset" / "qa" / "guideline_qa.jsonl",
@@ -268,15 +298,84 @@ class GuidelinesSearch:
                 with open(path, encoding="utf-8") as f:
                     for line in f:
                         line = line.strip()
-                        if line:
-                            qa.append(json.loads(line))
+                        if not line:
+                            continue
+                        rec = json.loads(line)
+                        g0 = (rec.get("grounding") or [{}])[0]
+                        sec_id = str(g0.get("section_id", ""))
+                        if not sec_id and rec.get("guideline_id"):
+                            sec_id = str(rec["guideline_id"]).split("-", 1)[-1]
+                        qa.append(
+                            {
+                                "question": rec.get("question", ""),
+                                "answer": rec.get("answer", ""),
+                                "section_id": sec_id,
+                                "section_title": g0.get("section_title", rec.get("section", "")),
+                                "source": g0.get("source", ""),
+                                "support_quote": rec.get("support_quote", ""),
+                                "confidence": rec.get("confidence", ""),
+                                "task": rec.get("task", ""),
+                            }
+                        )
                 return qa
         log.info("No guideline_qa.jsonl found — QA search disabled")
         return []
 
+    def _load_qa_embeddings(self, resource_dir: Path):
+        """Load precomputed QA question embeddings; None means use BM25 fallback."""
+        path = resource_dir / "guideline_qa.embeddings.npy"
+        if not path.exists() or not self._qa:
+            component_event("qa_embedding_load", configured=bool(self._qa),
+                            status="fallback" if self._qa else "disabled",
+                            reason="QA embedding file missing" if self._qa else "QA library absent",
+                            fallback="bm25", required=bool(self._qa), resource=str(path))
+            return None
+        try:
+            import numpy as np
+
+            vecs = np.load(str(path))
+            if vecs.shape[0] != len(self._qa):
+                component_event("qa_embedding_load", configured=True, status="fallback",
+                                reason=f"{vecs.shape[0]} vectors for {len(self._qa)} QA entries",
+                                fallback="bm25", required=True, resource=str(path))
+                # A-7（2026-10-28）：行数不符意味着「换了 jsonl 但没重建 npy」。
+                # 默认仍退 BM25（保持既有行为），但 CHIMERA_QA_STRICT=1 时直接抛错：
+                # 这种静默降级会让两臂的检索机制被换掉而日志只留一行 warning，
+                # 是 A/B 不可比的隐蔽来源。
+                if os.environ.get("CHIMERA_QA_STRICT", "0").strip().lower() in (
+                    "1", "true", "on", "yes",
+                ):
+                    raise RuntimeError(
+                        f"QA embeddings stale: {vecs.shape[0]} vecs vs {len(self._qa)} QA items "
+                        f"({path}). Rebuild embeddings, or set CHIMERA_QA_STRICT=0 to fall back to BM25."
+                    )
+                log.warning(
+                    "QA embeddings stale (%d vecs vs %d QA items) — using BM25",
+                    vecs.shape[0], len(self._qa),
+                )
+                return None
+            log.info("Loaded QA dense embeddings: %s", vecs.shape)
+            component_event("qa_embedding_load", configured=True, status="executed", resource=str(path))
+            return vecs
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            component_event("qa_embedding_load", configured=True, status="fallback", reason=str(exc),
+                            fallback="bm25", required=True, resource=str(path))
+            log.warning("Failed to load QA embeddings — using BM25", exc_info=True)
+            return None
+
     def _load_reranker(self, model_path: Path):
         """Load cross-encoder reranker (optional, CPU-only)."""
+        # B3 消融开关（2026-10-27）：CHIMERA_RERANKER=off 时跳过加载，
+        # 检索退回 RRF 分数；默认 on，不影响既有行为。
+        if os.environ.get("CHIMERA_RERANKER", "on").strip().lower() in ("off", "0", "false", "no"):
+            component_event("reranker_load", configured=False, status="disabled", fallback="rrf")
+            log.info("reranker disabled by CHIMERA_RERANKER — using RRF score fallback")
+            return None
         if not model_path.exists():
+            component_event("reranker_load", configured=True, status="fallback", reason="Model path missing",
+                            fallback="rrf", required=True, resource=str(model_path))
             log.info("No reranker model at %s — using RRF score fallback", model_path)
             return None
         try:
@@ -285,13 +384,26 @@ class GuidelinesSearch:
             tokenizer = AutoTokenizer.from_pretrained(str(model_path))
             model = AutoModelForSequenceClassification.from_pretrained(str(model_path))
             model.eval()
+            component_event("reranker_load", configured=True, status="executed", resource=str(model_path))
             log.info("Loaded reranker model from %s (CPU)", model_path)
             return {"tokenizer": tokenizer, "model": model}
-        except Exception:
+        except Exception as exc:
+            component_event("reranker_load", configured=True, status="fallback", reason=str(exc),
+                            fallback="rrf", required=True, resource=str(model_path))
             log.warning("Failed to load reranker model — falling back to RRF", exc_info=True)
             return None
 
     # -- Search pipeline ----------------------------------------------------
+
+    def _encode_query(self, text: str) -> list[float]:
+        """Default socket encoder; guarded snapshots bind their own encoder."""
+        return _embed_query(text)
+
+    def _requires_embedding_socket(self) -> bool:
+        return True
+
+    def _encoder_resource(self) -> str:
+        return str(SOCKET_PATH)
 
     def query(self, query_text: str, top_k: int = DEFAULT_TOP_K) -> list[dict]:
         """Search guidelines using hybrid retrieval + reranking + QA."""
@@ -301,7 +413,7 @@ class GuidelinesSearch:
         candidates = self._merge_rrf(dense_hits, bm25_hits)
 
         # 2) Rerank (cross-encoder if available, else RRF score)
-        ranked = self._rerank(query_text, candidates)
+        ranked = self._rerank(query_text, candidates[:self.RERANK_CANDIDATES])
 
         # 3) QA hits (section-grounded)
         qa_hits = self._qa_search(query_text, 3)
@@ -311,15 +423,20 @@ class GuidelinesSearch:
 
     def _dense_search(self, query_text: str, k: int) -> list[dict]:
         """Dense vector search via embedding service + ChromaDB."""
-        if not SOCKET_PATH.exists():
+        if self._requires_embedding_socket() and not SOCKET_PATH.exists():
+            component_event("dense_retrieval", configured=True, status="fallback", reason="Embedding socket missing",
+                            fallback="bm25", required=True, resource=str(SOCKET_PATH))
             return []
         try:
-            query_embedding = _embed_query(query_text)
-        except Exception:
+            query_embedding = self._encode_query(query_text)
+        except Exception as exc:
+            component_event("dense_retrieval", configured=True, status="fallback", reason=str(exc),
+                            fallback="bm25", required=True)
             log.warning("Dense search failed - embedding service error", exc_info=True)
             return []
 
         results = self._collection.query(query_embeddings=[query_embedding], n_results=k)
+        component_event("dense_retrieval", configured=True, status="executed", resource=self._encoder_resource())
         hits = []
         for i, doc in enumerate(results["documents"][0]):
             meta = results["metadatas"][0][i] if results["metadatas"] else {}
@@ -406,7 +523,7 @@ class GuidelinesSearch:
             tokenizer = self._reranker["tokenizer"]
             model = self._reranker["model"]
 
-            pairs = [(query_text, c["text"][:512]) for c in candidates]
+            pairs = [(query_text, c["text"]) for c in candidates]
             inputs = tokenizer(
                 pairs, padding=True, truncation=True, return_tensors="pt", max_length=512
             )
@@ -418,38 +535,59 @@ class GuidelinesSearch:
 
             candidates.sort(key=lambda c: -c["rerank_score"])
             return candidates
-        except Exception:
+        except Exception as exc:
+            component_event("reranker_inference", configured=True, status="fallback", reason=str(exc),
+                            fallback="rrf", required=True)
             log.warning("Reranker inference failed - using RRF score", exc_info=True)
             for c in candidates:
                 c["rerank_score"] = c.get("rrf_score", 0)
             return candidates
 
     def _qa_search(self, query_text: str, k: int) -> list[dict]:
-        """Search QA library by BM25 over questions."""
+        """Search QA library: dense cosine if embeddings available, else BM25."""
         if not self._qa:
             return []
 
-        qa_tokens = [_tokenize(q["question"]) for q in self._qa]
-        qa_bm25 = _build_bm25(qa_tokens)
+        scored: list[tuple[int, float]] = []
+        if self._qa_vecs is not None:
+            try:
+                import numpy as np
 
-        query_tokens = _tokenize(query_text)
-        scores = qa_bm25.get_scores(query_tokens)
-        ranked = sorted(range(len(scores)), key=lambda i: -scores[i])[:k]
+                qv = np.array(self._encode_query(query_text))
+                sims = (self._qa_vecs @ qv) / (
+                    np.linalg.norm(self._qa_vecs, axis=1) * (np.linalg.norm(qv) or 1.0)
+                )
+                order = np.argsort(-sims)[:k]
+                scored = [(int(i), float(sims[i])) for i in order if sims[i] > self.QA_DENSE_FLOOR]
+            except Exception as exc:
+                component_event("qa_dense_retrieval", configured=True, status="fallback", reason=str(exc),
+                                fallback="bm25", required=True)
+                log.warning("QA dense search failed — falling back to BM25", exc_info=True)
+                scored = []
+        if not scored and self._qa_bm25 is not None:
+            scores = self._qa_bm25.get_scores(_tokenize(query_text))
+            ranked = sorted(range(len(scores)), key=lambda i: -scores[i])[:k]
+            scored = [(i, float(scores[i])) for i in ranked if scores[i] > 0]
 
         hits = []
-        for idx in ranked:
-            if scores[idx] <= 0:
-                continue
+        for idx, score in scored:
             q = self._qa[idx]
+            head = f"[{q['source']} {q['section_id']}]".strip()
+            if q.get("section_title"):
+                head += f" {q['section_title']}"
+            if q.get("support_quote"):
+                body = f"{head}\n{q['support_quote']}"
+            else:
+                body = f"Q: {q['question']}\nA: {q['answer']}"
             hits.append(
                 {
-                    "text": f"Q: {q['question']}\nA: {q['answer']}",
+                    "text": body,
                     "page": None,
-                    "section": q.get("section", ""),
-                    "score": round(scores[idx], 4),
+                    "section": q.get("section_id", ""),
+                    "score": round(score, 4),
                     "type": "qa",
-                    "guideline_id": q.get("guideline_id", ""),
-                    "evidence_level": q.get("evidence_level", ""),
+                    "guideline_id": f"{q['source']}-{q['section_id']}" if q.get("section_id") else "",
+                    "evidence_level": "",
                 }
             )
         return hits

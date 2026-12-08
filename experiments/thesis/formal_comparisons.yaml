@@ -1,0 +1,21 @@
+# Set approved local data paths after the mentor data intake.
+sources: formal-data/sources.json
+catalog: formal-data/catalog.json
+dataset: formal-data/cases
+run_root: formal-data/runs
+lock: formal-data/model.lock
+arms: [react, verify, reread_off, reread_on, directed_off, directed_on, directed_feedback, oracle_a, oracle_b]
+treatments:
+  reread_off: {base: reread, condition_table: false, factcheck_feedback: false}
+  reread_on: {base: reread, condition_table: true, factcheck_feedback: false}
+  directed_off: {base: directed, condition_table: false, factcheck_feedback: false}
+  directed_on: {base: directed, condition_table: true, factcheck_feedback: false}
+  directed_feedback: {base: directed, condition_table: true, factcheck_feedback: true}
+model:
+  id: model/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf
+  endpoint: http://127.0.0.1:8765
+  timeout_seconds: 120
+  seed: 319
+  max_tokens: 384
+  retry_max_tokens: 768
+budget: {fact: 1, source: 1}

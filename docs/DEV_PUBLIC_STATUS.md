@@ -1,0 +1,17 @@
+# Development and research status
+
+Updated for the first public development snapshot on 2026-12-08. The manifest records the code and documentation commits used to assemble this page. Historical experiments used their own frozen sources and data contracts. A current manifest commit does not establish the identity of a historical run.
+
+| Area | Implementation and validated scope | Read next |
+| --- | --- | --- |
+| A · Reflection | Fixed-evidence studies distinguish rationale updates from changes to the final decision. Synthetic contract tests cover activation, grounding and controlled writeback. The existing development decision keeps broad rollout deferred. | [Contract](../src/chimera_agent_baseline/agent/reflection_contract.py), [orchestration](../src/chimera_agent_baseline/agent/graph.py) |
+| B · Evidence | The evidence ledger distinguishes observed values, missing evidence and permissions. Longitudinal comparisons depend on provenance and observation time. Cited evidence still needs applicability review. | [Information access](../src/chimera_agent_baseline/information_access.py), [longitudinal modules](../src/chimera_agent_baseline/agent/longitudinal/) |
+| C · Guideline retrieval | Retrieval evaluation separates finding a relevant source from correctly applying its conditions. Bounded correction and omission checks have synthetic evidence. | [RAG](../src/chimera_agent_baseline/rag.py), [knowledge access](../src/chimera_agent_baseline/knowledge_access.py) |
+| Predictor | Retrospective development findings inform a conservative admission policy. Clinical generalization remains conditional on temporal evidence and independent evaluation. | [Predictor](../src/chimera_agent_baseline/predictor.py), [predictor node](../src/chimera_agent_baseline/agent/predictor_node.py) |
+| Thesis | Development framework covers evidence permissions, structured recovery, independently defined controls and separate evaluation stages. Synthetic contract tests exercise the recovery path. | [Thesis source and tests](../experiments/thesis/) |
+| NRAS | Research code keeps visibility and acquisition costs explicit. Controlled tests exercise provenance and span verification. Clinical external-validation assets have separate access controls. | [Adapter](../research/nras/src/nras_adapter/), [methods](../research/nras/src/thesis_methods/) |
+| P01 · Submission | The production build and platform acceptance stay tied to immutable artifacts. | [Historical submission candidate](https://github.com/lancheq/chimera-agent-cloud/tree/30e52281db8a537e97d5c551ba744572376c9161) |
+
+Engineering acceptance for the migrated source includes clean entry-point execution, Git/config/data-version fields in the run manifest, and isolated release assembly. The original migration verification used private development commit `64a57a48708808c56028d921c2929fe3c0f69b90`. It passed 42 engineering tests, 18 thesis recovery tests and 11 controlled NRAS tests. These results cover engineering and synthetic checks. The NRAS source view omits dataset-specific adapters that require private inputs or restricted rule tables; some modules are provided for inspection with those dependencies provisioned separately.
+
+Detailed clinical results and guideline-derived resources follow their dataset, embargo, and license terms. Public planning notes summarize the approved engineering scope. An experiment with a separately approved public result should add its execution commit, data scope, configuration identity, comparison, denominator and conclusion to this index.

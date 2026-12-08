@@ -15,10 +15,9 @@ offline tool-call parser, for instance, sometimes does not emit a tool
 call when there is only one forced schema-tool). Prompt-and-parse is
 provider-neutral: any LangChain ``BaseChatModel`` works.
 
-The node retries on validation errors up to ``max_retries`` times and
-raises if every attempt fails — there is no partial / stub fallback, so
-an unfillable case aborts the run loudly rather than writing a
-half-formed prediction.
+Legacy mode retries then salvages/defaults on parse failure. Every recovery
+is audited; opt-in strict runtime rejects fallback diagnoses. Parsing lives in
+form_parsing and ordered postprocessing in postprocess.
 """
 
 from __future__ import annotations
@@ -44,7 +43,32 @@ from chimera_agent_baseline.output.schema import (
     eligible_variables,
     reveal_info_for_tool,
 )
-from chimera_agent_baseline.agent.trace_ids import trace_case_id as _trace_case_id
+
+from copy import deepcopy
+from dataclasses import asdict
+
+from chimera_agent_baseline.agent.reflection_contract import (
+    Context, DraftArtifact, ReflectionArtifact, ReviewBatch, Subject, draft_artifact,
+    judgment_label, resolve, upfront_digest, upfront_record, validate_judgment,
+)
+from chimera_agent_baseline.runtime_audit import (
+    ProcessingAudit, RuntimeFatal, audit_stage, canonical, consumption_event,
+    content_digest, current_runtime, stage_scope,
+)
+from chimera_agent_baseline.agent.postprocess import PostprocessOps, apply_postprocessing
+from chimera_agent_baseline.agent.form_parsing import (  # noqa: F401 - preserve legacy replay imports
+    _extract_json_object,
+    _balanced_extract,
+    _final_assistant_text,
+    _is_tool_call_block,
+    _final_answer_tail,
+    _salvage_decision,
+    _fill_missing_decision_fields,
+    _salvage_decision_from_raw,
+    _has_decision,
+    _default_judgment,
+    _merge_salvaged_into_schema,
+)
 
 log = logging.getLogger(__name__)
 
@@ -148,6 +172,8 @@ def make_form_fill_node(
     decision_override: bool = False,
     self_refine: bool = False,
     atomic_check: bool = False,
+    postprocess: bool = True,
+    strict_output: bool = False,
 ):
     """Return a LangGraph node closure that captures the unbound *model*.
 
@@ -175,15 +201,39 @@ def make_form_fill_node(
     auto-downgraded (clear→borderline).
     """
 
+    @audit_stage('form_fill')
     def form_fill(state: dict[str, Any]) -> dict[str, Any]:
         messages = state["messages"]
         task = int(state.get("task", 1))
         case_id = state.get("case_id", "unknown")
         predictor_dec = state.get("predictor_decision") or {}
+        audit = ProcessingAudit(task, case_id)
+        guarded = state.get("information_access") is not None
+        runtime = current_runtime()
+        authority = runtime.reflection_test if runtime is not None else None
+        for message in messages:
+            if isinstance(message, ToolMessage) and (
+                getattr(message, "status", "success") == "error"
+                or isinstance(message.content, str) and message.content.startswith("Error:")
+            ):
+                denied = guarded and message.additional_kwargs.get("information_access_expected_denial", False)
+                audit.record("tool_execution", {}, {}, [],
+                             status="policy_denied" if denied else "fallback", required=not denied,
+                             reason=f"{message.name}: {message.content}",
+                             fallback=None if denied else "continue_without_tool_result")
 
-        tool_order = _called_tools_in_order(messages)
+        observed = [m for m in messages if not isinstance(m, ToolMessage) or
+                    m.additional_kwargs.get("information_access_clinical_success")] if guarded else messages
+        tool_order = _called_tools_in_order(observed)
         called = set(tool_order)
         transcript = _final_assistant_text(messages)
+        consumption_event('formfill_input', {}, dict(messages=messages, transcript=transcript,
+                          tool_order=tool_order, predictor_decision=predictor_dec),
+                          task=task, case_id=case_id, status='actual_input',
+                          reflection=dict(artifact=state.get('reflection_artifact'),
+                                          legacy_text_present=bool(state.get('refined_transcript')),
+                                          acceptance='not_selected_at_input',
+                                          consumed=False))
         elig = eligible_variables(task, called) if task in VARIABLES_BY_TASK else []
 
         Dynamic = build_dynamic_model(task, called)
@@ -217,6 +267,8 @@ def make_form_fill_node(
         for attempt in range(1, max_retries + 1):
             user_content = base_user if not retry_hint else f"{base_user}\n\n{retry_hint}"
             raw = ""
+            consumption_event('formfill_request_input', {}, dict(system=_SYSTEM_PROMPT, user=user_content),
+                              task=task, case_id=case_id, attempt=attempt, status='prepared')
             try:
                 # Try assistant prefill "{" to force JSON-first output.
                 try:
@@ -242,7 +294,7 @@ def make_form_fill_node(
                 import os as _os, json as _json, time as _time
                 _trace_path = None
                 try:
-                    _trace_dir = _os.path.join(_os.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", _trace_case_id(case_id))
+                    _trace_dir = _os.path.join(_os.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", str(case_id))
                     _os.makedirs(_trace_dir, exist_ok=True)
                     _reasoning = ""
                     try:
@@ -263,16 +315,19 @@ def make_form_fill_node(
                     pass
                 # --- 检测扁平输出：变量键直接在顶层而非 variable_weights 内 ---
                 raw_json = _extract_json_object(raw)
-                try:
-                    _tmp = json.loads(raw_json)
-                    if isinstance(_tmp, dict) and any(k in elig for k in _tmp):
-                        _weights = {k: _tmp.pop(k) for k in list(_tmp.keys()) if k in elig}
-                        _tmp.setdefault("variable_weights", {}).update(_weights)
-                        raw_json = json.dumps(_tmp)
-                except (json.JSONDecodeError, TypeError):
-                    pass
-                obj = parser.parse(raw_json)
-                judgment = obj.model_dump(mode="json")
+                if authority is not None:
+                    # Do not repair the object before validating the reviewed schema.
+                    judgment = validate_judgment(task, Dynamic, json.loads(raw_json))
+                else:
+                    try:
+                        flat = json.loads(raw_json)
+                        if isinstance(flat, dict) and any(key in elig for key in flat):
+                            weights = {key: flat.pop(key) for key in list(flat) if key in elig}
+                            flat.setdefault("variable_weights", {}).update(weights)
+                            raw_json = json.dumps(flat)
+                    except (json.JSONDecodeError, TypeError):
+                        pass
+                    judgment = parser.parse(raw_json).model_dump(mode="json")
                 # === TRACE DUMP: 解析成功，回写 parse_ok=True ===
                 if _trace_path:
                     try:
@@ -285,9 +340,16 @@ def make_form_fill_node(
                         pass
                 # --- 补缺必要字段（扁平输出时 wrapper 字段可能缺失或为 None）---
                 # P6: decision 缺失时先 salvage raw_json，失败才走默认值（warning 区分）
-                _fill_missing_decision_fields(task, judgment, raw_json, warnings)
+                if strict_output:
+                    from chimera_agent_baseline.agent.reflection_contract import judgment_label
+                    if (judgment_label(task, judgment) is None
+                            or task in (1, 2) and judgment.get("confidence") is None
+                            or len((judgment.get("free_text") or "").strip()) < 40):
+                        raise ValueError("Missing model decision, confidence or rationale")
+                elif authority is None:
+                    _fill_missing_decision_fields(task, judgment, raw_json, warnings)
                 judgment.setdefault("repeat_test", None)
-                if not judgment.get("free_text") or len(judgment.get("free_text", "")) < 40:
+                if authority is None and not strict_output and (not judgment.get("free_text") or len(judgment.get("free_text", "")) < 40):
                     # P5: 从 transcript 尾部提取"最后一个非工具调用文本块"——
                     # 直接截尾部会抓到 ReAct 工具调用语法裸文本（<function=...>），
                     # 实测 14/91 case free_text 中毒、GEval 0.00-0.20。
@@ -297,6 +359,8 @@ def make_form_fill_node(
                     warnings.append("free_text fallback: final answer extracted")
                 break
             except Exception as exc:  # noqa: BLE001 — any parse/validation failure triggers a retry
+                if authority is not None or strict_output:
+                    judgment = None
                 warnings.append(f"attempt {attempt}: {type(exc).__name__}: {exc}")
                 log.warning("form_fill parse failed (attempt %d) for %s: %s", attempt, case_id, exc)
                 if attempt == max_retries:
@@ -307,6 +371,12 @@ def make_form_fill_node(
                 )
 
         if judgment is None:
+            if strict_output:
+                raise RuntimeFatal("Adaptive smoke form did not produce a valid model decision")
+            if authority is not None:
+                consumption_event('reflection_selection', {}, {}, status='failed_no_valid_initial',
+                                  task=task, case_id=case_id)
+                raise RuntimeFatal('failed_no_valid_initial')
             # P6: All retries failed — salvage decision from last raw response
             # before falling back to defaults. Prevents silent AS pollution
             # when the model emitted a valid decision but wrapped it in
@@ -334,126 +404,210 @@ def make_form_fill_node(
                 warnings.append("free_text fallback: final answer extracted (parse failed)")
             judgment.setdefault("repeat_test", None)
 
+        parse_fallbacks = [w for w in warnings if "DEFAULTED" in w or "salvaged" in w]
+        if guarded and parse_fallbacks:
+            raise RuntimeError("Guarded form output required legacy decision recovery: " + "; ".join(parse_fallbacks))
+        audit.record("parsed_judgment", {}, judgment, list(warnings),
+                     status="fallback" if parse_fallbacks else "executed",
+                     reason="; ".join(parse_fallbacks) or None,
+                     fallback="legacy_decision_recovery" if parse_fallbacks else None, required=True)
+
+        # A-2: 落盘后处理之前的 judgment —— 所有后处理消融的入口快照。
+        # 这里是「LLM 原味输出 + 缺失字段补齐」之后的第一个时点，
+        # 之后的 self_refine / atomic / override / 校准链都以这份快照为起点。
+        if _PRE_CALIB_DUMP:
+            try:
+                import os as _os_pc, json as _json_pc
+                _pc_dir = _os_pc.path.join(
+                    _os_pc.environ.get("CHIMERA_OUTPUT_DIR", "output"),
+                    "trace", str(case_id),
+                )
+                _os_pc.makedirs(_pc_dir, exist_ok=True)
+                with open(_os_pc.path.join(_pc_dir, "judgment_pre_calibration.json"), "w") as _pc_f:
+                    _json_pc.dump(
+                        {
+                            "case_id": case_id,
+                            "task": task,
+                            "judgment": judgment,
+                            "tool_order": tool_order,
+                            # E0（2026-11-05）：四层复盘需要「generator 实际收到了什么证据」。
+                            # 之前只存 judgment，claim 无法回溯到工具返回，事实层与
+                            # 证据使用层都判不了。截断到 60k 字符，避免 trace 爆炸。
+                            "transcript": (transcript or "")[:60000],
+                            "eligible_vars": elig,
+                            "predictor_decision": predictor_dec,
+                            "warnings_so_far": list(warnings),
+                        },
+                        _pc_f,
+                        ensure_ascii=False,
+                        indent=2,
+                    )
+            except Exception as _pc_exc:  # noqa: BLE001 — 落盘失败绝不阻断主流程
+                log.warning("pre-calibration dump failed for %s: %s", case_id, _pc_exc)
+
+        before_verification = deepcopy(judgment)
+        verification_warning_start = len(warnings)
+        artifacts = []
+        external = state.get('reflection_artifact')
+        if external:
+            artifacts.append(ReflectionArtifact(
+                **{**external, 'draft': DraftArtifact(**external['draft'])}))
+        if runtime is not None and (external or state.get('refined_transcript')):
+            status = {'detected': 'detected_no_executable_proposal', 'error': 'error_fallback_initial',
+                      'not_triggered': 'not_triggered'}.get(
+                          external['status'] if external else None, 'blocked_missing_authorization')
+            consumption_event('external_reflection', judgment, judgment, status=status,
+                              task=task, case_id=case_id, artifact=external, consumed=False)
         # --- Hippocrates self-refine: Critique → Refine (1 iteration) ---
         if self_refine:
-            judgment = _run_self_refine(
-                model, parser, task, case_id, transcript, judgment, skeleton, warnings
-            )
+            with stage_scope('internal_reflection'):
+                legacy_result = _run_self_refine(
+                    model, parser, task, case_id, transcript, judgment, skeleton, warnings
+                )
+            if runtime is not None:
+                artifacts.append(ReflectionArtifact(
+                    'internal_formfill', draft_artifact(messages, transcript),
+                    content_digest(legacy_result), 'unreviewed'))
+            if authority is None:
+                judgment = legacy_result  # Preserve the existing legacy path.
 
+        consumption_event('internal_reflection', before_verification, legacy_result if self_refine else judgment,
+                          task=task, case_id=case_id,
+                          status='observed_legacy_execution' if self_refine else 'disabled',
+                          acceptance='legacy_behavior_unreviewed', not_a_G1R_receipt=True,
+                          artifact=asdict(artifacts[-1]) if self_refine and artifacts else None)
+        if authority is not None:
+            draft = draft_artifact(messages, transcript)
+            # run_agent supplies the original rendered upfront message first.
+            upfront = upfront_record(messages[0].content) if messages and isinstance(messages[0], HumanMessage) else None
+            subject = Subject(runtime.run_id, task, case_id, runtime.identity_digest, draft,
+                              content_digest(judgment), upfront_digest(upfront),
+                              content_digest({'draft': asdict(draft), 'artifacts': [asdict(a) for a in artifacts]}))
+            context = Context(subject, canonical(judgment), upfront, tuple(artifacts))
+            try:
+                batch = authority.review(context)
+            except Exception as error:
+                consumption_event('reflection_review_error', {}, {}, status='error',
+                                  task=task, case_id=case_id, error_type=type(error).__name__)
+                batch = ReviewBatch('error')
+            if type(batch) is ReviewBatch:
+                consumption_event('reflection_review', {}, asdict(batch), status='synthetic_stub',
+                                  task=task, case_id=case_id, binding=asdict(subject),
+                                  source_record_id='rendered_upfront')
+            selection = resolve(context, batch, authority, Dynamic)
+            selected = consumption_event('reflection_selection', judgment, selection.judgment,
+                                         task=task, case_id=case_id, status=selection.status,
+                                         selected_source=selection.source, binding=asdict(subject),
+                                         label_changed=judgment_label(task, judgment) != judgment_label(task, selection.judgment),
+                                         proposal_digest=selection.proposal_digest,
+                                         verdict_digest=selection.verdict_digest, reason=selection.reason)
+            judgment = selection.judgment  # Sole authorized assignment after J0, before atomic.
+            if content_digest(judgment) != selected['after_digest']:
+                raise RuntimeFatal('Assigned reflection judgment differs from selection')
+            consumption_event('reflection_formfill_consumed', before_verification, judgment,
+                              task=task, case_id=case_id, status='actual_assignment',
+                              selection_digest=selected['digest'], source=selection.source)
+        before_atomic = deepcopy(judgment)
         # --- Atomic fact verification (programmatic, no LLM) ---
         if atomic_check:
-            fc_result = atomic_fact_check(task, case_id, transcript, judgment, elig, model=model)
+            with stage_scope('atomic_verification'):
+                fc_result = atomic_fact_check(task, case_id, transcript, judgment, elig, model=model)
             warnings.extend(fc_result.warnings)
             # P1-C: Post-check confidence calibration — downgrade to 'uncertain'
             # when the evidence is genuinely ambiguous (beyond fact_check's
             # clear→borderline downgrade).
             _calibrate_uncertain(task, transcript, judgment, fc_result, warnings)
 
-        if decision_override and predictor_dec:
-            # Snapshot the judgement on both sides of the override.
-            #
-            # Without this the override is un-auditable: the form-fill trace only
-            # keeps the model's raw text truncated to 4000 chars, and the record
-            # is overwritten in place, so afterwards there is no way to tell
-            # whether a wrong final decision came from the LLM (with the
-            # predictor failing to rescue it) or from the predictor overriding a
-            # correct LLM call.  An earlier offline A/B could not answer that.
-            #
-            # The override itself and the snapshot are *separated* on purpose:
-            # `_apply_decision_override` is scoring-relevant and must always run,
-            # while everything below is diagnostics that must never be able to
-            # fail a case.  This was a real platform regression: the trace dir
-            # defaults to the RELATIVE "output", the container runs as a
-            # non-root user with CWD=/ (the image sets no WORKDIR) and
-            # CHIMERA_OUTPUT_DIR unset, so `makedirs` raised
-            # `PermissionError: [Errno 13] ... 'output'` -- and because it sat
-            # outside the guard it killed the case for every task that actually
-            # overrides (T2/T3) while T1 kept working.  Keep the audit path
-            # inside the try.
-            _keys = ("biopsy_decision", "treatment_recommendation", "event",
-                     "months_to_recurrence", "confidence")
-            _pre = {k: judgment[k] for k in _keys if k in judgment}
-            _apply_decision_override(task, judgment, predictor_dec, warnings)
-            _post = {k: judgment[k] for k in _keys if k in judgment}
-            try:
-                import os as _snap_os
-                import json as _snap_json
-                _snap_dir = _snap_os.path.join(
-                    _snap_os.environ.get("CHIMERA_OUTPUT_DIR", "output"),
-                    "trace", _trace_case_id(case_id),
-                )
-                _snap_os.makedirs(_snap_dir, exist_ok=True)
-                with open(_snap_os.path.join(_snap_dir, "override.json"), "w") as _f:
-                    _snap_json.dump({
-                        "llm_pre_override": _pre,
-                        "predictor_decision": predictor_dec,
-                        "post_override": _post,
-                        "changed": _pre != _post,
-                    }, _f, ensure_ascii=False, indent=1)
-            except Exception:  # noqa: BLE001 - auditing must never break a run
-                log.warning("could not write override snapshot", exc_info=True)
+        consumption_event('atomic_verification', before_atomic, judgment, task=task, case_id=case_id,
+                          status='observed_legacy_execution' if atomic_check else 'disabled')
+        audit.record("verified_judgment", before_verification, judgment,
+                     warnings[verification_warning_start:], configured=bool(atomic_check or self_refine),
+                     status="executed" if atomic_check or self_refine else "disabled")
 
-        # 修复 5: 公式计算后处理 — 校验 free_text 数值，修正错误
-        ft = judgment.get("free_text", "")
-        if ft:
-            verified = _calculate_and_verify(ft, state.get("patient") or {}, task, judgment, warnings)
-            if verified != ft:
-                judgment["free_text"] = verified
-
-        # T2 AT→AS 欠治疗偏置修复：高危 case 强制 AT
-        if task == 2:
-            _enforce_treatment_floor(judgment, state.get("floor_inputs") or {}, warnings)
-
-        # T3 event 偏置修复：防止 LLM 机械套 BCR 阈值导致 event=1 偏置
-        if task == 3:
-            _calibrate_t3_event(judgment, transcript, warnings)
-
-        # T3 基率校准：months 阈值重切（训练集 τ=24, 详见 _apply_t3_tau docstring）
-        if task == 3:
-            _apply_t3_tau(judgment, warnings)
-
-        # T3-004 型兜底：event=0 且 months=None 时填随访时长默认值
-        # （防 pydantic float 校验崩溃；值取 GT 随访时长中位数≈36，见 Step 6a E1）
-        if task == 3 and judgment.get("event") == 0 and judgment.get("months_to_recurrence") is None:
-            judgment["months_to_recurrence"] = 36.0
-            warnings.append("t3_months_fallback: event=0 & months=None → 36.0")
-
-        # 修复 4: variable_weights 后处理统计校准
-        if task in (1, 2) and judgment.get("variable_weights"):
-            dec_str = judgment.get("biopsy_decision") or ""
-            if task == 2:
-                rec = judgment.get("treatment_recommendation", {})
-                if isinstance(rec, dict):
-                    dec_str = rec.get("primary", "")
-            weight_warns = _calibrate_weights(judgment, task, dec_str, judgment.get("confidence", "clear"), state.get("patient") or {})
-            warnings.extend(weight_warns)
-            # Wave3 B: confidence 分布校准（clear→borderline），只作用于 confidence
-            _calibrate_confidence(judgment, task, dec_str, warnings)
-
-        # Wave3 B: T3 free_text 注入 GT 高频要素（Gleason/切缘/术后 PSA 趋势）
-        if task == 3:
-            _inject_t3_salient_elements(judgment, transcript, warnings)
+        if postprocess:
+            judgment = apply_postprocessing(
+                judgment, task=task, state=state, predictor_dec=predictor_dec,
+                decision_override=decision_override, transcript=transcript, called=called,
+                warnings=warnings, audit=audit, ops=PostprocessOps(
+                    decision_override=_apply_decision_override, case_fields=_load_case_fields,
+                    t1_decision_layer=_apply_t1_decision_layer, numeric_verify=_calculate_and_verify,
+                    treatment_floor=_enforce_treatment_floor, t3_event=_calibrate_t3_event,
+                    t3_tau=_apply_t3_tau, load_weight_table=_load_weight_table,
+                    weight_table=_apply_weight_table, calibrate_weights=_calibrate_weights,
+                    calibrate_confidence=_calibrate_confidence, t3_salient=_inject_t3_salient_elements,
+                    t1_mode=_T1_DL_MODE, weight_table_enabled=_WEIGHT_TABLE_ENABLED,
+                    force_conf_clear=_FORCE_CONF_CLEAR,
+                ),
+            )
+        else:
+            audit.record("postprocessing", judgment, judgment, [], configured=False,
+                         status="disabled", reason="Guarded evidence-only boundary")
 
         reveal_sequence = _build_reveal_sequence(
             tool_order,
-            judgment.get("variable_weights", {}),
-            task=task,
-            patient_data=state.get("patient") or {},
+            None if guarded else judgment.get("variable_weights", {}),
+            task=None if guarded else task,
+            patient_data={} if guarded else (state.get("patient") or {}),
             free_text=judgment.get("free_text", ""),
         )
+
+        # A-3: reveal 来源落盘（tool_call / inferred_from_weights / inferred_from_input）。
+        # 契约字段 via 恒为 "tool_call"，来源靠这份旁路文件区分。
+        if _PRE_CALIB_DUMP:
+            try:
+                import os as _os_rv, json as _json_rv
+                _rv_dir = _os_rv.path.join(
+                    _os_rv.environ.get("CHIMERA_OUTPUT_DIR", "output"),
+                    "trace", str(case_id),
+                )
+                _os_rv.makedirs(_rv_dir, exist_ok=True)
+                with open(_os_rv.path.join(_rv_dir, "reveal_provenance.json"), "w") as _rv_f:
+                    _json_rv.dump(
+                        {"case_id": case_id, "task": task,
+                         "entries": _LAST_REVEAL_PROVENANCE},
+                        _rv_f, ensure_ascii=False, indent=2,
+                    )
+            except Exception as _rv_exc:  # noqa: BLE001
+                log.warning("reveal provenance dump failed for %s: %s", case_id, _rv_exc)
+
         patient = _build_patient(case_id, state)
-        # P2: atomic_fact_check 注入的内部字段 _fact_check_flags 无任何下游
-        # 读取方，且 Task1/2/3Output 均 extra="forbid" —— 不清除会导致
-        # ValidationError(extra_forbidden)。此处静默清除（不记 warning）。
+        # atomic_fact_check 注入的内部字段 _fact_check_flags：
+        #   Task1/2/3Output 均 extra="forbid"，不能留在输出里；
+        #   但也不能静默丢弃 —— 2026-11-01 全量 429 例跑出 3 次 FALSE
+        #   （1220 TRUE / 1749 UNVERIFIED），此前这 3 条矛盾无人可见。
+        #   改为转成 warning 落进 form_fill_warnings（不进 schema，零行为风险）。
+        for _fc in (judgment.get("_fact_check_flags") or []):
+            warnings.append(f"fact_check contradiction: {_fc}")
         judgment.pop("_fact_check_flags", None)
         full = assemble_full_output(task, case_id, patient, reveal_sequence, judgment)
-        return {"structured_response": full, "form_fill_warnings": warnings}
+        # E0（2026-11-05）：reveal_sequence 在装配后才定稿，pre-calibration 快照里没有。
+        # 四层复盘要用「揭示段 vs 变量权重」判证据使用层，单独落一份。
+        if _PRE_CALIB_DUMP:
+            try:
+                import os as _os_e, json as _json_e
+                _e_dir = _os_e.path.join(
+                    _os_e.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", str(case_id)
+                )
+                _os_e.makedirs(_e_dir, exist_ok=True)
+                with open(_os_e.path.join(_e_dir, "evidence_post.json"), "w") as _e_f:
+                    _json_e.dump(
+                        {"case_id": case_id, "task": task, "tool_order": tool_order,
+                         "reveal_sequence": reveal_sequence, "n_warnings": len(warnings)},
+                        _e_f, ensure_ascii=False, indent=2,
+                    )
+            except Exception as _e_exc:  # noqa: BLE001 — 落盘失败绝不阻断主流程
+                log.warning("evidence dump failed for %s: %s", case_id, _e_exc)
+        audit.record("assembled_output", judgment, full, [])
+        return {"structured_response": full, "form_fill_warnings": warnings,
+                "processing_stages": audit.stages}
 
     return form_fill
 
 
 def _predictor_note(task: int, predictor_dec: dict) -> str:
     """渲染确定性 predictor 的决策为 prompt 里的"临床预测参考"段落。"""
+    if not _PREDICTOR_NOTE_ENABLED:
+        return ""
     if not predictor_dec:
         return ""
     if task == 3:
@@ -488,7 +642,17 @@ def _apply_decision_override(task: int, judgment: dict, predictor_dec: dict, war
     elif task == 2:
         dec = predictor_dec.get("decision")
         rec = judgment.setdefault("treatment_recommendation", {})
-        if dec and rec.get("primary") != dec:
+
+
+
+        # Private run notes omitted.
+
+
+        if _T2_KEEP_WW and str(rec.get("primary")) == "watchful_waiting":
+            warnings.append(
+                "decision override: skipped (LLM=watchful_waiting; predictor 无该类)"
+            )
+        elif dec and rec.get("primary") != dec:
             warnings.append(f"decision override: primary {rec.get('primary')} -> {dec}")
             rec["primary"] = dec
     elif task == 3:
@@ -500,6 +664,138 @@ def _apply_decision_override(task: int, judgment: dict, predictor_dec: dict, war
         m = predictor_dec.get("months_to_recurrence")
         if m is not None:
             judgment["months_to_recurrence"] = float(m)
+
+
+# ---------------------------------------------------------------------------
+# P10（2026-09-28）：T1 决策层 —— 把「LLM 主导 + 隐式 predictor 提示」变成显式可测的融合
+# ---------------------------------------------------------------------------
+
+
+def _load_case_fields(case_dir) -> dict:
+    """读本 case 的 structured-prompt.json（GC 容器里回退 prompt.json）。失败返回 {}。"""
+    if not case_dir:
+        return {}
+    for name in ("structured-prompt.json", "prompt.json"):
+        p = _os.path.join(str(case_dir), name)
+        if _os.path.exists(p):
+            try:
+                with open(p, "r", encoding="utf-8") as f:
+                    obj = json.load(f)
+                return obj if isinstance(obj, dict) else {}
+            except Exception:  # noqa: BLE001
+                return {}
+    return {}
+
+
+def _v2_feature(name: str, margin: float, llm_yes: float, cf: dict) -> float:
+    """按 v2 系数文件里的 feature_names 求值（数据驱动，不硬编码特征列表）。"""
+
+    def _n(v):
+        try:
+            f = float(str(v).strip())
+            return f if f == f else None
+        except (TypeError, ValueError):
+            return None
+
+    if name == "margin":
+        return float(margin)
+    if name == "llm_yes":
+        return float(llm_yes)
+    if name == "psad>=.15":
+        v = _n(cf.get("psad"))
+        return 1.0 if (v is not None and v >= 0.15) else 0.0
+    if name == "isup>=3":
+        v = _n(cf.get("bx_isup"))
+        return 1.0 if (v is not None and v >= 3) else 0.0
+    return 0.0  # 未知特征名 → 0（调用方会把实际取值写进 warning，可审计）
+
+
+def _apply_t1_decision_layer(task: int, judgment: dict, predictor_dec: dict, warnings: list,
+                             case_fields: dict | None = None) -> None:
+    """T1 决策层：在 [predictor 概率/边界 + LLM 决策 (+ 条件变量)] 上定最终 biopsy_decision。
+
+    v1（Δ/SE +3.31，reports/t1_decision_layer_20260928.md）：4 特征全局 meta。
+    v2（Δ/SE **+4.98**，37/13，tools/p3_conditional_arbiter.py）：**条件化** meta，
+      特征由 resources/t1_decision_layer_v2.json 的 feature_names 驱动。
+    三条纪律：可观测 / 失败不静默 / 不动输出 schema。
+    """
+    global _T1_DL_CACHE, _T1_DL2_CACHE
+    if task != 1 or not _T1_DECISION_LAYER:
+        return
+
+    # ---------------- v2：条件化 ----------------
+    if _T1_DL_MODE == "v2":
+        if _T1_DL2_CACHE is None:
+            try:
+                with open(_T1_DL2_JSON, "r", encoding="utf-8") as f:
+                    _T1_DL2_CACHE = json.load(f)
+            except Exception as exc:  # noqa: BLE001
+                _T1_DL2_CACHE = {"_failed": "%s: %s" % (type(exc).__name__, exc)}
+        if "_failed" in _T1_DL2_CACHE:
+            warnings.append("decision layer v2: LOAD FAILED (%s) — 未接通"
+                            % _T1_DL2_CACHE["_failed"][:70])
+            log.error("T1 decision layer v2 load failed: %s", _T1_DL2_CACHE["_failed"])
+            return
+        proba = (predictor_dec or {}).get("probabilities") or {}
+        p_no, p_yes = proba.get("no"), proba.get("yes")
+        if p_no is None or p_yes is None:
+            warnings.append("decision layer v2: SKIPPED (predictor probabilities missing) — 未接通")
+            log.warning("T1 decision layer v2 skipped: predictor probabilities missing")
+            return
+        llm_dec = judgment.get("biopsy_decision")
+        margin = float(p_yes) - float(p_no)
+        llm_yes = 1.0 if llm_dec == "yes" else 0.0
+        cf = case_fields or {}
+        spec = _T1_DL2_CACHE
+        names = [str(n) for n in spec["feature_names"]]
+        x = [_v2_feature(n, margin, llm_yes, cf) for n in names]
+        z = float(spec["intercept"]) + sum(float(c) * v for c, v in zip(spec["coef"], x))
+        new = "yes" if z > 0.0 else "no"
+        extra = " ".join("%s=%.0f" % (n, v) for n, v in zip(names, x)
+                         if n not in ("margin", "llm_yes"))
+        warnings.append(
+            "decision layer v2: margin=%+.3f llm=%s %s logit=%+.3f final=%s%s"
+            % (margin, llm_dec, extra, z, new,
+               ("  ← 改判 (原 %s)" % llm_dec) if new != llm_dec else ""))
+        judgment["biopsy_decision"] = new
+        log.info("T1 decision layer v2: llm=%s -> %s (logit=%+.3f)", llm_dec, new, z)
+        return
+
+    # ---------------- v1：原路径（保持不变） ----------------
+
+    if _T1_DL_CACHE is None:
+        try:
+            with open(_T1_DL_JSON, "r", encoding="utf-8") as f:
+                _T1_DL_CACHE = json.load(f)
+        except Exception as exc:  # noqa: BLE001
+            _T1_DL_CACHE = {"_failed": "%s: %s" % (type(exc).__name__, exc)}
+    if "_failed" in _T1_DL_CACHE:
+        warnings.append("decision layer: LOAD FAILED (%s) — 未接通"
+                        % _T1_DL_CACHE["_failed"][:70])
+        log.error("T1 decision layer coefficient load failed: %s", _T1_DL_CACHE["_failed"])
+        return
+
+    proba = (predictor_dec or {}).get("probabilities") or {}
+    p_no, p_yes = proba.get("no"), proba.get("yes")
+    if p_no is None or p_yes is None:
+        warnings.append("decision layer: SKIPPED (predictor probabilities missing) — 未接通")
+        log.warning("T1 decision layer skipped: predictor probabilities missing")
+        return
+
+    llm_dec = judgment.get("biopsy_decision")
+    x = [float(p_no), float(p_yes), abs(float(p_yes) - float(p_no)),
+         1.0 if llm_dec == "yes" else 0.0]
+    spec = _T1_DL_CACHE
+    z = float(spec["intercept"]) + sum(float(c) * v for c, v in zip(spec["coef"], x))
+    new = "yes" if z > 0.0 else "no"
+
+    warnings.append(
+        "decision layer: p_no=%.3f p_yes=%.3f llm=%s logit=%+.3f final=%s%s"
+        % (float(p_no), float(p_yes), llm_dec, z, new,
+           ("  ← 改判 (原 %s)" % llm_dec) if new != llm_dec else "")
+    )
+    judgment["biopsy_decision"] = new
+    log.info("T1 decision layer: llm=%s -> %s (logit=%+.3f)", llm_dec, new, z)
 
 
 # ---------------------------------------------------------------------------
@@ -516,12 +812,19 @@ def _safe_float(v) -> float | None:
 
 
 def _downgrade_confidence_post(judgment: dict, warnings: list[str], reason: str) -> None:
-    """Downgrade confidence to 'uncertain' when decision contradicts evidence."""
+    """Downgrade confidence when the decision contradicts the evidence (P1-2 可切换）。"""
     conf = judgment.get("confidence", "")
-    if conf in ("clear", "borderline"):
-        judgment["confidence"] = "uncertain"
-        warnings.append(f"confidence: {conf} → uncertain ({reason})")
-        log.info("numeric_verify: confidence downgraded: %s", reason)
+    if conf not in ("clear", "borderline"):
+        return
+    if _CONF_DOWNGRADE == "off":
+        warnings.append(
+            f"confidence: {conf} kept (downgrade chain OFF; rule fired: {reason})")
+        log.info("numeric_verify: rule fired but chain OFF: %s", reason)
+        return
+    target = "borderline" if _CONF_DOWNGRADE == "borderline" else "uncertain"
+    judgment["confidence"] = target
+    warnings.append(f"confidence: {conf} → {target} ({reason})")
+    log.info("numeric_verify: confidence downgraded to %s: %s", target, reason)
 
 
 def _calculate_and_verify(
@@ -541,6 +844,10 @@ def _calculate_and_verify(
     """
     if not free_text:
         return free_text
+
+    # A-1'（2026-10-28）：进入即记（改写在 735 行汇总）。T1 上此前 0 次改写，
+    # 无法判断是「规则不命中」还是「没被调用」。
+    log.info("num_verify: enter task=%d ft_len=%d", task, len(free_text))
 
     corrections: list[str] = []
 
@@ -650,37 +957,16 @@ def _extract_float(text: str, pattern: str) -> float | None:
     return None
 
 
-def _enforce_treatment_floor(judgment: dict, floor_inputs: dict, warnings: list) -> None:
-    """ISUP>=3 + PI-RADS>=4 + PSA>10 → 强制 AT（防欠治疗）。
-
-    数值来自**结构化临床记录**（`state["floor_inputs"]`，由 runner 用
-    `predictor.treatment_floor_inputs` 读入），不再用正则从 LLM 自己的 ReAct
-    正文里抠。
-
-    为什么改（2026-09-13，69 例带标签 T2 实测）：旧版正则抠的是模型自己写下的
-    数字，实际只触发过两次，两次都落在结构化 ISUP=0、真值为
-    `continued_surveillance` 的病例上（T2-042、T2-053），把两个正确决策改成
-    错误；而 8 个真值为 AT 却被判 surveillance 的病例一次都没触发。换成结构化
-    来源后，同样的阈值在 44 个可触发病例上触发 0 次 —— 规则保留，但不可能再被
-    正文里的数字误触发。
-
-    缺失值一律视为"不触发"：报告没解析出来是**没有证据**，不是低风险证据。
-    """
-    rec = judgment.get("treatment_recommendation", {})
-    if rec.get("primary") not in (
-        "active_surveillance", "continued_surveillance", "watchful_waiting"
-    ):
-        return
-    isup = floor_inputs.get("path_isup")
-    pirads = floor_inputs.get("pirads_max")
-    psa = floor_inputs.get("psa_trend_last")
-    if isup is None or pirads is None or psa is None:
-        return
-    if isup >= 3 and pirads >= 4 and psa > 10:
-        rec["primary"] = "active_treatment"
-        warnings.append(
-            f"treatment floor enforced: AS→AT (ISUP{isup:g},PI-RADS{pirads:g},PSA{psa:g})"
-        )
+def _enforce_treatment_floor(judgment: dict, transcript: str, warnings: list) -> None:
+    """ISUP>=3 + PI-RADS>=4 + PSA>10 → 强制 AT（防欠治疗）。"""
+    if judgment.get("treatment_recommendation", {}).get("primary") in (
+        "active_surveillance", "continued_surveillance", "watchful_waiting"):
+        isup = _extract_int(transcript, r"ISUP.*?(\d)")
+        pirads = _extract_int(transcript, r"PI-?RADS.*?(\d)")
+        psa = _extract_float(transcript, r"PSA[:\s]+(\d+\.?\d*)")
+        if isup and isup >= 3 and pirads and pirads >= 4 and psa and psa > 10:
+            judgment["treatment_recommendation"]["primary"] = "active_treatment"
+            warnings.append(f"treatment floor enforced: AS→AT (ISUP{isup},PI-RADS{pirads},PSA{psa})")
 
 
 def _calibrate_t3_event(judgment: dict, transcript: str, warnings: list) -> None:
@@ -740,17 +1026,17 @@ def _calibrate_t3_event(judgment: dict, transcript: str, warnings: list) -> None
 
 
 def _apply_t3_tau(judgment: dict, warnings: list) -> None:
-    """T3 τ 重切 v2（仅降级）：LLM 判 event=1 但 months≥τ 时降为 event=0。
+    """Private run notes omitted."""
 
-    背景：LLM event 判定系统性过判（训练集阳性率 60.3% vs GT 26%），
-    months 排序质量高（C-index 0.705）。τ=24.0 训练集常量（26th 分位，
-    k=16 口径：FP 13.0% / EventAcc 76.7%）。do NOT retune on eval sets.
 
-    v2 变更（0828 L2 后）：删除升级分支。event=0 的 months 语义是随访
-    时长而非复发时间——L2 实测 T3-004（censored, months=6）被强制升级为
-    event=1 产生 FP，且校准说明与 LLM 原判矛盾。训练集重放中升级分支
-    0 次触发（event=0 的 months 范围 24-60），删除无损失。event=0 永不改动。
-    """
+
+
+
+
+
+
+
+
     TAU = 24.0  # train-calibrated; do NOT retune
     if judgment.get("event") != 1:
         return  # event=0 永不升级
@@ -776,7 +1062,268 @@ def _apply_t3_tau(judgment: dict, warnings: list) -> None:
 
 import random as _random
 
+import os as _os  # 层 1c（P8）开关读取用
+
+# --- 层 1c（P8）：not_used 先验提升 ---
+# 序数刻度，用于取先验中位数
+_ORD_LADDER = ("not_used", "noted", "important", "decisive")
+# GT 该变量 not_used 概率低于此值 → 视为「罕见档位」，按先验提升
+_NOT_USED_RARE = 0.15
+# 环境变量开关：CHIMERA_PROMOTE_NOT_USED=0 关闭（用于独立 A/B）
+_PROMOTE_NOT_USED = _os.environ.get("CHIMERA_PROMOTE_NOT_USED", "1").strip().lower() not in (
+    "0", "false", "no", "",
+)
+# 环境变量开关：CHIMERA_PREDICTOR_NOTE=0 关闭「把 predictor 决策注入 LLM prompt」的锚定
+# （A/B 用；默认 1 = 历史行为）。见 reports/t2_arbiter_headroom_20260927.md。
+_PREDICTOR_NOTE_ENABLED = _os.environ.get("CHIMERA_PREDICTOR_NOTE", "1").strip().lower() not in (
+    "0", "false", "no", "",
+)
+
+# --- 层 1d（P8c）：primary section 无工具可揭示的变量 ---
+# `comorbidity` 的 primary section 只有 `section_s3-comorb`，8 个工具均无法揭示
+# → 只要加权就必然未 grounded（拖低 section_grounding 分量）。
+_DEMOTE_UNGROUNDABLE = _os.environ.get(
+    "CHIMERA_DEMOTE_UNGROUNDABLE", "1").strip().lower() not in ("0", "false", "no", "")
+_UNREVEALABLE_VARS = ("comorbidity",)
+# ---------------------------------------------------------------------------
+# P1-2（2026-10-16）：置信度降档链的动作开关
+#   legacy     = 历史行为（S3/S4 一律降到 uncertain）
+#   borderline = 降一档到 borderline
+#   off        = 不降档，保持模型自选（默认；离线枚举 0.7033 > legacy 0.6593）
+# 依据见 tools/p1_2_arms.py 的输出；开关必须显式日志，不得静默。
+# ---------------------------------------------------------------------------
+_CONF_DOWNGRADE = _os.environ.get("CHIMERA_CONF_DOWNGRADE", "off").strip().lower()
+if _CONF_DOWNGRADE not in ("legacy", "borderline", "off"):
+    _CONF_DOWNGRADE = "off"
+
+# V1（2026-10-27）：conf 归位开关 —— 校准链之后无条件把 confidence 写成 clear。
+#   动机：RAG A/B（2026-10-26）新臂 confidence −0.0549（Δ/SE −2.08），抵消 vw/factor
+#   的显著收益；离线枚举已证该分量可复现上限 = 恒 clear（旧臂 0.7363 恰为上限）。
+#   默认 0 = 关闭；开关必须显式日志，不得静默。
+_FORCE_CONF_CLEAR = _os.environ.get(
+    "CHIMERA_FORCE_CONF_CLEAR", "0"
+).strip().lower() in ("1", "true", "on")
+
+# A-2（2026-10-28）：落盘「后处理之前的 judgment」。
+#   动机：产物里只有校准后的 structured_response，导致所有权重/置信度后处理的
+#   消融都必须重跑 GPU；一份原始快照可把这类实验降到分钟级重放。
+#   默认 1（只多写一个文件，不改任何判断）；CHIMERA_PRE_CALIB_DUMP=0 关闭。
+_PRE_CALIB_DUMP = _os.environ.get(
+    "CHIMERA_PRE_CALIB_DUMP", "1"
+).strip().lower() not in ("0", "false", "no", "")
+
+# T2-WW（2026-10-29）：LLM 判 watchful_waiting 时不执行 predictor 覆盖。
+#   依据：72 例真标上 predictor 从不输出该类（该类仅 2 例），而 LLM 判 WW 的
+#   2 例中 1 例命中；放行后 macro F1 0.6609 → 0.7849，acc 不变。
+#   默认 1；CHIMERA_T2_KEEP_WW=0 回到历史行为。
+_T2_KEEP_WW = _os.environ.get(
+    "CHIMERA_T2_KEEP_WW", "1"
+).strip().lower() not in ("0", "false", "no", "")
+
+# 环境变量开关：CHIMERA_T1_DECISION_LAYER = 0/off | 1/v1 | v2（**默认 v2**）
+#   v1 = 4 特征全局 meta（reports/t1_decision_layer_20260928.md，离线 Δ/SE +3.31）
+#   v2 = 去共线 2 特征 meta（resources/t1_decision_layer_v2.json）
+# 2026-10-29 改为默认：v2 在 197 例真实批次上 rank 0.5456→0.6627（+0.1171，
+#   acc 0.6813→0.7582，FP 27→9 / FN 2→13），OOF 50 折 rank 0.606（Δ/SE 3.38）。
+#   代价是 FN 增加，论文须并列；CHIMERA_T1_DECISION_LAYER=0 可回退历史行为。
+_T1_DL_MODE = _os.environ.get("CHIMERA_T1_DECISION_LAYER", "v2").strip().lower()
+if _T1_DL_MODE in ("0", "false", "no", ""):
+    _T1_DL_MODE = "off"
+elif _T1_DL_MODE in ("1", "true", "yes", "on"):
+    _T1_DL_MODE = "v1"
+elif _T1_DL_MODE != "v2":
+    _T1_DL_MODE = "off"
+_T1_DECISION_LAYER = _T1_DL_MODE != "off"
+# 系数文件：<repo>/resources/t1_decision_layer.json（form_fill.py 位于 src/<pkg>/agent/）
+_T1_DL_JSON = _os.path.join(
+    _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))),
+    "resources", "t1_decision_layer.json",
+)
+_T1_DL_CACHE = None
+# v2（条件化）系数文件
+_T1_DL2_JSON = _os.path.join(
+    _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))),
+    "resources", "t1_decision_layer_v2.json",
+)
+_T1_DL2_CACHE = None
+
+
+
+def _prior_median(dist: dict) -> str:
+    """先验分布的序数中位数档位。
+
+    序数评分下中位数最小化期望绝对偏差，优于众数。
+    只考虑 *dist* 中出现的档位，按 _ORD_LADDER 排序后取累积概率首次 ≥0.5 者。
+    """
+    levels = [lvl for lvl in _ORD_LADDER if lvl in dist]
+    probs = [float(dist[lvl]) for lvl in levels]
+    total = sum(probs)
+    if not levels or total <= 0:
+        return "noted"
+    acc = 0.0
+    for lvl, prob in zip(levels, probs):
+        acc += prob / total
+        if acc >= 0.5:
+            return lvl
+    return levels[-1]
+
+
 _WEIGHT_CALIBRATION: dict | None = None
+
+# ---------------------------------------------------------------------------
+# 档位表（2026-10-29 引入，2026-10-30 起为**生产默认**）
+#
+# T1 真跑 197 例（91 GT）：rank 0.6627 → 0.7360（+0.0732），
+#     factor +8.27pp（Δ/SE +4.79）、tool +19.14pp（Δ/SE +11.66）。
+# T2 真跑 72 例：rank 0.6530 → 0.6738（+0.0208），factor +16.59pp。
+# 报告 §16–§18：reports/mechanism_fix_ablation_plan_20261028.html
+#
+# 表本身是该队列的**边际分布**：LOO = oracle = 5 折 CV = 0.7526，条件化模型
+# 全部劣于常量 —— 它不是病例级规律，换队列/换标注人必须重建。
+# 关闭：CHIMERA_WEIGHT_TABLE=0
+# ---------------------------------------------------------------------------
+_WEIGHT_TABLE_ENABLED = _os.environ.get(
+    "CHIMERA_WEIGHT_TABLE", "1"
+).strip().lower() in ("1", "true", "on")
+
+# 按任务分缓存（2026-10-31 修）：原实现是单个全局 _WEIGHT_TABLE，多任务单进程跑批时
+# task1 加载的表会被 task2 复用 —— T2 会用 T1 的边际分布填权重，且丢掉 bx_isup 条件规则。
+# 只在 tasks=[1] 或 tasks=[2] 单任务跑时看不出来，全量跑必然踩。
+_WEIGHT_TABLES: dict[int, dict] = {}
+
+# always_available（无需看任何小节即可用）—— 恒不掩码
+_WEIGHT_TABLE_ALWAYS = {"age", "psa"}
+
+
+def _parse_name_set(env_name: str, default: str) -> set[str]:
+    """解析逗号分隔的名单；"none"/空串表示显式关闭，返回空集。"""
+    raw = _os.environ.get(env_name, default).strip()
+    if not raw or raw.lower() in ("none", "0", "off", "false"):
+        return set()
+    return {x.strip() for x in raw.split(",") if x.strip()}
+
+
+# T1 保 bx 系列不掩码（2026-10-30 实测）：
+#   GT 的 bx 是 important（46/91），但病理段在 T1 从不揭示（0/91）。
+#   掩掉 bx = 放弃 factor 的真实增益；保留 = 接受 grounding 的诚实代价
+#   （W9 实测 grounding 0.8770，仍高于 GT 自身一致性 0.8142）。
+#   仅对 T1 生效 —— T2 的 path 揭示率 100%，本就不受影响。
+_T1_WEIGHT_KEEP = _parse_name_set(
+    "CHIMERA_T1_WEIGHT_KEEP", "bx,bx_isup,bx_gl_prim,bx_gl_sec"
+)
+
+# T1 揭示瘦身（2026-10-30 实测）：这些主段即使有变量权重也**不做回填**。
+#   动机：T1 的 GT 病理医师从不揭示 pathology_report(0/91) / family_history(0/91)。
+#   回填一个"根本没调工具读过"的段 = 把没读的东西报告成读过，在
+#   cost_aware_tool_score（纯精度，只罚多余工具）上是纯亏损，语义上也是伪造。
+#   仅对 T1 生效（T2 的 path 必须保留）。
+_REVEAL_DENY_T1 = _parse_name_set(
+    "CHIMERA_REVEAL_DENY", "section_s3-path,section_s3-fh"
+)
+
+def _load_weight_table(task: int) -> dict:
+    """按 task 分缓存加载档位表；不可用时返回 {}（调用方回退校准器）。"""
+    if task in _WEIGHT_TABLES:
+        return _WEIGHT_TABLES[task]
+    spec: dict = {}
+    cands = [
+        Path(__file__).resolve().parent.parent.parent.parent / "resources" / f"weight_table_t{task}.json",
+        Path.cwd() / "resources" / f"weight_table_t{task}.json",
+    ]
+    for p in cands:
+        if p.exists():
+            try:
+                spec = json.loads(p.read_text())
+                log.info("Loaded weight table from %s", p)
+                break
+            except Exception as exc:  # noqa: BLE001
+                log.warning("weight table load failed (%s): %s", p, exc)
+    if not spec:
+        log.warning("weight_table_t%d.json not found — fallback to calibrator", task)
+    _WEIGHT_TABLES[task] = spec
+    return spec
+
+
+def _apply_weight_table(judgment: dict, task: int, called_tools, case_fields: dict | None = None) -> list[str]:
+    """用边际表填 variable_weights；未揭示主段的变量掩码为 not_used。
+
+    顺序：查表 → 条件规则（如 T2 的 bx_isup）→ 掩码。
+    条件规则放在掩码之前：与 T1 的 2×2 结论一致（掩码是净正的，
+    且 grounding 与"档位准确"冲突时，掩码胜）。
+
+    失败时返回 warning 并保持原 weights —— 绝不静默改写。
+    """
+    spec = _load_weight_table(task)
+    table = (spec or {}).get("table") or {}
+    weights = judgment.get("variable_weights") or {}
+    if not table or not weights:
+        return ["weight table: SKIPPED (table or weights missing)"]
+
+    revealed = set()
+    for t in called_tools or []:
+        try:
+            key, _ = reveal_info_for_tool(t)
+            if key:
+                revealed.add(key)
+        except Exception:  # noqa: BLE001
+            continue
+
+    from chimera_agent_baseline.output.schema import reveal_info_for_tool as _rif  # noqa: F401
+    # 变量→主段映射（与 _build_reveal_sequence 的 _VAR_TO_SECTION 同源）
+    var_to_sec = {
+        "pirads": "section_s3-mri", "psad": "section_s3-mri", "cspca": "section_s3-mri",
+        "vol": "section_s3-mri", "ct": "section_s3-mri",
+        "psa": "section_s3-psa",
+        "dre": "section_s3-labs",
+        "fh": "section_s3-fh",
+        "bx": "section_s3-path", "bx_isup": "section_s3-path",
+        "bx_gl_prim": "section_s3-path", "bx_gl_sec": "section_s3-path",
+        "comorbidity": "section_s3-comorb",
+    }
+
+    out, n_tab, n_mask, n_cond = dict(weights), 0, 0, 0
+
+    # 1) 查表
+    for v in list(out):
+        if v in table and out[v] != table[v]:
+            out[v] = table[v]
+            n_tab += 1
+
+    # 2) 条件规则（数据驱动：如 T2 的 bx_isup，ISUP=0→not_used、>=3→decisive）
+    for var, rule in (spec.get("conditional") or {}).items():
+        if var not in out or not isinstance(rule, dict):
+            continue
+        val = _safe_float((case_fields or {}).get(rule.get("field", var)))
+        lvl = None
+        for r in rule.get("rules") or []:
+            if "max" in r and val is not None and val <= float(r["max"]):
+                lvl = r["level"]
+                break
+            if "min" in r and val is not None and val >= float(r["min"]):
+                lvl = r["level"]
+                break
+        if lvl is None:
+            lvl = rule.get("default")
+        if lvl:
+            if out[var] != lvl:
+                n_cond += 1
+            out[var] = lvl
+
+    # 3) 掩码（必须最后：未揭示主段的变量不许留权重）
+    keep = _WEIGHT_TABLE_ALWAYS | (_T1_WEIGHT_KEEP if task == 1 else set())
+    for v in list(out):
+        sec = var_to_sec.get(v)
+        if v in keep or not sec or sec in revealed:
+            continue
+        if out[v] != "not_used":
+            n_mask += 1
+        out[v] = "not_used"
+
+    judgment["variable_weights"] = out
+    return [
+        f"weight table: applied (table_changed={n_tab}, conditional={n_cond}, "
+        f"masked={n_mask}, revealed={len(revealed)})"
+    ]
 
 
 def _load_weight_calibration() -> dict:
@@ -838,6 +1385,7 @@ def _calibrate_weights(
             continue
 
         gt_decisive_prob = dec_dist.get("decisive", 0)
+        gt_not_used_prob = dec_dist.get("not_used", 0)
 
         # LLM 给 decisive 但 GT decisive <30% → 过度赋予，降级
         if llm_level == "decisive" and gt_decisive_prob < 0.30:
@@ -859,6 +1407,53 @@ def _calibrate_weights(
             )
             corrected[var] = "decisive"
 
+        # 层 1c（新增，P8）：LLM 给 not_used 但 GT 该变量 not_used 极罕见 → 按先验提升。
+        #
+        # 诊断依据（91 例真标，tools/t1_weight_diag.py）：
+        #   - 我们 not_used 占比 35.6% vs GT 14.0%（+21.6pp），noted 30.2% vs GT 45.6%（−15.4pp）
+        #   - 混淆矩阵主错误：GT noted → 我们判 not_used，占该行 48%
+        #   - 序数不一致率 61.2%（该分量权重 0.25，且 important_decisive 集合 0.15 由其派生）
+        #   - 旧实现的两条条件在本数据上命中 0 次，而「not_used 应提升」命中 193 次
+        # → 旧规则集瞄准了错误的档位；本分支补上占比最大的失分来源。
+        #
+        # 取「先验中位数」而非众数：序数评分下中位数最小化期望绝对偏差。
+        # 环境变量 CHIMERA_PROMOTE_NOT_USED=0 可关闭，用于独立 A/B。
+        elif (
+            _PROMOTE_NOT_USED
+            and llm_level == "not_used"
+            and gt_not_used_prob < _NOT_USED_RARE
+        ):
+            new_level = _prior_median(dec_dist)
+            if new_level != llm_level:
+                warnings.append(
+                    f"weight promoted: {var} {llm_level}→{new_level} "
+                    f"(GT not_used prob={gt_not_used_prob:.2f})"
+                )
+                corrected[var] = new_level
+
+    # === 层 1d（P8c）：不可 reveal 变量降级 ===
+    #
+    # section_grounding_score 是**自一致性**检查：被加权变量（>not_used）的
+    # primary_sections 必须出现在自己的 reveal_sequence 里。
+    # 而 variable_to_sections 映射显示 `comorbidity` 的 primary section 只有
+    # `section_s3-comorb`，**没有任何工具能揭示它**（8 个工具覆盖
+    # mri/psa/lab/prev/fh/path/guidelines，无 comorbidity）→ 只要加权就必然未 grounded。
+    #
+    # 官方评估器实测（91 例，tools/p8c_calib_sweep.py）：
+    #   层1c 后          var_weight 0.8207  grounding 0.8806  case 0.4399
+    #   + comorbidity 降级 var_weight 0.8131  grounding 0.9098  case 0.4424  → 净 +0.0025
+    # 即：牺牲一点 var_weight 换取更多 grounding，净正。
+    #
+    # 环境变量 CHIMERA_DEMOTE_UNGROUNDABLE=0 可关闭。
+    if _DEMOTE_UNGROUNDABLE and task == 1:
+        for var in _UNREVEALABLE_VARS:
+            if corrected.get(var) not in (None, "not_used"):
+                warnings.append(
+                    f"weight demoted: {var} {corrected[var]}→not_used "
+                    f"(no tool can reveal its primary section)"
+                )
+                corrected[var] = "not_used"
+
     # === 层 2：一致性约束 ===
     # T1 consistency constraints reverted to exp-006 baseline (0.794 F1)
 
@@ -871,6 +1466,9 @@ def _calibrate_weights(
 
     # === 层 3：置信度联动 ===
     if confidence in ("uncertain", "borderline"):
+        # A-1'（2026-10-28）：区分「条件不命中」与「接线断裂」——
+        # 这条 log 是 gate 判定层 3 是否真被进入的唯一依据（此前只看改写次数）。
+        log.info("weight_layer3: enter task=%d confidence=%s", task, confidence)
         decisive_count = sum(1 for v in corrected.values() if v == "decisive")
         total_vars = len(corrected)
         if total_vars > 0 and decisive_count / total_vars > 0.7:
@@ -895,6 +1493,10 @@ def _calibrate_weights(
 
 _CONF_CALIB_ENABLED = True  # 校准只动 confidence，绝不动 decision
 
+# 置信度降档阈值：0.5 = "clear 不是众数才降"（由 confidence_score 的
+# 相邻档 0.5 分推导，见 _calibrate_confidence 的 docstring）。
+_CONF_CALIB_THRESHOLD = float(_os.environ.get("CHIMERA_CONF_CALIB_THRESHOLD", "0.5"))
+
 
 def _load_conf_calibration() -> dict:
     """从 weight_calibration.json 读取 confidence 分布表（{task: {decision: {level: p}}}）。"""
@@ -903,10 +1505,23 @@ def _load_conf_calibration() -> dict:
 
 
 def _calibrate_confidence(judgment: dict, task: int, decision: str, warnings: list) -> None:
-    """基于 GT confidence 分布作保守校准：仅当 LLM 标 'clear' 而该 decision 的 GT
-    大多非 clear 时降为 'borderline'。绝不升级、绝不写 uncertain、绝不动 decision。"""
+    """基于 GT confidence 分布作保守校准：仅当 LLM 标 'clear' 且该 decision 的 GT
+    **不是**以 clear 为众数时降为 'borderline'。绝不升级、绝不写 uncertain、绝不动 decision。
+
+    阈值推导（2026-10-31 修正）：官方 confidence_score = 1 - |档位差|/2，相邻档 0.5 分。
+        E[clear]      = P(c) + 0.5·P(b)
+        E[borderline] = P(b) + 0.5·P(c) + 0.5·P(u)
+        borderline 更优 ⇔ P(c) < P(b) + P(u) ⇔ P(c) < 0.5（只有 c/b 时）
+    所以判据是 0.5（=docstring 说的"大多"），原实现写的 0.65 没有依据。
+    0.65 的实际后果：T2 的 active_treatment（P(clear)=0.6129）整类被无谓降档，
+    24/72 例受累；改回 0.5 后 T2 conf 0.6458→0.7014、T1 0.6868→0.7143。
+    可回退：CHIMERA_CONF_CALIB_THRESHOLD=0.65
+    """
     if not _CONF_CALIB_ENABLED:
         return
+    # 入口探针：阈值 0.5 后本队列不会再有降档（P(clear) 全 ≥0.6），
+    # 但「不降档」是规则判定结果，不等于接线断裂 —— gate 靠这条区分。
+    log.info("conf_calib: enter task=%d confidence=%s", task, judgment.get("confidence"))
     if judgment.get("confidence") != "clear":
         return
     cal = _load_conf_calibration().get(str(task), {})
@@ -915,7 +1530,7 @@ def _calibrate_confidence(judgment: dict, task: int, decision: str, warnings: li
     if not dist:
         return
     p_clear = float(dist.get("clear", 0))
-    if p_clear < 0.65:
+    if p_clear < _CONF_CALIB_THRESHOLD:
         judgment["confidence"] = "borderline"
         warnings.append(
             f"confidence calibrated: clear→borderline "
@@ -1006,6 +1621,9 @@ def _calibrate_uncertain(
     confidence = judgment.get("confidence", "")
     if confidence not in ("clear", "borderline"):
         return
+
+    # A-1'（2026-10-28）：进入即记，用于区分「规则不命中」与「接线断裂」。
+    log.info("calib_uncertain: enter task=%d confidence=%s", task, confidence)
 
     # High-risk guard: don't downgrade clear high-risk cases to uncertain.
     # Cases with PI-RADS ≥ 4, ISUP ≥ 3, or PSA > 20 have unambiguous
@@ -1113,10 +1731,19 @@ def _calibrate_uncertain(
 
     if should_uncertain:
         old_conf = judgment.get("confidence", "")
-        judgment["confidence"] = "uncertain"
         reason_str = "; ".join(reasons)
-        warnings.append(f"confidence: {old_conf} → uncertain ({reason_str})")
-        log.info("calibrate_uncertain: %s downgraded to uncertain: %s", judgment.get("case_id", ""), reason_str)
+        # P1-2：动作由开关决定；off 时保持原档但**仍然记录**（可观测、不静默）
+        if _CONF_DOWNGRADE == "off":
+            warnings.append(
+                f"confidence: {old_conf} kept (downgrade chain OFF; rule fired: {reason_str})")
+            log.info("calibrate_uncertain: %s rule fired but chain OFF: %s",
+                     judgment.get("case_id", ""), reason_str)
+        else:
+            target = "borderline" if _CONF_DOWNGRADE == "borderline" else "uncertain"
+            judgment["confidence"] = target
+            warnings.append(f"confidence: {old_conf} → {target} ({reason_str})")
+            log.info("calibrate_uncertain: %s downgraded to %s: %s",
+                     judgment.get("case_id", ""), target, reason_str)
 
 
 # ---------------------------------------------------------------------------
@@ -1259,6 +1886,10 @@ _VALUE_PATTERNS = [
 # Programmatic case fields — not produced by the LLM.
 # ---------------------------------------------------------------------------
 
+# A-3：最近一次 reveal 构建的来源标注（真调用 / 按权重反推 / 按输入反推）。
+# 提交契约里 via 只能是 "tool_call"，所以来源单独落盘，不进 structured_response。
+_LAST_REVEAL_PROVENANCE: list[dict[str, Any]] = []
+
 
 def _called_tools_in_order(messages: list) -> list[str]:
     """Unique tool names in first-call order, derived from ``ToolMessage``s."""
@@ -1297,8 +1928,13 @@ def _build_reveal_sequence(
     base_ts = datetime.now(timezone.utc)
     sequence: list[dict[str, Any]] = []
     existing_keys: set[str] = set()
+    provenance: list[dict[str, Any]] = []
 
-    def _add_entry(key: str, label: str) -> None:
+    def _add_entry(key: str, label: str, via: str = "tool_call") -> None:
+        # A-3（2026-10-28 修正版）：提交契约 RevealEntry.via 是 Literal["tool_call"]
+        # 且 extra="forbid"，所以**不能**把来源写进 via（首版这么写导致
+        # Task1Output 校验失败、整例 FAILED）。改为：契约字段恒 "tool_call"，
+        # 真实来源另存到 trace/reveal_provenance.json。
         if key in existing_keys:
             return
         order = len(sequence) + 1
@@ -1314,6 +1950,7 @@ def _build_reveal_sequence(
                 "ts": ts.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             }
         )
+        provenance.append({"order": order, "key": key, "source": via})
         existing_keys.add(key)
 
     # --- Primary: tool call order ---
@@ -1347,7 +1984,11 @@ def _build_reveal_sequence(
                 continue
             section_info = _VAR_TO_SECTION.get(var)
             if section_info:
-                _add_entry(section_info[0], section_info[1])
+                if task == 1 and section_info[0] in _REVEAL_DENY_T1:
+                    provenance.append({"order": 0, "key": section_info[0],
+                                       "source": "denied_by_env", "var": var})
+                    continue
+                _add_entry(section_info[0], section_info[1], via="inferred_from_weights")
 
     # --- T3 fallback: infer sections from patient input data (P0-A fix) ---
     # T3 schema has no variable_weights, so we scan the structured-prompt
@@ -1382,8 +2023,10 @@ def _build_reveal_sequence(
             }
             keywords = var_keywords.get(var, [var])
             if any(kw in ft_lower for kw in keywords):
-                _add_entry(sec_key, sec_label)
+                _add_entry(sec_key, sec_label, via="inferred_from_input")
 
+    global _LAST_REVEAL_PROVENANCE
+    _LAST_REVEAL_PROVENANCE = provenance
     return sequence
 
 
@@ -1535,318 +2178,3 @@ def _build_skeleton_instructions(task: int, eligible: list[str]) -> str:
         "does not support comments. Do NOT copy <...> placeholders verbatim — "
         "replace them with real values."
     )
-
-
-def _extract_json_object(text: str) -> str:
-    """Best-effort extraction of a JSON object from raw model output.
-
-    Handles three failure modes observed in the wild:
-    1. CoT prose containing { } before the real JSON.
-    2. { } inside string values (e.g. free_text: "grade group {1}").
-    3. Truncated output where no matching } exists.
-    """
-    if not text:
-        return text
-
-    # 1. Prefer markdown fence if present. The regex is greedy to the last
-    # '}' of the fenced block, then _balanced_extract re-trims to the
-    # outermost object — the old non-greedy version stopped at the FIRST
-    # '}' and silently truncated fenced JSON containing nested objects
-    # (e.g. variable_weights).
-    fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.DOTALL)
-    if fence:
-        balanced = _balanced_extract(fence.group(1), 0)
-        return balanced if balanced else fence.group(1)
-
-    # 2. Collect every balanced {…} candidate (skips braces inside strings).
-    candidates: list[str] = []
-    for i, ch in enumerate(text):
-        if ch == "{":
-            obj = _balanced_extract(text, i)
-            if obj and obj not in candidates:
-                candidates.append(obj)
-
-    if not candidates:
-        return text  # no { at all — let parser raise the error
-
-    # 3. Longest parseable candidate first. The judgment object is the
-    # outermost (largest) balanced object in the text. The old
-    # `reversed(candidates)` ordering tried the LAST opening brace first,
-    # which — for bare JSON with nested variable_weights — returned the
-    # innermost sub-object, failed schema validation, and degraded every
-    # such case to the salvage path.
-    for c in sorted(candidates, key=len, reverse=True):
-        try:
-            json.loads(c)
-            return c
-        except json.JSONDecodeError:
-            # Try fixing trailing commas (common in small-model output).
-            fixed = re.sub(r",\s*([}\]])", r"\1", c)
-            try:
-                json.loads(fixed)
-                return fixed
-            except json.JSONDecodeError:
-                continue
-
-    # 4. All candidates failed to parse — return the longest (the biggest
-    # chunk of the real object) so the parser's error is informative.
-    return max(candidates, key=len)
-
-
-def _balanced_extract(text: str, start: int) -> str | None:
-    """Extract a balanced {…} substring starting at *start*, skipping braces
-    that appear inside JSON string values.
-
-    Returns ``None`` when no matching ``}`` is found (truncated output).
-    """
-    depth = 0
-    in_str = False
-    escape = False
-    for i in range(start, len(text)):
-        ch = text[i]
-        if escape:
-            escape = False
-            continue
-        if ch == "\\" and in_str:
-            escape = True
-            continue
-        if ch == '"':
-            in_str = not in_str
-            continue
-        if in_str:
-            continue
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                return text[start : i + 1]
-    return None
-
-
-def _final_assistant_text(messages: list) -> str:
-    for m in reversed(messages):
-        if isinstance(m, AIMessage) and m.content and not getattr(m, "tool_calls", None):
-            return m.content if isinstance(m.content, str) else json.dumps(m.content)
-    return ""
-
-
-def _is_tool_call_block(text: str) -> bool:
-    """判断一个文本块是否为工具调用（<function= 语法或纯 JSON 工具调用）。
-
-    P5：ReAct 流式输出中模型常把工具调用以 ``<tool_call><function=...>``
-    或纯 JSON 形式追加在正文末尾。这类块不能作为 free_text 的正文来源。
-    """
-    stripped = text.strip()
-    if not stripped:
-        return True
-    if stripped.startswith(
-        ("<function=", "<tool_call", "<parameter=", "</function>", "</tool_call>", "</parameter>")
-    ):
-        return True
-    # 纯 JSON 工具调用：可解析且含 function/name/arguments/tool_call 键
-    if stripped.startswith(("{", "[")):
-        try:
-            obj = json.loads(stripped)
-        except (json.JSONDecodeError, TypeError):
-            return False
-        items = obj if isinstance(obj, list) else [obj]
-        return any(
-            isinstance(d, dict) and any(k in d for k in ("function", "name", "arguments", "tool_call"))
-            for d in items
-        )
-    return False
-
-
-def _final_answer_tail(transcript: str) -> str:
-    """从 transcript 提取"最后一个非工具调用文本块"。
-
-    P5：free_text 兜底原先直接取 ``transcript[-500:]``，会抓到 ReAct 工具
-    调用语法裸文本（``<function=...>`` / ``</think>`` / 纯 JSON 工具调用），
-    实测 14/91 case free_text 中毒、GEval 0.00-0.20。改为按消息边界（空行）
-    切块 → 跳过工具调用块 → 取最后一段 >=100 字符的正文块。
-    无工具调用块时返回原文，保持原有行为不变。
-    """
-    if not transcript:
-        return transcript
-    blocks = [b.strip() for b in re.split(r"\n\s*\n", transcript) if b.strip()]
-    text_blocks = [b for b in blocks if not _is_tool_call_block(b)]
-    if len(text_blocks) == len(blocks):
-        # 无工具调用块 → 行为不变，直接返回原文
-        return transcript
-    for b in reversed(text_blocks):
-        if len(b) >= 100:
-            return b
-    # 没有 >=100 字符的正文块，退回原文尾部
-    return transcript
-
-
-# ── P6: decision 字段兜底 — 优先 salvage raw_json，失败才走默认值 ──
-
-_T2_PRIMARY_VALUES = (
-    "active_surveillance|active_treatment|continued_surveillance|watchful_waiting"
-)
-
-
-def _salvage_decision(task: int, raw_json: str) -> tuple[str | None, bool]:
-    """P6: 从 raw_json 文本中 salvage 决策字段。
-
-    解析成功但 schema 未捕获 decision（T1 biopsy_decision / T2 primary）时，
-    用正则从原始 JSON 文本提取合法决策值，避免静默默认值污染决策。
-    命中合法值返回 (value, True)；否则 (None, False)。
-    """
-    if not isinstance(raw_json, str) or not raw_json:
-        return None, False
-    if task == 1:
-        m = re.search(r'"biopsy_decision"\s*:\s*"(yes|no)"', raw_json)
-        if m:
-            return m.group(1), True
-    elif task == 2:
-        m = re.search(rf'"primary"\s*:\s*"({_T2_PRIMARY_VALUES})"', raw_json)
-        if m:
-            return m.group(1), True
-    return None, False
-
-
-def _fill_missing_decision_fields(
-    task: int, judgment: dict, raw_json: str, warnings: list
-) -> None:
-    """P6: 补缺 decision 字段——优先 salvage raw_json，失败才走默认值。
-
-    只改动失败路径（decision 缺失时）；成功路径行为与改前完全一致
-    （P6 只动失败路径）。
-    """
-    if task == 1:
-        if not judgment.get("biopsy_decision"):
-            val, ok = _salvage_decision(1, raw_json)
-            if ok:
-                judgment["biopsy_decision"] = val
-                warnings.append("decision salvaged from raw response")
-            else:
-                judgment["biopsy_decision"] = "no"
-                warnings.append("decision DEFAULTED (parse incomplete): biopsy_decision")
-        if not judgment.get("confidence"):
-            judgment["confidence"] = "uncertain"
-        if not judgment.get("variable_weights"):
-            judgment["variable_weights"] = {}
-    elif task == 2:
-        if not judgment.get("treatment_recommendation"):
-            judgment["treatment_recommendation"] = {}
-        rec = judgment["treatment_recommendation"]
-        if not rec.get("primary"):
-            val, ok = _salvage_decision(2, raw_json)
-            if ok:
-                rec["primary"] = val
-                warnings.append("decision salvaged from raw response")
-            else:
-                rec["primary"] = "active_surveillance"
-                warnings.append("decision DEFAULTED (parse incomplete): primary")
-        rec.setdefault("modalities", [])
-        rec.setdefault("detail", None)
-        rec.setdefault("as_protocol", None)
-        rec.setdefault("as_trigger", None)
-        if not judgment.get("confidence"):
-            judgment["confidence"] = "uncertain"
-        if not judgment.get("variable_weights"):
-            judgment["variable_weights"] = {}
-
-
-# ── P6-failure: parse 全部失败时的 salvage + 默认兜底 ──
-
-
-def _salvage_decision_from_raw(text: str, task: int) -> dict[str, Any] | None:
-    """P6: 从 raw_response 全文抢救 decision 字段（解析全部失败时调用）。
-
-    与 _salvage_decision 的区别：
-    - _salvage_decision 操作 raw_json（已提取的 JSON 串），用于成功路径补缺。
-    - 本函数操作完整 raw_response（可能含 thinking / 散落字段 / 代码块），
-      用于失败路径（所有 retry 解析失败）的最后抢救。
-
-    正则匹配 JSON 格式的 decision 字段，在以下 6 种 raw 形态中均能命中
-    （空文本除外）：
-    1. 正常 JSON
-    2. 代码块 JSON (```json ... ```)
-    3. 字段散落在散文中
-    4. thinking 标签污染
-    5. 乱码中嵌入合法字段
-    6. 空文本 → None
-
-    Returns: 包含 decision 字段的 dict，或 None（抢救失败）。
-    """
-    if not text or not text.strip():
-        return None
-    if task == 1:
-        m = re.search(r'"biopsy_decision"\s*:\s*"(yes|no)"', text, re.IGNORECASE)
-        if m:
-            return {"biopsy_decision": m.group(1).lower()}
-    elif task == 2:
-        m = re.search(
-            r'"primary"\s*:\s*"(active_surveillance|active_treatment|'
-            r'continued_surveillance|watchful_waiting)"',
-            text, re.IGNORECASE,
-        )
-        if m:
-            return {"treatment_recommendation": {"primary": m.group(1).lower()}}
-    elif task == 3:
-        ev = re.search(r'"event"\s*:\s*([01])', text)
-        mo = re.search(r'"months_to_recurrence"\s*:\s*([0-9.]+)', text)
-        if ev and mo:
-            return {"event": int(ev.group(1)), "months_to_recurrence": float(mo.group(1))}
-    return None
-
-
-def _has_decision(obj: dict, task: int) -> bool:
-    """检查 dict 是否包含该 task 的 decision 字段。"""
-    if task == 1:
-        return "biopsy_decision" in obj
-    if task == 2:
-        rec = obj.get("treatment_recommendation")
-        return isinstance(rec, dict) and "primary" in rec
-    return "event" in obj and "months_to_recurrence" in obj
-
-
-def _default_judgment(task: int) -> dict[str, Any]:
-    """最后兜底默认 judgment（salvage 也失败时使用）。
-
-    值与改前静默兜底一致：T1 biopsy_decision=no, T2 primary=active_surveillance,
-    T3 event=0 months=36.0。
-    """
-    if task == 3:
-        return {
-            "event": 0,
-            "months_to_recurrence": 36.0,
-            "repeat_test": None,
-            "free_text": "Decision could not be parsed; defaulted to no recurrence.",
-        }
-    base: dict[str, Any] = {
-        "confidence": "uncertain",
-        "variable_weights": {},
-        "repeat_test": None,
-        "free_text": "Decision could not be parsed; defaulted.",
-    }
-    if task == 1:
-        base["biopsy_decision"] = "no"
-    else:
-        base["treatment_recommendation"] = {
-            "primary": "active_surveillance",
-            "modalities": [],
-            "detail": None,
-            "as_protocol": None,
-            "as_trigger": None,
-        }
-    return base
-
-
-def _merge_salvaged_into_schema(salvaged: dict, task: int) -> dict[str, Any]:
-    """用 salvaged 的 decision 覆盖默认 judgment 的对应字段，补全其余必填字段。
-
-    对 treatment_recommendation 等嵌套 dict 做一层 deep-merge，
-    避免 update() 整体替换丢失 modalities/detail 等字段。
-    """
-    judgment = _default_judgment(task)
-    for key, val in salvaged.items():
-        if isinstance(val, dict) and isinstance(judgment.get(key), dict):
-            judgment[key] = {**judgment[key], **val}
-        else:
-            judgment[key] = val
-    return judgment

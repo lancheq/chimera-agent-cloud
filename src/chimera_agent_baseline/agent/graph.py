@@ -1,25 +1,21 @@
-"""LangGraph Pro four-stage graph: plan → evidence → reflect → form_fill.
+"""Configurable planned-ReAct or direct ReAct graph with terminal form filling.
 
-Implements the MedAgent-Pro two-layer workflow + Hippocrates-o1 self-refine
-+ Atomic fact-checking guardrail. Four stages share one Qwen3.6-35B base
-model with prompt-based role differentiation:
-
-1. **plan**      -- Stage A: disease-level plan guides evidence gathering.
-2. **agent/tools** -- Stage B: ReAct loop gathers evidence following the plan.
-3. **reflect**   -- Stage C: Hippocrates Critique→Refine loop (max 2 iters).
-4. **form_fill** -- Stage D: structured output + atomic fact check + reveal_sequence.
-
-The agent loops between *agent* and *tools* until it stops issuing tool
-calls. The router then routes to *reflect*, which runs self-refine on the
-reasoning transcript, then to *form_fill* which produces the final
-``state["structured_response"]`` for :mod:`chimera_agent_baseline.run`.
+The default planner selects and pre-executes evidence tools, followed by an
+autonomous agent/tools loop. ``workflow="react"`` starts directly in that loop.
+Reflection is optional and disabled by default. If configured, the predictor
+runs after evidence gathering; form filling always validates the final output.
+An optional model-turn cap stops evidence gathering after pending tools finish.
+Policy events are diagnostics and never enter the submission schema.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import operator
 import os
+import time
+from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Any, TypedDict
 
@@ -31,11 +27,36 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from chimera_agent_baseline.agent.form_fill import make_form_fill_node
+from chimera_agent_baseline.agent.form_parsing import _final_assistant_text
+from chimera_agent_baseline.agent.predictor_node import make_predictor_node
+from chimera_agent_baseline.agent.policy import action_event, validate_policy
 from chimera_agent_baseline.agent.prompts import build_rag_injection
+from chimera_agent_baseline.agent.reflection_contract import ReflectionArtifact, draft_artifact
 from chimera_agent_baseline.agent.self_refine import run_self_refine
-from chimera_agent_baseline.agent.trace_ids import trace_case_id as _trace_case_id
+from chimera_agent_baseline.runtime_audit import content_digest
 
 log = logging.getLogger(__name__)
+
+# 纵向 PSA 证据块（试验开关，默认关闭）。
+# 未设置 CHIMERA_LONGITUDINAL 时本文件行为与基线逐字节一致。
+# E1=纯时间排序 / E2=+来源与冲突 / E3=+斜率与不确定性
+_LONGITUDINAL_LEVEL = os.environ.get("CHIMERA_LONGITUDINAL", "").strip().upper()
+if _LONGITUDINAL_LEVEL not in ("E1", "E2", "E3"):
+    _LONGITUDINAL_LEVEL = ""
+
+# T1 工具集瘦身（2026-10-30 起为**生产默认**）
+#   GT 的 T1 病理医师从不调病理工具（0/91）：T1 问"该不该活检"，病理报告是
+#   **本次活检的结果**，读它等于看答案。去掉后 197 例真跑：rank +0.0732，
+#   FP 9→3，acc 0.7582→0.8242（McNemar 双侧 p=0.146，方向明确但未达显著）。
+#   关闭：CHIMERA_T1_TOOL_DENY=none
+_RAW_T1_TOOL_DENY = os.environ.get(
+    "CHIMERA_T1_TOOL_DENY", "get_pathology_report,get_family_history"
+).strip()
+_T1_TOOL_DENY = (
+    set()
+    if not _RAW_T1_TOOL_DENY or _RAW_T1_TOOL_DENY.lower() in ("none", "0", "off", "false")
+    else {s.strip() for s in _RAW_T1_TOOL_DENY.split(",") if s.strip()}
+)
 
 
 class AgentState(TypedDict, total=False):
@@ -55,10 +76,6 @@ class AgentState(TypedDict, total=False):
       case (populated by the runner when ``agent.predictor.enabled``), read
       by ``form_fill`` to ground the LLM's reasoning trace and optionally
       override the final decision fields.
-    * ``floor_inputs`` — the task-2 treatment-floor guard's inputs (structured
-      ISUP / PI-RADS / PSA read from the clinical record by the runner). Kept
-      separate from ``predictor_decision`` so the guard keeps working when the
-      predictor is switched off for an A/B arm.
     * ``structured_response`` — populated by ``form_fill`` and read by
       :mod:`chimera_agent_baseline.run` after graph completion.
     * ``form_fill_warnings`` — diagnostics (validation retries, post-hoc
@@ -70,13 +87,19 @@ class AgentState(TypedDict, total=False):
     case_id: str
     patient: dict[str, Any]
     predictor_decision: dict[str, Any]
-    floor_inputs: dict[str, Any]
+    case_dir: str                        # P0-2b: predictor 节点需要 case 目录
+    predictor_trace: dict[str, Any]       # P0-2b: predictor 落盘块（写进 trace）
     structured_response: dict[str, Any]
     form_fill_warnings: list[str]
     # Pro four-stage fields
     disease_plan: dict[str, Any]        # Stage A output: evidence gathering plan
     refined_transcript: str             # Stage C output: refined reasoning
     reflect_warnings: list[str]         # Stage C diagnostics
+    reflection_artifact: dict[str, Any]
+    policy_model_turns: int
+    processing_stages: list[dict[str, Any]]
+    policy_trace: Annotated[list[dict[str, Any]], operator.add]
+    information_access: dict[str, Any]
 
 
 def _route_after_agent(state: AgentState) -> str:
@@ -370,6 +393,8 @@ def _make_plan_node(
     model: BaseChatModel,
     tools: list[BaseTool] | None = None,
     force_rag_grayzone: bool = False,
+    context_chars: int | None = 500,
+    guarded_access=None,
 ):
     """Stage A: generate a case-specific evidence gathering plan + execute selected tools.
 
@@ -382,11 +407,22 @@ def _make_plan_node(
     This replaces the old fixed mandatory-tools approach where every case
     called the same 2 tools regardless of clinical context.
     """
-    tool_by_name = {t.name: t for t in tools} if tools else {}
+    _tools_by_name = {t.name: t for t in tools} if tools else {}
 
     def plan_node(state: AgentState) -> dict[str, Any]:
+        started = time.monotonic()
         task = int(state.get("task", 1))
         case_id = state.get("case_id", "unknown")
+        tool_by_name = _tools_by_name
+        # T1 工具集瘦身（2026-10-30，CHIMERA_T1_TOOL_DENY 控制，默认空=不改行为）
+        # 理由：T1 问"该不该活检"，病理报告是活检之后的结果；GT 病理医师 0/91 不读它。
+        if task == 1 and _T1_TOOL_DENY:
+            _dropped = [n for n in tool_by_name if n in _T1_TOOL_DENY]
+            if _dropped:
+                tool_by_name = {n: t for n, t in tool_by_name.items()
+                                if n not in _T1_TOOL_DENY}
+                log.info("plan_node: T1 tool deny dropped %s (remaining %d)",
+                         _dropped, len(tool_by_name))
         disease_plan = _DISEASE_PLANS.get(task, {})
 
         # --- Generate plan + tool selection via LLM ---
@@ -394,7 +430,7 @@ def _make_plan_node(
         case_context = ""
         for m in messages[-3:]:
             content = m.content if hasattr(m, "content") else str(m)
-            case_context += str(content)[:500] + "\n"
+            case_context += (str(content)[:context_chars] if context_chars is not None else str(content)) + "\n"
 
         # Build tool descriptions for the LLM
         candidate_tool_names = list(tool_by_name.keys())
@@ -409,7 +445,7 @@ def _make_plan_node(
                 f"Disease plan: {disease_plan.get('name', 'unknown')}\n"
                 f"Decision thresholds: {disease_plan.get('thresholds', {})}\n\n"
                 f"Available tools:\n{tool_descriptions}\n\n"
-                f"Case context:\n{case_context[:2000]}\n\n"
+                f"Case context:\n{case_context[:2000] if context_chars == 500 else case_context}\n\n"
                 "Produce a 3-5 step evidence gathering plan for this case.\n"
                 "Then on the LAST line, output the tools to call as:\n"
                 "TOOLS: [\"tool_name1\", \"tool_name2\"]\n"
@@ -426,25 +462,51 @@ def _make_plan_node(
                         "（5折CV C-index=0.82）"
                     )
             # Step 9: T1 only — inject top-3 similar GT few-shot (exclude self)
-            if task == 1:
+            if task == 1 and guarded_access is None:
                 fewshot = _build_t1_fewshot(case_context, case_id)
                 if fewshot:
                     user_msg += fewshot
+            if guarded_access is not None:
+                from chimera_agent_baseline.guarded_runtime import public_budget
+                user_msg += '\n[Actual information-access budget]\n' + json.dumps(public_budget(guarded_access))
             resp = model.invoke([
                 SystemMessage(content=_PLAN_SYSTEM),
                 HumanMessage(content=user_msg),
             ])
             plan_text = resp.content if isinstance(resp.content, str) else json.dumps(resp.content)
         except Exception as exc:  # noqa: BLE001
+            if guarded_access is not None:
+                raise
             plan_text = f"Plan generation failed: {exc}. Using minimal evidence."
             log.warning("plan_node failed for %s: %s", case_id, exc)
 
         # --- Parse which tools the LLM selected ---
         selected_tools = _parse_tool_list(plan_text, candidate_tool_names)
 
+        # A-6（2026-10-28）：正文与 `TOOLS:` 行的一致性检查。
+        # _parse_tool_list 只信 `TOOLS:` 行 —— 正文点了名但没进数组的工具会被
+        # 静默丢弃，事后无法区分"没计划"与"计划了没执行"。
+        # 默认只告警（selected_tools 不变）；CHIMERA_PLAN_TOOLS_FIX=enforce 才补入。
+        try:
+            _mentioned = [t for t in candidate_tool_names if t in plan_text]
+            _missing_in_tools = [t for t in _mentioned if t not in selected_tools]
+            if _missing_in_tools:
+                _fix_mode = os.environ.get("CHIMERA_PLAN_TOOLS_FIX", "warn").strip().lower()
+                log.warning(
+                    "plan_node: %s plan 正文提及但未进 TOOLS 行: %s (mode=%s)",
+                    case_id, _missing_in_tools, _fix_mode,
+                )
+                if _fix_mode in ("enforce", "1", "true", "on"):
+                    selected_tools.extend(_missing_in_tools)
+                    log.warning("plan_node: %s 已按 enforce 补入 %s", case_id, _missing_in_tools)
+        except Exception as _exc:  # noqa: BLE001 — 诊断逻辑绝不阻断跑批
+            log.warning("plan_node: %s tool-consistency check failed: %s", case_id, _exc)
+
         # 修复 7: 强制非空校验 — LLM 输出空工具时回退到默认
         _task_defaults = {
-            1: ["get_mri_report", "get_psa_trend"],
+            # 2026-10-31：T1 补 get_previous_notes —— GT 使用率 0.85 而我们只有 0.53，
+            # 且调它的病例 acc 0.854 vs 未调 0.791（n=48/43）。tool 分边际 +0.0009（几乎免费）。
+            1: ["get_mri_report", "get_psa_trend", "get_previous_notes"],
             2: ["get_mri_report", "get_pathology_report"],
             3: ["get_mri_report", "get_surgical_pathology_report", "get_psa_trend", "search_guidelines"],
         }
@@ -454,19 +516,8 @@ def _make_plan_node(
             log.warning("plan_node: %s LLM output empty tools, fallback to %s", case_id, selected_tools)
 
         # 修复 6: T3 强制包含 get_mri_report + get_surgical_pathology_report + search_guidelines
-        #
-        # NOTE: this is an UNCONDITIONAL override of the LLM's own tool choice.
-        # The platform's `tool_score` is |our_tools ∩ pathologist_tools| /
-        # |our_tools| -- precision only, no reward for recall -- so a tool we
-        # call that the reference did not is a pure penalty on that component
-        # (0.150 of the gate-passed case score).  Whether forcing is worth it is
-        # therefore an accuracy question that has to be measured, not assumed.
-        # Gate it on CHIMERA_T3_MANDATORY_TOOLS (default on = current shipped
-        # behaviour) so the two arms can be compared directly.
         _t3_mandatory = ["get_mri_report", "get_surgical_pathology_report", "search_guidelines"]
-        _force_t3 = os.environ.get("CHIMERA_T3_MANDATORY_TOOLS", "1").strip().lower() \
-            not in ("0", "false", "no", "off")
-        if task == 3 and _force_t3:
+        if task == 3:
             for mt in _t3_mandatory:
                 if mt in tool_by_name and mt not in selected_tools:
                     selected_tools.append(mt)
@@ -493,6 +544,15 @@ def _make_plan_node(
                     log.info("plan_node: %s gray zone %s — search_guidelines already selected",
                              case_id, gray_features)
 
+        # 实验专用：强制工具集（默认不设 = planner 自行决定，行为与基线一致）。
+        # 理由：planner 选择在 temperature=0 下仍不稳定，不固定则 E0/E2 读到
+        # 不同 section，注入效应与信息量差异混在一起，无法归因。
+        _FORCED = os.environ.get("CHIMERA_FORCE_TOOLS", "").strip()
+        if _FORCED:
+            selected_tools = [t.strip() for t in _FORCED.split(",")
+                              if t.strip() in tool_by_name]
+            log.info("plan_node: %s tools forced to %s (experiment)", case_id, selected_tools)
+
         log.info("plan_node: %s plan generated (%d chars), selected tools: %s",
                  case_id, len(plan_text), selected_tools)
 
@@ -501,6 +561,7 @@ def _make_plan_node(
 
         new_messages: list = []
         executed_tools: list[str] = []
+        _tool_results: dict[str, Any] = {}
 
         import asyncio
         for tool_name in selected_tools:
@@ -535,6 +596,7 @@ def _make_plan_node(
                     name=tool_name,
                 ))
                 executed_tools.append(tool_name)
+                _tool_results[tool_name] = result
                 if tool_name == "search_guidelines" and gray_zone:
                     # Pass the raw result — build_rag_injection normalizes
                     # every adapter shape (JSON string / dict / hit list /
@@ -547,6 +609,7 @@ def _make_plan_node(
                     content=f"Error: {exc}",
                     tool_call_id=tool_call_id,
                     name=tool_name,
+                    status="error" if guarded_access is not None else "success",
                 ))
                 log.warning("plan_node: %s tool %s failed: %s", case_id, tool_name, exc)
 
@@ -568,13 +631,31 @@ def _make_plan_node(
         if forced_rag_injection:
             new_messages.insert(1, SystemMessage(content=forced_rag_injection))
 
+        # === 纵向 PSA 证据块（试验，默认关闭）===
+        # 只读 agent 已付费揭示的工具结果，不碰 case 文件，不增加 cost unit。
+        # 任何异常都被吞掉：模块故障不得中断主链。
+        if _LONGITUDINAL_LEVEL and _tool_results:
+            try:
+                from chimera_agent_baseline.agent.longitudinal.inject import build_block
+                _block = build_block(_tool_results, case_id=case_id, task=task,
+                                     level=_LONGITUDINAL_LEVEL)
+                if _block:
+                    new_messages.insert(
+                        2 if forced_rag_injection else 1,
+                        SystemMessage(content=_block),
+                    )
+                    log.info("plan_node: %s longitudinal %s injected (%d chars)",
+                             case_id, _LONGITUDINAL_LEVEL, len(_block))
+            except Exception as _exc:  # noqa: BLE001
+                log.warning("plan_node: %s longitudinal skipped: %s", case_id, _exc)
+
         log.info("plan_node: %s executed %d tools: %s",
                  case_id, len(executed_tools), executed_tools)
 
         # === TRACE DUMP（不影响主流程，失败不报错）===
         import os as _os, json as _json, time as _time
         try:
-            _trace_dir = _os.path.join(_os.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", _trace_case_id(case_id))
+            _trace_dir = _os.path.join(_os.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", str(case_id))
             _os.makedirs(_trace_dir, exist_ok=True)
             with open(_os.path.join(_trace_dir, "plan.json"), "w") as f:
                 _json.dump({"ts": _time.time(), "plan_text": plan_text[:200], "plan_full_len": len(plan_text),
@@ -586,9 +667,18 @@ def _make_plan_node(
         except Exception:
             pass
 
+        if guarded_access is not None:
+            from chimera_agent_baseline.guarded_runtime import verify_messages
+            verify_messages(guarded_access,new_messages)
         return {
             "messages": new_messages,
             "disease_plan": disease_plan,
+            "policy_trace": [action_event(
+                "plan", "select_and_execute_tools", elapsed_seconds=time.monotonic() - started,
+                selected_tools=selected_tools, executed_tools=executed_tools,
+                failed_tools=[name for name in selected_tools if name not in executed_tools],
+                forced_rag=bool(forced_rag_injection),
+            )],
         }
 
     return plan_node
@@ -615,10 +705,13 @@ def _make_reflect_node(model: BaseChatModel, max_iterations: int = 2):
             elif not hasattr(m, "type"):
                 transcript_parts.append(str(content))
         transcript = "\n---\n".join(transcript_parts)
+        draft = draft_artifact(messages, _final_assistant_text(messages))
 
         if not transcript.strip():
             log.warning("reflect_node: %s empty transcript, skipping", case_id)
-            return {"refined_transcript": "", "reflect_warnings": ["empty transcript"]}
+            artifact = ReflectionArtifact('external_graph', draft, content_digest(''), 'not_triggered')
+            return {"refined_transcript": "", "reflect_warnings": ["empty transcript"],
+                    "reflection_artifact": asdict(artifact)}
 
         # Extract draft decision from last assistant message
         draft_decision = ""
@@ -634,13 +727,18 @@ def _make_reflect_node(model: BaseChatModel, max_iterations: int = 2):
             draft_decision=draft_decision,
             max_iterations=max_iterations,
         )
+        # The legacy producer has no binding review or structured candidate.
+        # Its parser can conflate unparseable critique and an empty issue list.
+        status = 'error' if any('failed' in warning for warning in warnings) else (
+            'detected' if any('critique:' in warning for warning in warnings) else 'unreviewed')
+        artifact = ReflectionArtifact('external_graph', draft, content_digest(refined), status)
 
         log.info("reflect_node: %s done, %d warnings", case_id, len(warnings))
 
         # === TRACE DUMP（不影响主流程，失败不报错）===
         import os as _os, json as _json, time as _time
         try:
-            _trace_dir = _os.path.join(_os.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", _trace_case_id(case_id))
+            _trace_dir = _os.path.join(_os.environ.get("CHIMERA_OUTPUT_DIR", "output"), "trace", str(case_id))
             _os.makedirs(_trace_dir, exist_ok=True)
             with open(_os.path.join(_trace_dir, "reflect.json"), "w") as f:
                 _json.dump({"ts": _time.time(), "warnings": warnings,
@@ -654,6 +752,7 @@ def _make_reflect_node(model: BaseChatModel, max_iterations: int = 2):
         return {
             "refined_transcript": refined,
             "reflect_warnings": warnings,
+            "reflection_artifact": asdict(artifact),
         }
 
     return reflect_node
@@ -663,6 +762,8 @@ def create_graph(
     tools: list[BaseTool],
     model: BaseChatModel,
     system_prompt: str,
+    predictor: Any | None = None,      # P0-2b: 传入后在 ReAct 后插入 predictor 节点
+    cost_align: bool = True,           # P0-2b: True = 只消费 LLM 已揭示的段落
     step_timeout: int = 120,
     form_fill_max_retries: int = 3,
     decision_override: bool = False,
@@ -670,16 +771,17 @@ def create_graph(
     atomic_check: bool = False,
     self_refine_max_iter: int = 2,
     force_rag_grayzone: bool = False,
+    workflow: str = "planned_react",
+    max_model_turns: int | None = None,
+    plan_context_chars: int | None = 500,
+    t1_evidence_features: bool = False,
+    guarded_access=None,
 ):
-    """Build and compile the Pro four-stage graph: plan → evidence → reflect → form_fill.
+    """Compile optional planning → ReAct → optional predictor/reflection → form fill.
 
-    All four stages share the same Qwen3.6-35B base model with prompt-based
-    role differentiation:
-
-    * **Stage A (plan)**: disease-level plan guides evidence gathering.
-    * **Stage B (agent/tools)**: ReAct loop gathers evidence following the plan.
-    * **Stage C (reflect)**: Hippocrates Critique→Refine loop (max iterations).
-    * **Stage D (form_fill)**: structured output + atomic fact check.
+    ``workflow`` chooses planned_react (the production default) or react.
+    ``max_model_turns`` caps only the ReAct model calls, excluding planning,
+    reflection and form filling. None preserves uncapped historical routing.
 
     *decision_override* forwards to form_fill: when enabled and a
     ``predictor_decision`` is in state, gate decisions are taken from the
@@ -689,23 +791,104 @@ def create_graph(
 
     *atomic_check* enables programmatic fact verification in form_fill.
     """
+    # Defaults preserve the existing planned-ReAct execution. The direct ReAct
+    # arm removes only the planner; predictor and output contracts stay shared.
+    validate_policy(workflow, max_model_turns, force_rag_grayzone)
+    if guarded_access is not None and (predictor is not None or decision_override):
+        raise ValueError('Guarded graph cannot use unverified predictor/override')
+    if plan_context_chars is not None and (
+        isinstance(plan_context_chars, bool) or not isinstance(plan_context_chars, int) or plan_context_chars < 1
+    ):
+        raise ValueError("plan_context_chars must be null or a positive integer")
     model_with_tools = model.bind_tools(tools)
+    evidence_session = getattr(guarded_access, 'evidence_session', None)
 
     def agent(state: AgentState) -> dict[str, Any]:
+        started = time.monotonic()
         messages = state["messages"]
         if not messages or not isinstance(messages[0], SystemMessage):
             messages = [SystemMessage(content=system_prompt), *messages]
+        if guarded_access is not None:
+            from chimera_agent_baseline.guarded_runtime import public_budget
+            messages=[*messages,SystemMessage(content='[Actual information-access budget; missing information remains unknown]\n'+json.dumps(public_budget(guarded_access))) ]
+        if evidence_session is not None:
+            context = evidence_session.decision_context()
+            if context is not None:
+                messages = [*messages, SystemMessage(content=context)]
+            messages = evidence_session.sdk_messages(messages)
         response = model_with_tools.invoke(messages)
-        return {"messages": [response]}
+        calls = getattr(response, "tool_calls", []) or []
+        turn = state.get("policy_model_turns", 0) + 1
+        return {
+            "messages": [response],
+            "policy_model_turns": turn,
+            "policy_trace": [action_event(
+                "agent", "request_tools" if calls else "finish_evidence",
+                elapsed_seconds=time.monotonic() - started, model_turn=turn,
+                workflow=workflow, max_model_turns=max_model_turns,
+                plan_context_chars=plan_context_chars,
+                tool_calls=calls, usage=getattr(response, "usage_metadata", None),
+            )],
+        }
+
+    if guarded_access is not None:
+        from chimera_agent_baseline.guarded_runtime import expected_tool_error
+        tool_node = ToolNode(tools, handle_tool_errors=expected_tool_error)
+    else:
+        tool_node = ToolNode(tools)
+
+    async def execute_tools(state: AgentState) -> dict[str, Any]:
+        started = time.monotonic()
+        before = guarded_access.snapshot()['events'] if evidence_session is not None else None
+        update = await tool_node.ainvoke(state)
+        if guarded_access is not None:
+            from chimera_agent_baseline.guarded_runtime import verify_messages
+            update['information_access']=verify_messages(guarded_access,update.get('messages',[]))
+            if evidence_session is not None:
+                evidence_session.observe(state['messages'][-1].tool_calls, update.get('messages', []),
+                                         before, update['information_access']['events'])
+        update["policy_trace"] = [action_event(
+            "tools", "observe_results", elapsed_seconds=time.monotonic() - started,
+            # Duration is for the whole ToolNode batch, not an individual tool.
+            results=[{
+                "name": getattr(message, "name", None),
+                "tool_call_id": getattr(message, "tool_call_id", None),
+                "status": getattr(message, "status", "success"),
+            } for message in update.get("messages", [])],
+        )]
+        return update
+
+    def budget_exhausted(state: AgentState) -> bool:
+        return max_model_turns is not None and state.get("policy_model_turns", 0) >= max_model_turns
+
+    def stop_for_budget(state: AgentState) -> dict[str, Any]:
+        # All requested tools have returned before stopping. No unresolved tool
+        # calls or fabricated results are passed to the shared output boundary.
+        return {
+            "messages": [AIMessage(content=(
+                "The evidence-gathering model-turn budget has been reached. "
+                "Proceed to structured output using the available evidence; "
+                "express uncertainty where evidence is missing."
+            ))],
+            "policy_trace": [action_event(
+                "controller", "stop_for_budget", model_turn=state.get("policy_model_turns", 0),
+                max_model_turns=max_model_turns,
+            )],
+        }
 
     builder = StateGraph(AgentState)
 
     # Stage A: plan (with tools for mandatory tool call injection)
-    builder.add_node("plan", _make_plan_node(model, tools, force_rag_grayzone=force_rag_grayzone))
+    if workflow == "planned_react":
+        builder.add_node("plan", _make_plan_node(
+            model, tools, force_rag_grayzone=force_rag_grayzone, context_chars=plan_context_chars,
+            guarded_access=guarded_access,
+        ))
 
     # Stage B: evidence gathering (ReAct loop)
     builder.add_node("agent", agent)
-    builder.add_node("tools", ToolNode(tools))
+    builder.add_node("tools", execute_tools)
+    builder.add_node("budget_stop", stop_for_budget)
 
     # Stage C: reflect (self-refine)
     if self_refine:
@@ -718,25 +901,48 @@ def create_graph(
             model,
             max_retries=form_fill_max_retries,
             decision_override=decision_override,
-            self_refine=False,  # self_refine now handled by reflect node
+            # P9 接线开关：打开「会改 judgment 的那套」self_refine（产出被消费）。
+            # 默认 0 = 维持历史行为（reflect 节点那套产出被丢弃，等于没接）。
+            # A/B 用 CHIMERA_FORMFILL_SELF_REFINE=1。
+            self_refine=(os.environ.get("CHIMERA_FORMFILL_SELF_REFINE", "0").strip().lower()
+                         not in ("0", "false", "no", "")),
             atomic_check=atomic_check,
+            postprocess=guarded_access is None,
         ),
     )
 
+    # P0-2b: predictor 节点 —— 必须在 ReAct 之后，才能拿到「LLM 揭示了哪些段落」。
+    _predictor_node_on = predictor is not None
+    if _predictor_node_on:
+        builder.add_node("predictor", make_predictor_node(predictor, cost_align=cost_align,
+                                                        t1_evidence_features=t1_evidence_features))
+
     # Wire the four stages: plan (selects + executes tools dynamically) → agent → ...
-    builder.add_edge(START, "plan")
-    builder.add_edge("plan", "agent")  # Plan injects ToolMessages directly
+    if workflow == "planned_react":
+        builder.add_edge(START, "plan")
+        builder.add_edge("plan", "agent")
+    else:
+        builder.add_edge(START, "agent")
+    evidence_exit = "reflect" if self_refine else ("predictor" if _predictor_node_on else "form_fill")
     builder.add_conditional_edges(
         "agent",
         _route_after_agent,
-        {"tools": "tools", "reflect": "reflect" if self_refine else "form_fill"},
+        {"tools": "tools",
+         "reflect": evidence_exit},
     )
-    builder.add_edge("tools", "agent")
+    builder.add_conditional_edges(
+        "tools", lambda state: "budget_stop" if budget_exhausted(state) else "agent",
+        {"budget_stop": "budget_stop", "agent": "agent"},
+    )
+    builder.add_edge("budget_stop", evidence_exit)
     if self_refine:
-        builder.add_edge("reflect", "form_fill")
+        builder.add_edge("reflect", "predictor" if _predictor_node_on else "form_fill")
+    if _predictor_node_on:
+        builder.add_edge("predictor", "form_fill")
     builder.add_edge("form_fill", END)
 
     graph = builder.compile()
     graph.step_timeout = step_timeout
-    log.info("Compiled ReAct+form_fill graph with %d tools", len(tools))
+    log.info("Compiled %s+form_fill graph with %d tools (max_model_turns=%s)",
+             workflow, len(tools), max_model_turns)
     return graph

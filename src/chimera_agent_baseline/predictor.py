@@ -115,6 +115,14 @@ T3_DERIVED_FEATURES = [
     "log_psa", "psa_age_ratio", "pirads_x_psad", "gleason_sum_sg", "gleason_diff",
 ]
 
+# T2 派生特征（P1.1 特征工程，2026-09-26）
+# 依据：配对重复 CV（10×5=50 折，n_GT=72）逐组消融显示 grade 组是 T2 唯一正贡献特征组——
+#   仅+grade  LR Acc 0.658→0.751（配对 Δ+0.094，37 胜 / 3 负）
+#   仅+cores/psad/flags 均为负贡献；"全部−grade" 增益消失（Δ−0.026）
+# 机制：ISUP 分级组与「主分级≥4」是阈值/非线性变换，LR 无法自行构造，而它们是
+#       前列腺癌治疗决策的核心分层变量。动机：平台 dev 上 9/11 错例为 AT→AS。
+T2_DERIVED_FEATURES = ["d_gleason_sum", "d_grade_group", "d_gleason_primary4"]
+
 # 病灶结构化特征（从 radiology_report 自由文本抽取）
 LESION_FEATURES = [
     "lesion_count", "max_lesion_size_mm", "pirads_max", "pirads_sum",
@@ -137,7 +145,7 @@ PER_LESION_FEATURES = [
 
 CLINICAL_FEATURES = {
     1: ["fh_yes", "psa_trend_slope", "psa_trend_last", "psa_trend_n", "free_psa_ratio"] + LESION_FEATURES,
-    2: ["fh_yes", "psa_trend_slope", "psa_trend_last", "psa_trend_n", "free_psa_ratio"] + LESION_FEATURES + PATHOLOGY_FEATURES + PER_LESION_FEATURES,
+    2: ["fh_yes", "psa_trend_slope", "psa_trend_last", "psa_trend_n", "free_psa_ratio"] + LESION_FEATURES + PATHOLOGY_FEATURES + PER_LESION_FEATURES + T2_DERIVED_FEATURES,
     3: ["fh_yes"] + LESION_FEATURES + T3_REPORT_FEATURES + PATHOLOGY_FEATURES + PER_LESION_FEATURES + T3_DERIVED_FEATURES,
 }
 
@@ -365,24 +373,24 @@ FLOOR_FEATURE_KEYS = ("path_isup", "pirads_max", "psa_trend_last")
 
 
 def _floor_inputs_from_clinical(cd: dict) -> dict[str, float | None]:
-    """Structured ISUP / PI-RADS / PSA for the task-2 treatment-floor guard.
+    """Private run notes omitted."""
 
-    Values come from the same parsers :func:`clinical_features` uses, applied to
-    the *clinical record* (``pathology_report`` / ``radiology_report`` /
-    ``psa_trend``) -- not to the model's own ReAct transcript.
 
-    Measured on the 69 labeled task-2 cases (2026-09-13): the shipped guard read
-    ISUP / PI-RADS / PSA with regexes over the transcript and fired exactly
-    twice, both times on cases whose structured ISUP is 0 and whose ground truth
-    is ``continued_surveillance`` (T2-042, T2-053), turning two correct
-    decisions into wrong ones.  Fed from the structured record the same
-    thresholds fire on none of the 44 eligible cases, so the guard stays
-    available but can no longer be tripped by numbers the model wrote itself.
 
-    A value that is absent or unparsed is returned as ``None``.  Callers must
-    read that as "do not fire": a missing report is absence of evidence, not
-    evidence of low risk.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     feats: dict[str, float] = {}
     feats.update(lesion_features(cd.get("radiology_report") or ""))
     feats.update(pathology_features(cd.get("pathology_report") or ""))
@@ -422,7 +430,70 @@ def _floor_inputs_from_clinical(cd: dict) -> dict[str, float | None]:
 # distribution, not a locally proven win.  It only moves a decision when
 # p(AT) >= tau while argmax picked something else, so the blast radius is small
 # and fully auditable via the `at_threshold` field recorded per case.
-T2_AT_THRESHOLD = float(os.environ.get("CHIMERA_T2_AT_THRESHOLD", "0.30"))
+# --- T2 AT 先验修正：RF 头下已关闭（2026-09-26，P1.4） ----------------------
+# 历史上的 τ=0.30 是**为 LR 概率尺度**校准的（见下方原始说明），其动机是平台 dev 上
+# LR 只调用 AT 6/36（17%）而 GT 为 44% 的 2.7x 漏报。
+#
+# P1.4 把 T2 头部换成浅层随机森林后，该前提消失。诚实 50 折 OOF 实测（n_GT=72）：
+#   τ=0.00（关闭）  Acc 0.853  F1 0.783 | AT 调用 324/360 精确率 0.846 召回 0.884
+#   τ=0.30（原值）  Acc 0.844  F1 0.774 | ΔAcc −0.0098（6 胜 / 11 负）← 已变为负贡献
+#   τ=0.35          Acc 0.856  F1 0.785 | ΔAcc +0.0028（5 胜 / 3 负）← 不显著
+#   τ=0.25          Acc 0.798  F1 0.734 | ΔAcc −0.0552（6 胜 / 27 负）← 严重过度触发
+# RF 的 AT 调用率（44%）已与 GT（43%）匹配，先验修正的目的由更校准的头部自然达成。
+# 故默认关闭；如需重新启用，设 CHIMERA_T2_AT_THRESHOLD>0 即可（机制保留）。
+T2_AT_THRESHOLD = float(os.environ.get("CHIMERA_T2_AT_THRESHOLD", "0.0"))
+
+# ---------------------------------------------------------------------------
+# Task-2 active_treatment prior correction（历史记录，2026-09-14，τ 已默认关闭）
+# ---------------------------------------------------------------------------
+
+# --- T3 months 连续化 + 风险 tie-break（P3，2026-09-26） ---------------------
+# 背景：T3 的 ranking_score **精确等于 concordance_index**（由三份平台 metrics.json
+# 的 aggregates 逐位复核：v8/v12/v13 的 task3.ranking_score == concordance_index）。
+# 因此 C-index 是 T3 唯一有效杠杆，而 time_score / event_acc 不进入 T3 排名。
+#
+# 原实现把 months 取在 baseline_times 网格上（实测 dev 上 23 例只落在 10 个不同取值），
+# 并列在 C-index 里只算 0.5 分；且 event=0 用 S(t)=0.75 交叉点（比 event=1 的 0.5 更早），
+# 使删失病例的 months 偏短，排序信息被量化破坏。
+#
+# 改为「模型自身生存曲线在 S(t)=q 处的**连续插值**」作为主值，再减去
+# eps * 标准化 risk 做 tie-break，使 months 对 risk **严格单调递减、无并列**。
+# 该值同时也是模型对复发时间的直接点估计，故 time_score 不降反升。
+#
+# 多 seed 配对判定（8 seed × 5 折 = 40 折，逐折 C-index 配对求差）：
+#   current (q1=.5, q0=.75 网格)  C-index 0.8298 ± 0.112 | time 0.699
+#   medsurv q=0.6 + tie-break     C-index 0.8518 ± 0.102 | time 0.734
+#   ΔC = +0.0219（配对 σ=0.036，标准误 0.0057 ≈ 3.8 SE），胜/负 23/10
+# 注：C-index 必须**逐折**计算再平均——各折 Cox 的 risk 尺度不同，汇总后计算会被跨折
+#     尺度差混淆（曾因此得到误导性的 0.812 vs 0.745）。
+T3_MONTHS_Q = float(os.environ.get("CHIMERA_T3_MONTHS_Q", "0.6"))
+T3_MONTHS_TIEBREAK_EPS = float(os.environ.get("CHIMERA_T3_TIEBREAK_EPS", "0.5"))
+_T3_MONTHS_CLIP = (1.0, 110.0)
+# tie-break 预留的 z 跨度（z 典型落在 ±3 内；取 5 留余量），
+# 使低风险病例在到达 110 上限前仍保留 tie-break 的区分度。
+_T3_TIEBREAK_HEAD_Z = 5.0
+
+
+def _cox_months_continuous(surv: np.ndarray, baseline_times: np.ndarray, q: float) -> float:
+    """生存曲线 S(t)=q 处的**连续插值**时间（取代原网格取点）。
+
+    原实现 `baseline_times[searchsorted(...)]` 只能落在 baseline_times 的离散取值上，
+    并列在 C-index 中只得 0.5 分。这里在跨越 S=q 的相邻两个基线时间点之间做线性插值，
+    得到连续、随 risk 严格单调的 months。
+    """
+    surv = np.asarray(surv, dtype=float)
+    times = np.asarray(baseline_times, dtype=float)
+    n = len(times)
+    i = int(np.searchsorted(-surv, -q))
+    if i <= 0:
+        return float(times[0])
+    if i >= n:
+        return float(times[n - 1])
+    s0, s1 = float(surv[i - 1]), float(surv[i])
+    t0, t1 = float(times[i - 1]), float(times[i])
+    frac = 0.0 if s0 == s1 else (s0 - q) / (s0 - s1)
+    frac = min(max(frac, 0.0), 1.0)
+    return t0 + frac * (t1 - t0)
 
 
 def _t2_at_prior_correction(task: int, label: str, proba: dict[str, float]) -> str:
@@ -579,7 +650,9 @@ def build_vector_features(features: dict, task: int) -> np.ndarray | None:
     return np.concatenate(padded)
 
 
-def build_case_features(case_dir: Path, task: int) -> tuple[dict, np.ndarray | None]:
+def build_case_features(case_dir: Path, task: int,
+                         allowed_sections: set[str] | None = None,
+                         observed_t1_fields: dict | None = None) -> tuple[dict, np.ndarray | None]:
     # GC adapter (inference.py) materialises the prompt as ``prompt.json``;
     # local data trees carry the original ``structured-prompt.json``.
     prompt_path = case_dir / "structured-prompt.json"
@@ -593,12 +666,40 @@ def build_case_features(case_dir: Path, task: int) -> tuple[dict, np.ndarray | N
     for f in CATEGORICAL_FEATURES[task]:
         row[f] = prompt.get(f)
 
+    if observed_t1_fields is not None:
+        from .agent.evidence_features import T1_OBSERVED_FEATURES
+        if task != 1 or set(observed_t1_fields) - T1_OBSERVED_FEATURES:
+            raise ValueError("Observed feature bridge is restricted to the four supported T1 fields")
+        for name, value in observed_t1_fields.items():
+            value = float(value)
+            if not np.isfinite(value):
+                raise ValueError(f"Non-finite observed feature: {name}")
+            if value < 0 or name == "vol" and value == 0 or name == "pirads_int" and value not in (1, 2, 3, 4, 5):
+                raise ValueError(f"Invalid observed feature domain: {name}={value}")
+            if not np.isfinite(row[name]):
+                row[name] = value
+
     cd_file = case_dir / CLINICAL_FILE[task]
     clin = {}
     if cd_file.exists():
-        clin = clinical_features(json.loads(cd_file.read_text()), task)
+        cd = json.loads(cd_file.read_text())
+        # P0-2b 成本对齐：allowed_sections 非 None 时只消费其中列出的段落
+        # （= LLM 已经揭示过、已为 tool 分付过费的那些）。None = 历史行为。
+        if allowed_sections is not None:
+            cd = {k: v for k, v in cd.items() if k in allowed_sections}
+        clin = clinical_features(cd, task)
     for f in CLINICAL_FEATURES[task]:
         row[f] = clin.get(f, 0.0)
+
+    if task == 2:
+        # T2 派生特征（P1.1）：ISUP 分级组 / Gleason 和 / 主分级≥4 阈值标志。
+        # 与训练侧 train_predictor.build_case_features 必须逐字一致。
+        gp = row.get("bx_gl_prim", np.nan)
+        gs = row.get("bx_gl_sec", np.nan)
+        if np.isfinite(gp) and np.isfinite(gs):
+            row["d_gleason_sum"] = gp + gs
+            row["d_grade_group"] = float(int(np.clip(gp - 3, 0, 2) + np.clip(gs - 3, 0, 2)))
+            row["d_gleason_primary4"] = 1.0 if gp >= 4 else 0.0
 
     if task == 3:
         row.update(_task3_extra(prompt))
@@ -710,12 +811,17 @@ class Predictor:
     def available_tasks(self) -> list[int]:
         return sorted(self._models)
 
-    def predict(self, case_dir: Path, task: int) -> dict:
-        """返回决策 dict；无模型时抛 FileNotFoundError。"""
+    def predict(self, case_dir: Path, task: int,
+                reveal_mask: set[str] | None = None, observed_t1_fields: dict | None = None) -> dict:
+        """返回决策 dict；无模型时抛 FileNotFoundError。
+
+        reveal_mask（P0-2b 成本对齐）：非 None 时只允许消费其中列出的
+        clinical-data 段落（= LLM 已揭示的），None = 读全文件（历史行为）。
+        """
         if task not in self._models:
             raise FileNotFoundError(f"No predictor model for task {task}")
         m = self._models[task]
-        row, vec = build_case_features(case_dir, task)
+        row, vec = build_case_features(case_dir, task, allowed_sections=reveal_mask, observed_t1_fields=observed_t1_fields)
         # W5-T1: kNN 相似病例检索特征（模型带 knn_index 时启用）。
         # 线上查询 case 不在索引中 -> 无泄漏；exclude_id 仅为防御性自排除。
         knn_index = m.get("knn_index")
@@ -752,11 +858,85 @@ class Predictor:
                 "months_to_recurrence": months,
             }
 
+    def explain(self, case_dir: Path, task: int,
+                reveal_mask: set[str] | None = None, observed_t1_fields: dict | None = None) -> dict:
+        """返回本 case 的 predictor 输入审计信息（只读，不改变 predict() 行为）。
+
+        与 predict() 走完全相同的装配路径：build_case_features → knn_index → 特征名清单。
+        用途：把"模型实际消费了什么"落盘，使单例可审计、死特征可发现、泄漏可检测。
+        """
+        if task not in self._models:
+            raise FileNotFoundError(f"No predictor model for task {task}")
+        m = self._models[task]
+        row, vec = build_case_features(case_dir, task, allowed_sections=reveal_mask, observed_t1_fields=observed_t1_fields)
+
+        def _ok(v) -> bool:
+            if v is None:
+                return False
+            try:
+                return bool(np.isfinite(float(v)))
+            except (TypeError, ValueError):
+                return True  # 非数值（如类别串）视为有值
+
+        num_names = [str(n) for n in m["num_names"]]
+        cat_names = [str(n) for n in (m.get("cat_names") or [])]
+        names = KNN_FEATURE_NAMES.get(task) or []
+        knn_index = m.get("knn_index")
+
+        knn_block: dict = {"enabled": False, "names": [], "values": {}, "neighbors": []}
+        if knn_index is not None and names:
+            f = knn_index.query(sim_vector_from_row(row, task), exclude_id=case_dir.name)
+            knn_block = {
+                "enabled": True,
+                "names": list(names),
+                "values": {n: float(f[n]) for n in names},
+                "neighbors": [str(x) for x in (f.get("_neighbor_ids") or [])],
+                "self_excluded": bool(f.get("knn_self_excluded", 0)),
+            }
+            row.update({n: float(f[n]) for n in names})
+        elif knn_index is None:
+            knn_block["reason"] = "bundle has no knn_index"
+        else:
+            knn_block["reason"] = "task has no KNN_FEATURE_NAMES"
+
+        # 本任务实际消费的 clinical-data 段落（与 clinical_features() 逐条对应）
+        consumed = {
+            1: ["radiology_report", "psa_trend", "laboratory_results", "family_history"],
+            2: ["radiology_report", "psa_trend", "laboratory_results", "family_history",
+                "pathology_report"],
+            3: ["radiology_report", "psa_trend", "laboratory_results", "family_history",
+                "pathology_report", "surgical_pathology_report", "previous_notes"],
+        }.get(task, [])
+
+        return {
+            "model_version": {
+                "num_features": len(num_names),
+                "cat_features": len(cat_names),
+                "has_vector": m.get("reducer") is not None,
+                "kind": m.get("kind"),
+                "head": type(m.get("clf", m.get("clf_event"))).__name__,
+            },
+            "feature_values": {n: (float(row[n]) if isinstance(row.get(n), (int, float, np.floating))
+                                   and _ok(row.get(n)) else row.get(n))
+                               for n in num_names if _ok(row.get(n))},
+            "feature_missing": [n for n in num_names if not _ok(row.get(n))],
+            "categorical": {n: row.get(n) for n in cat_names},
+            "knn": knn_block,
+            "consumed_sections": consumed,
+            "reveal_mask_applied": (sorted(reveal_mask) if reveal_mask is not None else None),
+            "masked_out_sections": (sorted(set(consumed) - set(reveal_mask))
+                                    if reveal_mask is not None else []),
+        }
+
     @staticmethod
     def _predict_cox(case_dir: Path, m: dict, X: np.ndarray) -> dict:
         """Cox 模型预测：风险分 → event + months。
 
         纯 numpy 计算，不依赖 lifelines（提交容器无需安装）。
+
+        months（P3 起）= 生存曲线在 S(t)=T3_MONTHS_Q 处的**连续插值**，
+        再减去 eps * 标准化 risk 做 tie-break（详见 T3_MONTHS_Q 处注释）。
+        兼容旧 bundle：缺 risk_mu/risk_sd 时退化为不做 tie-break。
         """
         risk = float(X[0] @ m["cox_beta"])
         event = 1 if risk >= m.get("median_risk", 0.0) else 0
@@ -767,15 +947,20 @@ class Predictor:
         partial_hazard = float(np.exp(risk))
         surv = np.power(baseline_surv, partial_hazard)
 
-        months = None
-        if event == 1:
-            idx = int(np.searchsorted(-surv, -0.5))
-            months = float(baseline_times[min(idx, len(baseline_times) - 1)])
-            months = float(np.clip(months, 1.0, 60.0))  # event=1 上限 60 月
-        else:
-            idx = int(np.searchsorted(-surv, -0.75))
-            months = float(baseline_times[min(idx, len(baseline_times) - 1)])
-            months = float(np.clip(months, 1.0, 110.0))  # event=0 上限 110 月
+        months = _cox_months_continuous(surv, baseline_times, T3_MONTHS_Q)
+
+        risk_mu, risk_sd = m.get("risk_mu"), m.get("risk_sd")
+        if risk_mu is not None and risk_sd:
+            # ⚠️ 必须先给 tie-break **预留头部空间**再裁剪：
+            # 若先把主值裁到 110 再减 eps*z，低风险那一半会被裁回 110，
+            # tie-break 被整段抹平（实测 73 例只剩 25 个取值，且中位=110）。
+            head = T3_MONTHS_TIEBREAK_EPS * _T3_TIEBREAK_HEAD_Z
+            lo, hi = _T3_MONTHS_CLIP
+            base = float(np.clip(months, lo, max(hi - head, lo)))
+            z = (risk - float(risk_mu)) / float(risk_sd)
+            months = base - T3_MONTHS_TIEBREAK_EPS * z
+        months = float(np.clip(months, *_T3_MONTHS_CLIP))
+
         p_event = float(1.0 / (1.0 + np.exp(-risk)))
         return {
             "case_id": case_dir.name,

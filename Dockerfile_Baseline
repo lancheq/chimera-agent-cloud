@@ -40,19 +40,18 @@ RUN uv pip install --system --no-cache --reinstall \
 
 RUN python3 -m pip uninstall -y torchcodec || true
 
-COPY --chown=user:user inference.py /opt/app/
+COPY --chown=user:user inference.py reasoning_align.py /opt/app/
 COPY --chown=user:user src/ /opt/app/src/
 
 RUN python3 -m pip install --no-cache-dir --no-deps .
 
 COPY --chown=user:user templates/ /opt/app/templates/
-# Only the guidelines DB + QA pairs ship in the image (small). The embedding
-# model and reranker (GB-scale) travel in model.tar.gz, mounted at
-# /opt/ml/model by Grand Challenge — keeping the image well under the
-# ~10 GB guideline.
-COPY --chown=user:user resources/guidelines_db/ /opt/app/resources/guidelines_db/
-COPY --chown=user:user resources/guideline_qa.jsonl /opt/app/resources/guideline_qa.jsonl
+COPY --chown=user:user resources/ /opt/app/resources/
 COPY --chown=user:user configs/ /opt/app/configs/
+COPY --chown=user:user model/ /opt/ml/model/
+
+# Import-only packaging gate: no model loading or inference.
+RUN python3 -c "import inference; import chimera_agent_baseline.agent.form_fill"
 
 USER user
 
